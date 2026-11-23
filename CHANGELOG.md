@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - The Favorites list Vikunja adds to your projects now shows your starred tasks. It used to open empty (#16).
+- Scheduling a task to the day it is already due, such as "Next Week" on a Sunday for a task due Monday, no longer shows "Something went wrong with that request". Any change that turns out to change nothing is now quietly accepted.
 
 ## [1.24.0] - 2026-11-17
 

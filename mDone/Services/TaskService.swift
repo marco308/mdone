@@ -42,8 +42,13 @@ actor TaskService {
         try await apiClient.send(Endpoint.createTask(projectId: projectId), body: request)
     }
 
+    /// Sends `request` as a `PATCH`. When it changes nothing, Vikunja answers
+    /// 304 with no body, so the task is read back instead.
     func updateTask(id: Int64, request: TaskUpdateRequest) async throws -> VTask {
-        try await apiClient.send(Endpoint.updateTask(id: id), body: request)
+        if let task: VTask = try await apiClient.sendUnlessUnchanged(Endpoint.updateTask(id: id), body: request) {
+            return task
+        }
+        return try await fetchTask(id: id)
     }
 
     func deleteTask(id: Int64) async throws {

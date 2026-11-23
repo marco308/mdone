@@ -1102,6 +1102,63 @@ final class AppStateTests: XCTestCase {
         )
     }
 
+    /// On a Sunday "Next Week" picks Monday, the day a task moved to
+    /// "Tomorrow" is already due. That used to send a PATCH which Vikunja
+    /// answered with 304, shown as "Something went wrong".
+    func testRescheduleToTheCurrentDueDateSendsNothing() async {
+        let appState = await makeMockedAppState()
+        let monday = Date(timeIntervalSince1970: 1_795_392_000) // 2026-11-23T00:00:00Z
+        var task = VTask(id: 52, title: "shotgun cartridges", done: false, priority: 0, projectId: 2)
+        task.dueDate = monday
+        appState.tasks = [task]
+
+        MockURLProtocol.requestHandler = { request in
+            XCTFail("No request should be made for an unchanged date: \(request.url?.absoluteString ?? "")")
+            return (MockURLProtocol.makeResponse(statusCode: 500, url: request.url!), Data())
+        }
+
+        await appState.rescheduleTask(task, to: monday)
+
+        XCTAssertTrue(MockURLProtocol.capturedRequests.isEmpty)
+        XCTAssertNil(appState.activeError)
+        XCTAssertEqual(appState.tasks.first?.dueDate, monday)
+    }
+
+    /// When the local copy is stale and the server already has the date,
+    /// the PATCH comes back 304 with no body. That is not an error: the task
+    /// is read back and adopted.
+    func testRescheduleAnsweredWithNotModifiedIsNotAnError() async throws {
+        let appState = await makeMockedAppState()
+        let stale = Date(timeIntervalSince1970: 1_795_305_600) // 2026-11-22T00:00:00Z
+        let monday = Date(timeIntervalSince1970: 1_795_392_000) // 2026-11-23T00:00:00Z
+        var task = VTask(id: 53, title: "shotgun cartridges", done: false, priority: 0, projectId: 2)
+        task.dueDate = stale
+        appState.tasks = [task]
+
+        MockURLProtocol.requestHandler = { request in
+            if request.httpMethod == "PATCH" {
+                return (MockURLProtocol.makeResponse(statusCode: 304, url: request.url!), Data())
+            }
+            let json = """
+            {"id": 53, "title": "shotgun cartridges", "done": false, "priority": 0, \
+            "project_id": 2, "due_date": "2026-11-23T00:00:00Z"}
+            """
+            return (MockURLProtocol.makeResponse(statusCode: 200, url: request.url!), Data(json.utf8))
+        }
+
+        await appState.rescheduleTask(task, to: monday)
+
+        XCTAssertNil(appState.activeError, "A 304 must not put up an error banner")
+        XCTAssertNil(appState.errorMessage)
+        let due = try XCTUnwrap(appState.tasks.first?.effectiveDueDate)
+        XCTAssertEqual(due.timeIntervalSince1970, monday.timeIntervalSince1970, accuracy: 1)
+        XCTAssertEqual(
+            MockURLProtocol.capturedRequests.map(\.httpMethod),
+            ["PATCH", "GET"],
+            "The task is read back after a 304"
+        )
+    }
+
     // MARK: - Calendar ranges (#17)
 
     func testCalendarIncludesTaskOnEveryDayOfRange() async throws {
