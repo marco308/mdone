@@ -109,6 +109,26 @@ Steps to test:
 
 This is a private test server maintained by the developer for App Store review purposes.
 
+## What's New (v1.25.0)
+
+### iPhone and iPad
+
+Task comments, Favorites, and duplicating tasks.
+
+- Read and write comments on a task, with who wrote each one and when. Edit or delete your own, and see how many comments a task has in the list.
+- Star a task to add it to Favorites. The Favorites list gathers your starred tasks from every project.
+- Duplicate a task from its context menu, with the same details, labels and reminders.
+- Rescheduling a task to the day it is already due no longer shows an error.
+
+### Mac
+
+Task comments, Favorites, and duplicating tasks.
+
+- Read and write comments on a task, with who wrote each one and when. Edit or delete your own, and see how many comments a task has in the list.
+- Star a task to add it to Favorites. The Favorites list gathers your starred tasks from every project.
+- Duplicate a task from its context menu, with the same details, labels and reminders.
+- Rescheduling a task to the day it is already due no longer shows an error.
+
 ## What's New (v1.24.0)
 
 ### iPhone and iPad
