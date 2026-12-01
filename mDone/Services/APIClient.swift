@@ -291,9 +291,13 @@ actor APIClient {
 
     /// Handles the HTTP response status codes and returns the data for successful responses.
     /// Throws appropriate NetworkError for error status codes.
+    ///
+    /// 304 Not Modified counts as success: Vikunja answers a task `PATCH` that
+    /// changes nothing with it, and an empty body. A caller that needs the
+    /// object back uses `sendUnlessUnchanged`, which tells that case apart.
     private func handleResponse(data: Data, httpResponse: HTTPURLResponse) throws -> Data {
         switch httpResponse.statusCode {
-        case 200 ... 299:
+        case 200 ... 299, Self.notModified:
             data
         case 401:
             throw NetworkError.unauthorized
@@ -612,6 +616,9 @@ actor APIClient {
     /// round trips without hammering a small self-hosted server.
     static let maxConcurrentPages = 4
 
+    /// HTTP 304 Not Modified. See `sendUnlessUnchanged`.
+    static let notModified = 304
+
     private func fetchPage<T: Decodable>(_ endpoint: Endpoint) async throws -> ([T], Int) {
         let page: ListPage<T> = try await decodePage(endpoint)
         return (page.items ?? [], page.totalPages ?? 1)
@@ -635,6 +642,30 @@ actor APIClient {
             return request
         }
         let responseData = try handleResponse(data: data, httpResponse: httpResponse)
+
+        do {
+            return try decoder.decode(R.self, from: responseData)
+        } catch {
+            throw NetworkError.decodingError(error)
+        }
+    }
+
+    /// Like `send`, but returns nil when the server answers 304 Not Modified,
+    /// which Vikunja does, with no body, for a task `PATCH` that sets every
+    /// field to the value it already has. Treating that as an error put up a
+    /// "Something went wrong" banner when a task was rescheduled to the date
+    /// it already had.
+    func sendUnlessUnchanged<R: Decodable>(_ endpoint: Endpoint, body: some Encodable) async throws -> R? {
+        let bodyData = try encoder.encode(body)
+        let (data, httpResponse) = try await executeWithRefresh {
+            var request = try self.buildRequest(for: endpoint)
+            request.httpBody = bodyData
+            return request
+        }
+        let responseData = try handleResponse(data: data, httpResponse: httpResponse)
+        if httpResponse.statusCode == Self.notModified {
+            return nil
+        }
 
         do {
             return try decoder.decode(R.self, from: responseData)

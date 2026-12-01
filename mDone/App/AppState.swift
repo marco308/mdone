@@ -1668,7 +1668,12 @@ final class AppState {
         defer { releaseTaskUpdateSlot(id: task.id) }
 
         let current = taskSnapshot(id: task.id) ?? task
-        let intent = TaskUpdateRequest(dueDate: newDate)
+        // On a Sunday "Next Week" and "Tomorrow" both land on Monday, so the
+        // task is often already due on the chosen day. Nothing to send then.
+        let intent = TaskUpdateRequest(dueDate: newDate).onlyChanges(from: current)
+        if intent.isEmpty {
+            return
+        }
 
         if queueOfflineEdit(intent, for: current) != nil {
             return
