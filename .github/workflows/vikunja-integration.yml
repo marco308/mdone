@@ -69,18 +69,41 @@ jobs:
           mv "$binary" vikunja
           echo "VIKUNJA_RELEASE_TAG=$tag" >> "$GITHUB_ENV"
 
+      - name: Start PostgreSQL
+        # Postgres, not SQLite. On SQLite a write that lands while one of the
+        # server's own background writes holds the lock fails at once with
+        # "database is locked", and Vikunja's 5 s busy timeout does not help:
+        # SQLite skips the wait when a read transaction tries to become a
+        # write. Vikunja's v2 PATCH is a loopback GET then PUT, so
+        # testWidgetCompletionPatchKeepsTheTask hit this now and then
+        # (#305, #314). A throwaway cluster with trust auth, on 5433 in case
+        # the image ever starts its own Postgres on 5432.
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          brew install postgresql@17
+          pg_bin="$(brew --prefix postgresql@17)/bin"
+          pg_data="$RUNNER_TEMP/pgdata"
+          "$pg_bin/initdb" -D "$pg_data" -U vikunja --auth=trust --encoding=UTF8 >/dev/null
+          "$pg_bin/pg_ctl" -D "$pg_data" -l "$RUNNER_TEMP/postgres.log" -o "-p 5433 -k $RUNNER_TEMP" -w start
+          "$pg_bin/createdb" -h 127.0.0.1 -p 5433 -U vikunja vikunja
+
       - name: Start Vikunja ${{ matrix.vikunja }}
-        # Fresh SQLite database in a scratch directory: CI wants an empty
-        # server every night. The process outlives the step because it is
-        # detached with nohup; "Server logs" below reads what it wrote.
+        # Empty database from the step above: CI wants a fresh server every
+        # night. The process outlives the step because it is detached with
+        # nohup; "Server logs" below reads what it wrote.
         working-directory: vikunja-server
         env:
           VIKUNJA_SERVICE_PUBLICURL: http://localhost:3456
           VIKUNJA_SERVICE_INTERFACE: ":3456"
           VIKUNJA_SERVICE_SECRET: ci-only-not-a-real-secret
           VIKUNJA_SERVICE_ENABLEREGISTRATION: "true"
-          VIKUNJA_DATABASE_TYPE: sqlite
-          VIKUNJA_DATABASE_PATH: ${{ github.workspace }}/vikunja-server/data/vikunja.db
+          VIKUNJA_DATABASE_TYPE: postgres
+          VIKUNJA_DATABASE_HOST: "127.0.0.1:5433"
+          VIKUNJA_DATABASE_USER: vikunja
+          VIKUNJA_DATABASE_PASSWORD: ""
+          VIKUNJA_DATABASE_DATABASE: vikunja
+          VIKUNJA_DATABASE_SSLMODE: disable
           VIKUNJA_FILES_BASEPATH: ${{ github.workspace }}/vikunja-server/data/files
         run: |
           mkdir -p data
@@ -162,7 +185,10 @@ jobs:
 
       - name: Server logs
         if: failure()
-        run: tail -100 vikunja-server/vikunja.log
+        run: |
+          tail -100 vikunja-server/vikunja.log
+          echo "--- postgres.log"
+          tail -50 "$RUNNER_TEMP/postgres.log" 2>/dev/null || true
 
       - name: Open or update the tracking issue
         if: failure()
