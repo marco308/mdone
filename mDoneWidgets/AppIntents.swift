@@ -67,32 +67,6 @@ struct UpcomingWidgetSettingsIntent: WidgetConfigurationIntent {
     var showAddTaskButton: Bool
 }
 
-// MARK: - Complete Task Intent
-
-struct CompleteTaskIntent: AppIntent {
-    static var title: LocalizedStringResource = "Complete Task"
-    static var description: IntentDescription = "Marks a task as complete in mDone"
-
-    @Parameter(title: "Task ID")
-    var taskID: Int
-
-    @Parameter(title: "Widget Source")
-    var sourceID: String?
-
-    init() {}
-
-    init(taskID: Int64, sourceID: String? = nil) {
-        self.taskID = Int(taskID)
-        self.sourceID = sourceID
-    }
-
-    func perform() async throws -> some IntentResult {
-        try await WidgetDataProvider.shared.completeTask(id: Int64(taskID), sourceID: sourceID)
-        WidgetCenter.shared.reloadAllTimelines()
-        return .result()
-    }
-}
-
 // The former OpenTaskIntent and QuickAddIntent lived here with
 // openAppWhenRun = true, which is unsupported inside an app extension and made
 // them fail from Shortcuts with an internal error (#121). Quick Add now lives
