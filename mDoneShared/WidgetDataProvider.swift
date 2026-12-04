@@ -130,6 +130,48 @@ final class WidgetDataProvider: @unchecked Sendable {
         )
     }
 
+    // MARK: - Filtered Lists
+
+    func fetchFilteredTasks(source: WidgetListSource) async throws -> FilteredWidgetData {
+        guard let path = source.requestPath else { throw WidgetDataError.invalidURL }
+        guard let serverURL, let apiToken,
+              FilteredWidgetStore.source(id: source.id) == source
+        else { throw WidgetDataError.unauthorized }
+
+        var rows: [APITask] = []
+        var seen = Set<Int64>()
+        var page = 1
+        repeat {
+            var queryItems = [
+                URLQueryItem(name: "page", value: String(page)),
+                URLQueryItem(name: "per_page", value: "30")
+            ]
+            if let filter = source.serverFilter {
+                queryItems.append(URLQueryItem(name: "filter", value: filter))
+            }
+
+            // Saved filters use the server view's own filters and ordering.
+            let response = try await fetchTaskPage(
+                path: path, queryItems: queryItems, serverURL: serverURL, token: apiToken
+            )
+            let items = response.items ?? []
+            rows += items.filter { seen.insert($0.id).inserted }
+            guard !items.isEmpty, page < (response.totalPages ?? 1) else { break }
+            page += 1
+        } while rows.count < 10
+
+        guard FilteredWidgetStore.source(id: source.id) == source else {
+            throw WidgetDataError.unauthorized
+        }
+        let snapshot = FilteredWidgetData(
+            sourceID: source.id,
+            tasks: widgetTasks(Array(rows.prefix(10))),
+            lastUpdated: Date()
+        )
+        FilteredWidgetStore.write(snapshot)
+        return snapshot
+    }
+
     // MARK: - Complete Task
 
     /// Marks a task as done via the Vikunja API.
@@ -137,8 +179,14 @@ final class WidgetDataProvider: @unchecked Sendable {
     /// A `PATCH` with only `done`, which the server merges onto the task, so a
     /// repeating task keeps repeating and rolls forward, and its description,
     /// priority, colour and progress are untouched (#283, #292).
-    func completeTask(id: Int64) async throws {
-        guard let serverURL, let apiToken else { return }
+    func completeTask(id: Int64, sourceID: String? = nil) async throws {
+        guard let serverURL, let apiToken else {
+            if sourceID != nil { throw WidgetDataError.unauthorized }
+            return
+        }
+        if let sourceID, FilteredWidgetStore.source(id: sourceID) == nil {
+            throw WidgetDataError.unauthorized
+        }
 
         let urlString = serverURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
             + VikunjaAPI.path("/tasks/\(id)")
@@ -183,6 +231,7 @@ final class WidgetDataProvider: @unchecked Sendable {
     /// The envelope v2 wraps a task list in. `items` can be `null` when empty.
     private struct APITaskPage: Decodable {
         let items: [APITask]?
+        let totalPages: Int?
     }
 
     private func fetchTasks(
@@ -193,31 +242,46 @@ final class WidgetDataProvider: @unchecked Sendable {
     ) async throws -> [WidgetTask] {
         guard let serverURL, let apiToken else { return [] }
 
-        let baseURL = serverURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let page = try await fetchTaskPage(
+            path: "/tasks",
+            queryItems: [
+                URLQueryItem(name: "filter", value: filter),
+                URLQueryItem(name: "sort_by", value: sortBy),
+                URLQueryItem(name: "order_by", value: orderBy),
+                URLQueryItem(name: "per_page", value: "\(perPage)")
+            ],
+            serverURL: serverURL, token: apiToken
+        )
+        return widgetTasks(page.items ?? [])
+    }
 
-        var components = URLComponents(string: baseURL + VikunjaAPI.path("/tasks"))
-        components?.queryItems = [
-            URLQueryItem(name: "filter", value: filter),
-            URLQueryItem(name: "sort_by", value: sortBy),
-            URLQueryItem(name: "order_by", value: orderBy),
-            URLQueryItem(name: "per_page", value: "\(perPage)"),
-        ]
+    private func fetchTaskPage(
+        path: String, queryItems: [URLQueryItem], serverURL: String, token: String
+    ) async throws -> APITaskPage {
+        let baseURL = serverURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        var components = URLComponents(string: baseURL + VikunjaAPI.path(path))
+        components?.queryItems = queryItems
 
         guard let url = components?.url else { throw WidgetDataError.invalidURL }
 
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(apiToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 
         let (data, response) = try await session.data(for: request)
         guard let httpResponse = response as? HTTPURLResponse,
               (200 ... 299).contains(httpResponse.statusCode)
         else {
+            if (response as? HTTPURLResponse)?.statusCode == 401 {
+                throw WidgetDataError.unauthorized
+            }
             throw WidgetDataError.requestFailed
         }
+        return try decoder.decode(APITaskPage.self, from: data)
+    }
 
-        let apiTasks = try decoder.decode(APITaskPage.self, from: data).items ?? []
+    private func widgetTasks(_ apiTasks: [APITask]) -> [WidgetTask] {
         let now = Date()
 
         return apiTasks.map { task in

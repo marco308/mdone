@@ -342,6 +342,56 @@ final class WidgetDataTests: XCTestCase {
         defaults.removeObject(forKey: testKey)
     }
 
+    func testFilteredWidgetUsesEachSourceAndKeepsItsOwnCache() async throws {
+        useMockServer("https://mock.vikunja.io")
+        addTeardownBlock { FilteredWidgetStore.clear() }
+        let project = WidgetListSource(scope: "one", kind: .project, itemID: 4, title: "Work", viewID: nil)
+        let label = WidgetListSource(scope: "one", kind: .label, itemID: 4, title: "Urgent", viewID: nil)
+        let savedFilter = WidgetListSource(scope: "one", kind: .savedFilter, itemID: -2, title: "Today", viewID: 18)
+        FilteredWidgetStore.publish([project, label, savedFilter])
+
+        MockURLProtocol.requestHandler = { request in
+            let url = try XCTUnwrap(request.url)
+            let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+            let filter = query?.first(where: { $0.name == "filter" })?.value
+            let taskID: Int
+            switch url.path {
+            case "/api/v2/projects/4/tasks":
+                XCTAssertEqual(filter, "done = false")
+                taskID = 1
+            case "/api/v2/tasks":
+                XCTAssertEqual(filter, "labels = 4 && done = false")
+                taskID = 2
+            case "/api/v2/projects/-2/views/18/tasks":
+                XCTAssertNil(filter)
+                taskID = 3
+            default:
+                XCTFail("Unexpected request: \(url.path)")
+                taskID = 0
+            }
+            let data = Data("""
+            {"items":[{"id":\(taskID),"title":"Test","done":false,"priority":0,"project_id":4}]}
+            """.utf8)
+            return (MockURLProtocol.makeResponse(statusCode: 200, url: url), data)
+        }
+
+        let provider = WidgetDataProvider(session: MockURLProtocol.mockSession())
+        for source in [project, label, savedFilter] {
+            _ = try await provider.fetchFilteredTasks(source: source)
+            let link = try XCTUnwrap(MDoneWidgetLinks.url("widget-list", sourceID: source.id))
+            XCTAssertEqual(MDoneWidgetLinks.source(from: link), source)
+        }
+        XCTAssertEqual(FilteredWidgetStore.read(sourceID: project.id)?.tasks.map(\.id), [1])
+        XCTAssertEqual(FilteredWidgetStore.read(sourceID: label.id)?.tasks.map(\.id), [2])
+        XCTAssertEqual(FilteredWidgetStore.read(sourceID: savedFilter.id)?.tasks.map(\.id), [3])
+
+        FilteredWidgetStore.publish([label])
+        XCTAssertNil(FilteredWidgetStore.read(sourceID: project.id))
+        XCTAssertNil(MDoneWidgetLinks.source(from: try XCTUnwrap(
+            MDoneWidgetLinks.url("widget-list", sourceID: savedFilter.id)
+        )))
+    }
+
     // MARK: - WidgetDataProvider completeTask (#283, #292)
 
     /// Points the provider at the mock server with a test token, restoring the real
