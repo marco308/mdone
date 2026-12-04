@@ -76,14 +76,18 @@ struct CompleteTaskIntent: AppIntent {
     @Parameter(title: "Task ID")
     var taskID: Int
 
+    @Parameter(title: "Widget Source")
+    var sourceID: String?
+
     init() {}
 
-    init(taskID: Int64) {
+    init(taskID: Int64, sourceID: String? = nil) {
         self.taskID = Int(taskID)
+        self.sourceID = sourceID
     }
 
     func perform() async throws -> some IntentResult {
-        try await WidgetDataProvider.shared.completeTask(id: Int64(taskID))
+        try await WidgetDataProvider.shared.completeTask(id: Int64(taskID), sourceID: sourceID)
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
     }

@@ -139,7 +139,7 @@ struct mDoneApp: App {
         }
         #if os(iOS)
         .onOpenURL { url in
-            guard url.scheme == "mdone" else { return }
+            guard url.scheme == MDoneWidgetLinks.scheme else { return }
             switch url.host {
             case "focus":
                 if focusManager.currentSession != nil {
@@ -147,6 +147,8 @@ struct mDoneApp: App {
                 }
             case "create":
                 appState.quickAddTrigger = UUID()
+            case "widget-list":
+                appState.widgetListToOpen = MDoneWidgetLinks.source(from: url)
             default:
                 break
             }
@@ -155,7 +157,7 @@ struct mDoneApp: App {
         .onOpenURL { url in
             // The widgets' Add Task links (#240). Focus has no Mac UI, so
             // mdone://focus has nothing to open here.
-            guard url.scheme == "mdone", url.host == "create" else { return }
+            guard url.scheme == MDoneWidgetLinks.scheme, url.host == "create" else { return }
             appState.quickAddTrigger = UUID()
         }
         // Hand the URL to the open window instead of letting WindowGroup

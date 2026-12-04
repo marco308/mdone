@@ -76,6 +76,8 @@ struct UpcomingTasksEntry: TimelineEntry {
     let tasks: [WidgetTask]
     let isAuthenticated: Bool
     let configuration: UpcomingWidgetSettingsIntent
+    var source: WidgetListSource? = nil
+    var message: String? = nil
 }
 
 // MARK: - Widget View
@@ -111,7 +113,7 @@ struct UpcomingWidgetView: View {
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     headerView
-                        .padding(.bottom, 4)
+                        .padding(.bottom, entry.source == nil ? 4 : 8)
                     if entry.tasks.isEmpty {
                         emptyStateView
                     } else {
@@ -149,7 +151,9 @@ struct UpcomingWidgetView: View {
             Image(systemName: "calendar")
                 .font(.largeTitle)
                 .foregroundStyle(.secondary)
-            Text("No upcoming tasks")
+            Text(entry.message ?? (entry.source == nil
+                ? String(localized: "No upcoming tasks")
+                : String(localized: "No tasks")))
                 .font(.headline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -186,15 +190,16 @@ struct UpcomingWidgetView: View {
 
     private var headerView: some View {
         HStack(spacing: 6) {
-            Image(systemName: "calendar")
+            Image(systemName: listIcon)
                 .font(family == .systemSmall ? .caption : .subheadline)
                 .foregroundStyle(.blue)
-            Text("Upcoming")
+            Text(entry.source?.title ?? (entry.message == nil
+                ? String(localized: "Upcoming") : String(localized: "Task List")))
                 .font(family == .systemSmall ? .subheadline.weight(.semibold) : .headline)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 
-            if !entry.tasks.isEmpty {
+            if entry.source == nil, !entry.tasks.isEmpty {
                 Text("\(entry.tasks.count)")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.white)
@@ -243,8 +248,8 @@ struct UpcomingWidgetView: View {
 
             Spacer(minLength: 4)
 
-            if entry.configuration.showCompleteButton {
-                Button(intent: CompleteTaskIntent(taskID: task.id)) {
+            if entry.configuration.showCompleteButton, !task.done {
+                Button(intent: CompleteTaskIntent(taskID: task.id, sourceID: entry.source?.id)) {
                     Image(systemName: "circle")
                         .font(completeButtonFont)
                         .foregroundStyle(.secondary)
@@ -255,6 +260,16 @@ struct UpcomingWidgetView: View {
         }
         .padding(.vertical, rowVerticalPadding)
         .padding(.horizontal, 4)
+        .privacySensitive()
+    }
+
+    private var listIcon: String {
+        switch entry.source?.kind {
+        case .project: "folder"
+        case .label: "tag"
+        case .savedFilter: "line.3.horizontal.decrease.circle"
+        case nil: "calendar"
+        }
     }
 
     // MARK: - Date Formatting
