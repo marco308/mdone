@@ -25,6 +25,8 @@ struct TaskDetailSheet: View {
 
     @State private var title: String
     @State private var description: String
+    @State private var savedDescription: String
+    @State private var pendingChecklistSaves = 0
     @State private var dueDate: Date?
     @State private var startDate: Date?
     @State private var endDate: Date?
@@ -48,6 +50,7 @@ struct TaskDetailSheet: View {
         let initialDescription = task.userVisibleDescription ?? ""
         _title = State(initialValue: task.title)
         _description = State(initialValue: initialDescription)
+        _savedDescription = State(initialValue: initialDescription)
         _dueDate = State(initialValue: task.effectiveDueDate)
         _startDate = State(initialValue: task.effectiveStartDate)
         _endDate = State(initialValue: task.effectiveEndDate)
@@ -155,7 +158,7 @@ struct TaskDetailSheet: View {
 
     private var hasUnsavedChanges: Bool {
         title != task
-            .title || (descriptionEdit?.storedDescription ?? description) != (task.userVisibleDescription ?? "")
+            .title || (descriptionEdit?.storedDescription ?? description) != savedDescription
             || dueDate != task.effectiveDueDate || startDate != task.effectiveStartDate
             || endDate != task.effectiveEndDate || priority != task.priority || selectedProjectId != task.projectId
             || repeatInterval != (task.repeatAfter ?? 0) || reminders != (task.reminders ?? [])
@@ -194,8 +197,8 @@ struct TaskDetailSheet: View {
                             systemImage: current.done ? "arrow.uturn.backward.circle" : "checkmark.circle"
                         )
                     }
-                    .disabled(isCompleting || hasUnsavedChanges)
-                    if hasUnsavedChanges {
+                    .disabled(isCompleting || pendingChecklistSaves > 0 || hasUnsavedChanges)
+                    if hasUnsavedChanges, pendingChecklistSaves == 0 {
                         Text("Save your edits before changing completion.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -395,16 +398,20 @@ struct TaskDetailSheet: View {
         // picker waits for Save like every other field.
         let committedEstimate = (appState.tasks.first(where: { $0.id == task.id }) ?? task).estimatedSeconds
         let composed = EstimateMarker.apply(committedEstimate, to: updated) ?? ""
+        pendingChecklistSaves += 1
         Task { @MainActor in
+            defer { pendingChecklistSaves -= 1 }
             let saved = await appState.updateTask(id: task.id, request: TaskUpdateRequest(description: composed))
-            // The tick was shown before it was saved. If the server refused
-            // it, put the boxes back the way Vikunja still has them, unless
-            // the description has moved on since. The task in AppState is
-            // the authority, not the text this tap started from: after two
-            // quick taps that both fail, the first tap's text was never saved
-            // either (#204).
-            if !saved, description == updated {
-                description = (appState.tasks.first(where: { $0.id == task.id }) ?? task).userVisibleDescription ?? ""
+            let committed = appState.tasks.first(where: { $0.id == task.id })
+            if saved {
+                // A checklist save commits only the description. Keep the
+                // original baseline for the rest of the form.
+                savedDescription = committed.map { $0.userVisibleDescription ?? "" } ?? updated
+            }
+            // Use the committed value after a failed tap or server normalization,
+            // unless a newer tap or edit has already changed the draft (#204).
+            if description == updated, descriptionEdit == nil {
+                description = committed.map { $0.userVisibleDescription ?? "" } ?? savedDescription
             }
         }
     }

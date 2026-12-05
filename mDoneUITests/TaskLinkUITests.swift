@@ -156,10 +156,11 @@ final class TaskLinkUITests: XCTestCase {
 
         // Create only after backgrounding, so it cannot already be in the app's list.
         XCUIDevice.shared.press(.home)
+        let checklist = #"<ul data-type="taskList"><li data-type="taskItem" data-checked="false"><p>Review checklist</p></li></ul>"#
         let uncached = try request(
             "POST",
             "/projects/\(projectID!)/tasks",
-            ["title": "Uncached link synthetic task"]
+            ["title": "Uncached link synthetic task", "description": checklist]
         )
         let secondID = try XCTUnwrap(uncached["id"] as? Int)
         try openInRunningApp(link(String(secondID)))
@@ -197,8 +198,22 @@ final class TaskLinkUITests: XCTestCase {
         let edited = try request("GET", "/tasks/\(secondID)")
         XCTAssertEqual(edited["title"] as? String, editedTitle)
         app.open(link(String(secondID)))
-        XCTAssertTrue(app.buttons["Mark Done"].waitForExistence(timeout: 10))
-        app.buttons["Mark Done"].tap()
+        let markDone = app.buttons["Mark Done"]
+        XCTAssertTrue(markDone.waitForExistence(timeout: 10))
+        let item = app.buttons["Review checklist"]
+        XCTAssertTrue(item.waitForExistence(timeout: 10))
+        if !item.isHittable {
+            app.swipeUp()
+        }
+        item.tap()
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: markDone)
+        wait(for: [enabled], timeout: 10)
+        let checked = try request("GET", "/tasks/\(secondID)")
+        XCTAssertTrue((checked["description"] as? String)?.contains(#"data-checked="true""#) == true)
+        if !markDone.isHittable {
+            app.swipeDown()
+        }
+        markDone.tap()
         XCTAssertTrue(title.waitForNonExistence(timeout: 10))
         let completed = try request("GET", "/tasks/\(secondID)")
         XCTAssertEqual(completed["done"] as? Bool, true)
