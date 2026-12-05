@@ -11,13 +11,19 @@ struct LinkedTaskView: View {
                 TaskDetailSheet(task: task, showsCompletionAction: true)
                     .id(task.id)
                 #else
+                let revision = router.revision
                 NavigationStack {
-                    MacTaskDetailView(task: appState.tasks.first(where: { $0.id == task.id }) ?? task)
-                        .toolbar {
-                            ToolbarItem(placement: .cancellationAction) {
-                                Button("Close") { router.dismiss() }
-                            }
+                    MacTaskDetailView(task: appState.tasks.first(where: { $0.id == task.id }) ?? task) {
+                        // A newer link may have replaced this sheet during the delete.
+                        if router.revision == revision {
+                            router.dismiss()
                         }
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") { router.dismiss() }
+                        }
+                    }
                 }
                 .frame(minWidth: 550, minHeight: 600)
                 #endif

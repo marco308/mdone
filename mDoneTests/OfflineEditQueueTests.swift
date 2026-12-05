@@ -252,7 +252,8 @@ final class OfflineEditQueueTests: XCTestCase {
         await state.setProgress(state.tasks[0], percent: 0.9)
         XCTAssertEqual(sync.pendingOperationCount(), 1)
 
-        await state.deleteTask(VTask(id: 1, title: "Write quarterly report", done: false, priority: 5, projectId: 3))
+        let deleted = await state.deleteTask(state.tasks[0])
+        XCTAssertTrue(deleted)
 
         XCTAssertTrue(state.tasks.isEmpty)
         // The edit was superseded by the delete, leaving one operation, not two.

@@ -1971,8 +1971,10 @@ final class AppState {
         }
     }
 
+    /// Returns true once the delete succeeds or is queued for offline sync.
     @MainActor
-    func deleteTask(_ task: VTask) async {
+    @discardableResult
+    func deleteTask(_ task: VTask) async -> Bool {
         let taskId = task.id
 
         // Deleting offline is safe to queue: the id is stable, and a queued
@@ -1988,7 +1990,7 @@ final class AppState {
             UINotificationFeedbackGenerator().notificationOccurred(.warning)
             #endif
             WidgetCenter.shared.reloadAllTimelines()
-            return
+            return true
         }
 
         do {
@@ -2001,8 +2003,10 @@ final class AppState {
             UINotificationFeedbackGenerator().notificationOccurred(.warning)
             #endif
             WidgetCenter.shared.reloadAllTimelines()
+            return true
         } catch {
             handleError(error)
+            return false
         }
     }
 

@@ -3,6 +3,7 @@ import SwiftUI
 struct MacTaskDetailView: View {
     @Environment(AppState.self) private var appState
     let task: VTask
+    private let onDeleted: (() -> Void)?
 
     @State private var title: String
     @State private var descriptionText: String
@@ -24,8 +25,9 @@ struct MacTaskDetailView: View {
     /// change is recognised as ours in `onChange(of: task)`.
     @State private var checklistSaveInFlight: String?
 
-    init(task: VTask) {
+    init(task: VTask, onDeleted: (() -> Void)? = nil) {
         self.task = task
+        self.onDeleted = onDeleted
         let initialDescription = task.userVisibleDescription ?? ""
         _title = State(initialValue: task.title)
         _descriptionText = State(initialValue: initialDescription)
@@ -63,7 +65,8 @@ struct MacTaskDetailView: View {
     }
 
     private var hasUnsavedChanges: Bool {
-        title != task.title || (descriptionEdit?.storedDescription ?? descriptionText) != (task.userVisibleDescription ?? "")
+        title != task
+            .title || (descriptionEdit?.storedDescription ?? descriptionText) != (task.userVisibleDescription ?? "")
             || dueDate != task.effectiveDueDate || startDate != task.effectiveStartDate
             || endDate != task.effectiveEndDate || priority != task.priority || selectedProjectId != task.projectId
             || repeatInterval != (task.repeatAfter ?? 0) || reminders != (task.reminders ?? [])
@@ -255,7 +258,11 @@ struct MacTaskDetailView: View {
         }
         .alert("Delete Task?", isPresented: $showDeleteConfirm) {
             Button("Delete", role: .destructive) {
-                Task { await appState.deleteTask(task) }
+                Task { @MainActor in
+                    if await appState.deleteTask(task) {
+                        onDeleted?()
+                    }
+                }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
