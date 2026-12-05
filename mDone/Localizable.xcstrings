@@ -1460,6 +1460,16 @@
       }
     },
     "Copy Link" : {},
+    "Could not load this task. Check your connection, then retry." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载此任务。请检查网络连接，然后重试。"
+          }
+        }
+      }
+    },
     "Couldn't open the sign-in window. Please try again." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1697,6 +1707,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "描述"
+          }
+        }
+      }
+    },
+    "Discard and open" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃更改并打开"
           }
         }
       }
@@ -2486,6 +2506,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日期范围无效。开始日期不能晚于结束日期。"
+          }
+        }
+      }
+    },
+    "Keep editing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续编辑"
           }
         }
       }
@@ -3325,6 +3355,26 @@
         }
       }
     },
+    "Open Task" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开任务"
+          }
+        }
+      }
+    },
+    "Open linked task?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开链接中的任务？"
+          }
+        }
+      }
+    },
     "Open mDone and sign in to your Vikunja server first." : {
       "localizations" : {
         "zh-Hans" : {
@@ -3341,6 +3391,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开身份验证器应用，并输入当前的6位验证码。"
+          }
+        }
+      }
+    },
+    "Opening task…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在打开任务…"
           }
         }
       }
@@ -3815,6 +3875,16 @@
         }
       }
     },
+    "Retry" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
+        }
+      }
+    },
     "Saturday" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3831,6 +3901,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存"
+          }
+        }
+      }
+    },
+    "Save your edits before changing completion." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先保存更改，再更改任务的完成状态。"
           }
         }
       }
@@ -4004,6 +4084,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示令牌"
+          }
+        }
+      }
+    },
+    "Sign in to the task's Vikunja server to continue opening it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请登录此任务所在的 Vikunja 服务器以继续。"
           }
         }
       }
@@ -4683,6 +4773,36 @@
         }
       }
     },
+    "This task belongs to a different Vikunja server. Your connection has not been changed." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任务属于另一台 Vikunja 服务器。当前连接未更改。"
+          }
+        }
+      }
+    },
+    "This task link is invalid. It must include a server and a positive task ID." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任务链接无效。链接必须包含服务器地址和大于零的任务 ID。"
+          }
+        }
+      }
+    },
+    "This task was deleted or your account cannot access it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任务已被删除，或你的账户无权访问。"
+          }
+        }
+      }
+    },
     "This will remove your server configuration. You'll need to reconnect." : {
       "localizations" : {
         "zh-Hans" : {
@@ -5185,12 +5305,32 @@
         }
       }
     },
+    "Your connection changed while opening the task. Please open the link again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开任务时连接已更改。请重新打开链接。"
+          }
+        }
+      }
+    },
     "Your session has expired. Please log in again." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "会话已过期，请重新登录。"
+          }
+        }
+      }
+    },
+    "Your unsaved changes will be lost if you open the linked task." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开链接中的任务会丢失未保存的更改。"
           }
         }
       }
