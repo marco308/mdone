@@ -90,6 +90,7 @@ struct TaskDetailSheet: View {
                         }
                     }
             }
+            .prepareForTaskLink(hasDraft: hasUnsavedChanges || isCompleting)
             #if os(iOS)
             .presentationDetents([.medium, .large])
             #endif

@@ -43,6 +43,7 @@ struct LinkedTaskView: View {
                         }
                     }
                 }
+                .prepareForTaskLink(hasDraft: false)
             }
         }
         .errorBanner(Bindable(appState).activeError)

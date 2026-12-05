@@ -67,6 +67,27 @@ final class TaskLinkUITests: XCTestCase {
         return parts.url!
     }
 
+    /// XCTest's app.open launches a new process. Safari sends the link to the
+    /// already-running app, so a sheet or draft stays around for the handoff.
+    private func openInRunningApp(_ url: URL) throws {
+        var fixture = try XCTUnwrap(URLComponents(string: "http://localhost:3457/task-link.html"))
+        fixture.queryItems = [.init(name: "link", value: url.absoluteString)]
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        try safari.open(XCTUnwrap(fixture.url))
+        let taskLink = safari.links["Open task in mDone"]
+        XCTAssertTrue(taskLink.waitForExistence(timeout: 10))
+        taskLink.tap()
+
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for app in [safari, system] {
+            let open = app.buttons["Open"].firstMatch
+            if open.waitForExistence(timeout: 2) {
+                open.tap()
+                break
+            }
+        }
+    }
+
     private func capture(_ app: XCUIApplication, _ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
@@ -128,6 +149,10 @@ final class TaskLinkUITests: XCTestCase {
         let unchanged = try request("GET", "/tasks/\(firstID)")
         XCTAssertEqual(unchanged["done"] as? Bool, false)
         app.buttons["Cancel"].firstMatch.tap()
+        let notifications = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Notifications")).firstMatch
+        XCTAssertTrue(notifications.waitForExistence(timeout: 10))
+        notifications.tap()
+        XCTAssertTrue(app.navigationBars["Notifications"].waitForExistence(timeout: 10))
 
         // Create only after backgrounding, so it cannot already be in the app's list.
         XCUIDevice.shared.press(.home)
@@ -137,7 +162,7 @@ final class TaskLinkUITests: XCTestCase {
             ["title": "Uncached link synthetic task"]
         )
         let secondID = try XCTUnwrap(uncached["id"] as? Int)
-        app.open(link(String(secondID)))
+        try openInRunningApp(link(String(secondID)))
         XCTAssertTrue(title.waitForExistence(timeout: 15))
         XCTAssertEqual(title.value as? String, "Uncached link synthetic task")
         capture(app, "task-link-uncached")
@@ -146,6 +171,27 @@ final class TaskLinkUITests: XCTestCase {
         let editedTitle = try XCTUnwrap(title.value as? String)
         XCTAssertTrue(editedTitle.contains("edited"))
         XCTAssertFalse(app.buttons["Mark Done"].isEnabled)
+        try openInRunningApp(link(String(firstID)))
+        let confirm = app.alerts["Open linked task?"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        capture(app, "task-link-unsaved-edits")
+        confirm.buttons["Keep editing"].tap()
+        XCTAssertEqual(title.value as? String, editedTitle)
+        try openInRunningApp(link(String(firstID)))
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        confirm.buttons["Discard and open"].tap()
+        let firstTitle = app.textFields.matching(NSPredicate(format: "value == %@", "Cold link synthetic task"))
+            .firstMatch
+        XCTAssertTrue(firstTitle.waitForExistence(timeout: 10))
+        let untouched = try request("GET", "/tasks/\(secondID)")
+        XCTAssertEqual(untouched["title"] as? String, "Uncached link synthetic task")
+
+        try openInRunningApp(link(String(secondID)))
+        let secondTitle = app.textFields.matching(NSPredicate(format: "value == %@", "Uncached link synthetic task"))
+            .firstMatch
+        XCTAssertTrue(secondTitle.waitForExistence(timeout: 10))
+        title.tap()
+        title.typeText(" edited")
         app.buttons["Save"].firstMatch.tap()
         XCTAssertTrue(title.waitForNonExistence(timeout: 10))
         let edited = try request("GET", "/tasks/\(secondID)")

@@ -72,7 +72,7 @@ struct EstimatePicker: View {
                 .padding(.vertical, 2)
             }
         }
-        .sheet(isPresented: $showingCustom) {
+        .taskLinkSheet(isPresented: $showingCustom, dismissal: .close) {
             CustomEstimateSheet(estimateSeconds: $estimateSeconds)
         }
     }

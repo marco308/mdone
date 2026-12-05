@@ -62,6 +62,14 @@ struct MacTaskDetailView: View {
         }
     }
 
+    private var hasUnsavedChanges: Bool {
+        title != task.title || (descriptionEdit?.storedDescription ?? descriptionText) != (task.userVisibleDescription ?? "")
+            || dueDate != task.effectiveDueDate || startDate != task.effectiveStartDate
+            || endDate != task.effectiveEndDate || priority != task.priority || selectedProjectId != task.projectId
+            || repeatInterval != (task.repeatAfter ?? 0) || reminders != (task.reminders ?? [])
+            || estimateSeconds != task.estimatedSeconds || percentDone != (task.percentDone ?? 0)
+    }
+
     var body: some View {
         Form {
             Section("Title") {
@@ -253,6 +261,7 @@ struct MacTaskDetailView: View {
         } message: {
             Text("This action cannot be undone.")
         }
+        .prepareForTaskLink(hasDraft: hasUnsavedChanges)
         .onChange(of: task) { _, newTask in
             // The task coming back from a checklist tap is our own save: the
             // draft already holds that description, and the other fields

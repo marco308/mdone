@@ -33,7 +33,7 @@ struct TaskLabelsSection: View {
                     Label("Edit Labels", systemImage: "tag")
                 }
             }
-            .sheet(isPresented: $isPickingLabels) {
+            .taskLinkSheet(isPresented: $isPickingLabels, dismissal: .close) {
                 LabelPickerSheet(task: task)
             }
         }

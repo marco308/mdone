@@ -250,3 +250,46 @@ final class LinkedTaskReadTests: XCTestCase {
         }
     }
 }
+
+@MainActor
+final class TaskLinkPresentationTests: XCTestCase {
+    func testLatestLinkWaitsForEverySheetToDismiss() throws {
+        let presentation = TaskLinkPresentation()
+        let editor = UUID()
+        let picker = UUID()
+        presentation.didPresent(editor)
+        presentation.didPresent(picker)
+
+        XCTAssertTrue(try presentation.receive(link(41)))
+        XCTAssertTrue(try presentation.receive(link(42)))
+        XCTAssertFalse(presentation.router.isPresented)
+        XCTAssertNil(presentation.request(for: editor))
+        XCTAssertNotNil(presentation.request(for: picker))
+
+        presentation.didDismiss(picker)
+        XCTAssertFalse(presentation.router.isPresented)
+        XCTAssertNotNil(presentation.request(for: editor))
+        presentation.didDismiss(editor)
+        XCTAssertEqual(presentation.router.request?.taskID, 42)
+    }
+
+    func testKeepingEditsCancelsLinkWithoutReplacingCurrentTask() throws {
+        let presentation = TaskLinkPresentation()
+        let editor = UUID()
+        XCTAssertTrue(try presentation.receive(link(41)))
+        presentation.didPresent(editor)
+
+        XCTAssertTrue(try presentation.receive(link(42)))
+        presentation.keepEditing(in: editor)
+        XCTAssertNil(presentation.request(for: editor))
+        XCTAssertEqual(presentation.router.request?.taskID, 41)
+
+        presentation.router.dismiss()
+        presentation.didDismiss(editor)
+        XCTAssertFalse(presentation.router.isPresented)
+    }
+
+    private func link(_ id: Int) throws -> URL {
+        try XCTUnwrap(URL(string: "mdone://task/\(id)?server=https%3A%2F%2Ftasks.example.com"))
+    }
+}

@@ -47,6 +47,7 @@ struct MacContentView: View {
         .navigationSplitViewColumnWidth(min: 200, ideal: 250, max: 300)
         .frame(minWidth: 900, minHeight: 600)
         .macKeyboardShortcuts()
+        .linkedTaskSheet()
         .onChange(of: selectedSection) { _, newSection in
             // Clear task selection when switching to a non-task-list section
             if let newSection {

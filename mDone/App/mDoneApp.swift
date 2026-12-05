@@ -5,7 +5,6 @@ import SwiftUI
 struct mDoneApp: App {
     private let dependencies: AppDependencies
     @State private var appState: AppState
-    @State private var taskLinkRouter = TaskLinkRouter()
     @Environment(\.scenePhase) private var scenePhase
     #if os(iOS)
     @State private var focusManager: FocusManager
@@ -50,13 +49,14 @@ struct mDoneApp: App {
                 // `AppDependencies.isHostingUnitTests`.
                 Color.clear
             } else {
-                appContent
+                TaskLinkWindow(content: appContent)
             }
         }
     }
 
-    private var appContent: some View {
-        Group {
+    private func appContent(_ presentation: TaskLinkPresentation) -> some View {
+        let taskLinkRouter = presentation.router
+        return Group {
             if appState.isAuthenticated {
                 #if os(iOS)
                 MainTabView()
@@ -76,16 +76,6 @@ struct mDoneApp: App {
                 .padding()
                 .background(.regularMaterial)
             }
-        }
-        .sheet(isPresented: Binding(
-            get: { taskLinkRouter.isPresented && appState.isAuthenticated },
-            set: {
-                if !$0, appState.isAuthenticated {
-                    taskLinkRouter.dismiss()
-                }
-            }
-        )) {
-            LinkedTaskView(router: taskLinkRouter)
         }
         .task(id: "\(taskLinkRouter.revision)-\(appState.isAuthenticated)") {
             await taskLinkRouter.resolve(
@@ -139,6 +129,8 @@ struct mDoneApp: App {
                 Task {
                     await appState.requestCalendarAccess()
                 }
+            } else {
+                presentation.resetPresentations()
             }
         }
         .onChange(of: dependencies.networkMonitor.isConnected) { _, isConnected in
@@ -159,7 +151,7 @@ struct mDoneApp: App {
         }
         #if os(iOS)
         .onOpenURL { url in
-            if taskLinkRouter.receive(url) {
+            if presentation.receive(url) {
                 return
             }
             guard url.scheme == TaskDeepLink.scheme else { return }
@@ -178,7 +170,7 @@ struct mDoneApp: App {
         .onOpenURL { url in
             // The widgets' Add Task links (#240). Focus has no Mac UI, so
             // mdone://focus has nothing to open here.
-            if taskLinkRouter.receive(url) {
+            if presentation.receive(url) {
                 return
             }
             guard url.scheme == TaskDeepLink.scheme, url.host == "create" else { return }
@@ -195,5 +187,15 @@ struct mDoneApp: App {
         .environment(focusOutbox)
         #endif
         .modelContainer(dependencies.modelContainer)
+    }
+}
+
+private struct TaskLinkWindow<Content: View>: View {
+    @State private var presentation = TaskLinkPresentation()
+    let content: (TaskLinkPresentation) -> Content
+
+    var body: some View {
+        content(presentation)
+            .environment(presentation)
     }
 }

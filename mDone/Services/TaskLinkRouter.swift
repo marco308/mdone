@@ -12,9 +12,13 @@ final class TaskLinkRouter {
     private(set) var isLoading = false
     private(set) var isPresented = false
 
+    static func handles(_ url: URL, scheme: String = TaskDeepLink.scheme) -> Bool {
+        url.scheme?.lowercased() == scheme.lowercased() && url.host == "task"
+    }
+
     @discardableResult
     func receive(_ url: URL, scheme: String = TaskDeepLink.scheme) -> Bool {
-        guard url.scheme?.lowercased() == scheme.lowercased(), url.host == "task" else { return false }
+        guard Self.handles(url, scheme: scheme) else { return false }
         dismiss()
         isPresented = true
         do {

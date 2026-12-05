@@ -32,15 +32,22 @@ that same scheme in `CFBundleURLTypes`. The default remains `mdone`. A fork must
 use its own scheme if it coexists with the official app; URL scheme dispatch
 cannot distinguish two apps registering the same scheme.
 
+## Opening a link while editing
+
+If a sheet is already open, mDone closes it before showing the linked task.
+If an editor has unsaved changes, choose whether to keep editing or discard
+those changes and open the link. Closing the Focus screen leaves the session running.
+
 ## Verification
 
-`TaskDeepLinkTests`, `TaskLinkRouterTests` and `LinkedTaskReadTests` cover:
+`TaskDeepLinkTests`, `TaskLinkRouterTests`, `TaskLinkPresentationTests` and `LinkedTaskReadTests` cover:
 
 - Canonical task IDs, invalid URLs and alternate app schemes.
 - Server matching, including ports, installation base paths and escaped paths.
 - Waiting for sign-in and rejecting a different server without a request.
 - Superseded/cancelled reads, uncached tasks and deleted/inaccessible tasks.
 - Read-only navigation through the configured authenticated client.
+- Waiting for existing sheets to dismiss and cancelling a link to keep editing.
 
 These tests share the existing iOS and macOS unit test targets. For example,
 after generating the project with XcodeGen:
@@ -50,12 +57,19 @@ xcodebuild -project mDone.xcodeproj -scheme mDone-macOS \
   -destination 'platform=macOS' \
   -only-testing:mDoneMacTests/TaskDeepLinkTests \
   -only-testing:mDoneMacTests/TaskLinkRouterTests \
+  -only-testing:mDoneMacTests/TaskLinkPresentationTests \
   -only-testing:mDoneMacTests/LinkedTaskReadTests test
 ```
 
 `TaskLinkUITests` is an opt-in iOS test against the loopback development Vikunja
-only. Start and seed it using [the development setup](dev-setup.md), then run on
-a disposable simulator with `TEST_RUNNER_MDONE_TASK_LINK_UI=1` in the
+only. Start and seed it using [the development setup](dev-setup.md). Serve the
+test link page so Safari can send URLs to the app while it is still running:
+
+```sh
+python3 -m http.server 3457 --bind 127.0.0.1 --directory mDoneUITests/Fixtures
+```
+
+Run on a clean simulator with `TEST_RUNNER_MDONE_TASK_LINK_UI=1` in the
 `xcodebuild` environment and `-only-testing:mDoneUITests/TaskLinkUITests`.
 Disable parallel testing for this shared local fixture. Keep simulator signing
 and its App Group entitlements enabled so saved authentication works on relaunch.
@@ -68,8 +82,8 @@ through the local v2 API and signs the test app into the seeded development
 account. Never run it with personal app data or against a production server.
 
 The UI scenario covers cold launch and sign-in, opening the exact task, a task
-created after backgrounding, no completion merely from opening, editing and
-saving, explicit completion confirmed by the server, reopening from closed,
+created after backgrounding with another sheet open, keeping or discarding a
+draft, editing and saving, completion confirmed by the server, reopening from closed,
 wrong-server/malformed/deleted links, and the existing create action.
 
 ## Current limits

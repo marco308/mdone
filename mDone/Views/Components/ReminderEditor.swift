@@ -75,7 +75,7 @@ struct ReminderEditor: View {
             }
             Button("Cancel", role: .cancel) {}
         }
-        .sheet(isPresented: $showCustomPicker) {
+        .taskLinkSheet(isPresented: $showCustomPicker, dismissal: .close) {
             NavigationStack {
                 Form {
                     DatePicker(

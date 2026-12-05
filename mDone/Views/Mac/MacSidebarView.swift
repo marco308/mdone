@@ -193,10 +193,10 @@ struct MacSidebarView: View {
         .listStyle(.sidebar)
         .navigationSplitViewColumnWidth(min: 180, ideal: 220, max: 300)
         .navigationTitle("mDone")
-        .sheet(isPresented: $showingCreate) {
+        .taskLinkSheet(isPresented: $showingCreate, dismissal: .confirm) {
             ProjectEditSheet()
         }
-        .sheet(item: $editingProject) { project in
+        .taskLinkSheet(item: $editingProject) { project in
             ProjectEditSheet(project: project)
         }
         .confirmationDialog(

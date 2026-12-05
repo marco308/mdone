@@ -62,10 +62,10 @@ struct MainTabView: View {
                 selectedTab = .inbox
             }
         }
-        .sheet(isPresented: $showNotifications) {
+        .taskLinkSheet(isPresented: $showNotifications, dismissal: .close) {
             NotificationListView()
         }
-        .fullScreenCover(isPresented: Bindable(focusManager).showFocusView) {
+        .taskLinkCover(isPresented: Bindable(focusManager).showFocusView) {
             FocusSessionView()
         }
         .errorBanner(Bindable(appState).activeError) {
@@ -136,6 +136,7 @@ struct MainTabView: View {
             }
             Button("Cancel", role: .cancel) {}
         }
+        .linkedTaskSheet()
         #else
         Text("macOS")
         #endif
