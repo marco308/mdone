@@ -33,6 +33,7 @@ final class AppState {
     var labels: [VLabel] = []
     var notifications: [VNotification] = []
     var selectedProject: Project?
+    var widgetListToOpen: WidgetListSource?
 
     /// IDs of parent projects the user has collapsed in the sidebar / project
     /// list. Projects expand by default (absent here = expanded). Persisted to
@@ -778,7 +779,8 @@ final class AppState {
             #endif
 
             await refreshCachedProjectOrders()
-            await loadCurrentUserIfNeeded()
+            // A widget can be configured even with Team features turned off.
+            await loadSignedInUserIfNeeded()
 
             errorMessage = nil
             activeError = nil
@@ -3001,5 +3003,23 @@ final class AppState {
         )
 
         WidgetDataProvider.shared.cacheWidgetData(widgetData)
+
+        if let server = authService.getServerURL(), let currentUser {
+            let scope = WidgetListSource.accountScope(serverURL: server, userID: currentUser.id)
+            let projectSources = projects.compactMap { project -> WidgetListSource? in
+                guard project.id > 0 || (project.id < Project.favoritesId && project.listViewId != nil)
+                else { return nil }
+                return WidgetListSource(
+                    scope: scope, kind: project.id < 0 ? .savedFilter : .project,
+                    itemID: project.id, title: project.title, viewID: project.listViewId
+                )
+            }
+            let labelSources = labels.map { label in
+                WidgetListSource(
+                    scope: scope, kind: .label, itemID: label.id, title: label.title, viewID: nil
+                )
+            }
+            FilteredWidgetStore.publish(projectSources + labelSources)
+        }
     }
 }

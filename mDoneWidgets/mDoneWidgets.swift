@@ -8,6 +8,7 @@ struct mDoneWidgets: WidgetBundle {
         UpcomingWidget()
         QuickAddWidget()
         #if os(iOS)
+        FilteredTasksWidget()
         LockScreenCircularWidget()
         LockScreenRectangularWidget()
         LockScreenInlineWidget()

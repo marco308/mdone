@@ -9,6 +9,7 @@ struct MainTabView: View {
     @State private var showNotifications = false
     #if os(iOS)
     @State private var showUndoCompletionPrompt = false
+    @State private var projectPath = NavigationPath()
     #endif
 
     enum Tab: Hashable {
@@ -30,8 +31,11 @@ struct MainTabView: View {
             }
 
             SwiftUI.Tab("Projects", systemImage: "folder.fill", value: Tab.projects) {
-                NavigationStack {
+                NavigationStack(path: $projectPath) {
                     ProjectListScreen()
+                        .navigationDestination(for: WidgetListSource.self) { source in
+                            widgetListDestination(source)
+                        }
                 }
             }
 
@@ -56,6 +60,13 @@ struct MainTabView: View {
             await appState.refreshAll()
             await appState.fetchNotifications()
             await appState.loadServerVersionIfNeeded()
+        }
+        .onChange(of: appState.widgetListToOpen, initial: true) { _, source in
+            guard let source else { return }
+            appState.widgetListToOpen = nil
+            selectedTab = .projects
+            projectPath = NavigationPath()
+            projectPath.append(source)
         }
         .onChange(of: appState.quickAddTrigger) { _, newValue in
             if newValue != nil {
@@ -142,6 +153,36 @@ struct MainTabView: View {
     }
 
     #if os(iOS)
+    @ViewBuilder
+    private func widgetListDestination(_ source: WidgetListSource) -> some View {
+        switch source.kind {
+        case .project, .savedFilter:
+            if let project = appState.projects.first(where: { $0.id == source.itemID }) {
+                TaskListScreen(projectFilter: project)
+            } else if appState.isLoading || !appState.isAuthenticated {
+                ProgressView()
+            } else {
+                ContentUnavailableView("List unavailable", systemImage: "list.bullet")
+            }
+        case .label:
+            List {
+                let tasks = appState.tasks.filter {
+                    !$0.done && ($0.labels?.contains(where: { $0.id == source.itemID }) ?? false)
+                }
+                if tasks.isEmpty {
+                    ContentUnavailableView("No tasks", systemImage: "tag")
+                } else {
+                    ForEach(tasks) { task in
+                        TaskRow(task: task)
+                    }
+                }
+            }
+            .listStyle(.insetGrouped)
+            .navigationTitle(appState.labels.first(where: { $0.id == source.itemID })?.title ?? source.title)
+            .refreshable { await appState.refreshAll() }
+        }
+    }
+
     /// Hardware-keyboard shortcuts (iPad with a keyboard, mainly). The buttons
     /// are invisible: they exist only to carry the key equivalents, and their
     /// titles are what the hold-Command discoverability overlay displays.
