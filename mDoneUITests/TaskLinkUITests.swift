@@ -34,7 +34,7 @@ final class TaskLinkUITests: XCTestCase {
     }
 
     private func request(_ method: String, _ path: String, _ body: [String: Any]? = nil) throws -> [String: Any] {
-        var request = URLRequest(url: URL(string: server + "/api/v2" + path)!)
+        var request = URLRequest(url: URL(string: server + VikunjaAPI.path(path))!)
         request.httpMethod = method
         request.timeoutInterval = 15
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
