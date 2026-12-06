@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - An All Day switch under a task's due date, on iPhone, iPad and Mac. With it on you pick just the day, and the task shows with no time. Turning it off brings back your default due time to edit (#321).
+- Undo a completed task on Mac and iPad. Edit > Undo (Cmd+Z) puts the task back, several completions deep, and on iPad a toast with an Undo button shows for a few seconds after you tick a task. iPhone keeps shake-to-undo (#325).
 
 ### Changed
 - "End of day" in Settings is now "End of day (no time)". Tasks that get it show the date alone, the same as tasks due at midnight, instead of showing 23:59. They are still due by the end of that day, so they don't show as overdue on the web or in other apps first thing in the morning (#321).
