@@ -52,6 +52,8 @@ struct MainTabView: View {
         .tabViewStyle(.sidebarAdaptable)
         .background { keyboardShortcuts }
         .tint(Color.accentColor)
+        // Undo stack and toast on iPad; the iPhone uses shake (below).
+        .completionUndo()
         .task {
             await appState.refreshAll()
             await appState.fetchNotifications()

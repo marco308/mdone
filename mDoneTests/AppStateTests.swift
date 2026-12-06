@@ -747,6 +747,95 @@ final class AppStateTests: XCTestCase {
         XCTAssertEqual(appState.undoableCompletion?.id, 11)
     }
 
+    // MARK: - Undo on Mac and iPad: completion events and undoCompletion(of:) (#325)
+
+    func testRecordingCompletionAnnouncesEvent() {
+        let appState = AppState()
+        XCTAssertNil(appState.lastCompletionEvent)
+        let task = VTask(id: 7, title: "Walk the dog", done: false, priority: 0, projectId: 10)
+
+        appState.recordCompletionForUndo(task)
+        let first = appState.lastCompletionEvent
+        appState.recordCompletionForUndo(task)
+
+        XCTAssertEqual(appState.lastCompletionEvent?.task.id, 7)
+        XCTAssertEqual(appState.lastCompletionEvent?.task.done, false, "The event carries the pre-completion task")
+        XCTAssertNotEqual(
+            first?.id,
+            appState.lastCompletionEvent?.id,
+            "Completing the same task again must be a new event, or the undo stack would miss it"
+        )
+    }
+
+    func testCompletingTaskAnnouncesEventWithPreCompletionTask() async {
+        let appState = await makeMockedAppState()
+        let task = VTask(id: 21, title: "Post letter", done: false, priority: 0, projectId: 2)
+        appState.tasks = [task]
+
+        MockURLProtocol.requestHandler = { request in
+            let response = MockURLProtocol.makeResponse(statusCode: 200, url: request.url!)
+            let json = """
+            {"id": 21, "title": "Post letter", "done": true, "priority": 0, "project_id": 2}
+            """
+            return (response, Data(json.utf8))
+        }
+
+        await appState.toggleTaskDone(task)
+
+        XCTAssertEqual(appState.tasks.first?.done, true)
+        XCTAssertEqual(appState.lastCompletionEvent?.task.id, 21)
+        XCTAssertEqual(appState.lastCompletionEvent?.task.done, false)
+    }
+
+    func testUndoOlderCompletionKeepsNewerPendingTarget() async {
+        let appState = await makeMockedAppState()
+        let older = VTask(id: 1, title: "First", done: true, priority: 0, projectId: 10)
+        let newer = VTask(id: 2, title: "Second", done: true, priority: 0, projectId: 10)
+        appState.tasks = [older, newer]
+        appState.recordCompletionForUndo(older)
+        appState.recordCompletionForUndo(newer)
+
+        MockURLProtocol.requestHandler = { request in
+            let response = MockURLProtocol.makeResponse(statusCode: 200, url: request.url!)
+            let json = """
+            {"id": 1, "title": "First", "done": false, "priority": 0, "project_id": 10}
+            """
+            return (response, Data(json.utf8))
+        }
+
+        // The Mac undo stack can reach back past the latest completion.
+        await appState.undoCompletion(of: older)
+
+        XCTAssertEqual(appState.tasks.first(where: { $0.id == 1 })?.done, false)
+        XCTAssertEqual(appState.tasks.first(where: { $0.id == 2 })?.done, true, "The newer task is untouched")
+        XCTAssertEqual(
+            appState.undoableCompletion?.id,
+            2,
+            "Undoing an older completion must leave the shake-to-undo target alone"
+        )
+    }
+
+    func testFailedUndoOfOlderCompletionDoesNotBecomePendingTarget() async {
+        let appState = await makeMockedAppState()
+        let older = VTask(id: 1, title: "First", done: true, priority: 0, projectId: 10)
+        appState.tasks = [older]
+        appState.recordCompletionForUndo(older)
+        appState.clearUndoIfMatches(id: 1)
+
+        MockURLProtocol.requestHandler = { request in
+            let response = MockURLProtocol.makeResponse(statusCode: 400, url: request.url!)
+            return (response, Data("{\"message\": \"bad request\"}".utf8))
+        }
+
+        await appState.undoCompletion(of: older)
+
+        XCTAssertFalse(
+            appState.canUndoLastCompletion,
+            "Only a task that was the pending target is put back after a failed undo"
+        )
+        XCTAssertEqual(appState.tasks.first?.done, true)
+    }
+
     // MARK: - Reschedule (#67)
 
     func testRescheduleTaskUpdatesDueDateOnSuccess() async throws {

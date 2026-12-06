@@ -100,6 +100,18 @@ final class AppState {
     /// the same task is un-completed by other means.
     private(set) var undoableCompletion: VTask?
 
+    /// One completion, as an event views can react to. Set on every
+    /// completion, even of the same task twice, because `id` is new each
+    /// time. The Mac and iPad register it with the window's undo manager
+    /// (Edit > Undo, Cmd+Z) and the iPad shows an undo toast (#325).
+    struct CompletionEvent: Identifiable {
+        let id = UUID()
+        /// The task as it was before completion.
+        let task: VTask
+    }
+
+    private(set) var lastCompletionEvent: CompletionEvent?
+
     var canUndoLastCompletion: Bool {
         undoableCompletion != nil
     }
@@ -1141,11 +1153,32 @@ final class AppState {
     @MainActor
     func undoLastCompletion() async {
         guard let target = undoableCompletion else { return }
-        undoableCompletion = nil
-        guard await acquireTaskUpdateSlot(id: target.id) else {
-            if undoableCompletion == nil {
+        await undoCompletion(of: target)
+    }
+
+    /// Restores `target`, a task as it was before it was completed, to its
+    /// incomplete state. Used by shake-to-undo, the iPad undo toast and the
+    /// window undo stack on Mac and iPad, which can hold several completions,
+    /// so it takes the task rather than assuming the latest one. If `target`
+    /// is the pending shake-to-undo target it is consumed, and put back on
+    /// failure so the user can retry.
+    @MainActor
+    func undoCompletion(of target: VTask) async {
+        let wasPending = undoableCompletion?.id == target.id
+        if wasPending {
+            undoableCompletion = nil
+        }
+        // Only restore the old target if no newer completion was recorded
+        // meanwhile, otherwise we'd clobber the more recent undo target and
+        // break "undo the most recent completion".
+        func keepPendingForRetry() {
+            if wasPending, undoableCompletion == nil {
                 undoableCompletion = target
             }
+        }
+
+        guard await acquireTaskUpdateSlot(id: target.id) else {
+            keepPendingForRetry()
             return
         }
         defer { releaseTaskUpdateSlot(id: target.id) }
@@ -1180,20 +1213,16 @@ final class AppState {
             #endif
             WidgetCenter.shared.reloadAllTimelines()
         } catch {
-            // Only restore the old target if no newer completion was recorded
-            // while this request was in flight — otherwise we'd clobber the more
-            // recent undo target and break "undo the most recent completion".
-            if undoableCompletion == nil {
-                undoableCompletion = target
-            }
+            keepPendingForRetry()
             handleError(error)
         }
     }
 
     /// Records `task` (in its pre-completion state) as the pending shake-to-undo
-    /// target. Exposed for testing the tracking logic without a network round-trip.
+    /// target and announces the completion. Exposed for testing the tracking logic without a network round-trip.
     func recordCompletionForUndo(_ task: VTask) {
         undoableCompletion = task
+        lastCompletionEvent = CompletionEvent(task: task)
     }
 
     func clearUndoIfMatches(id: Int64) {
