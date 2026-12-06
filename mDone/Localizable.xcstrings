@@ -1453,6 +1453,16 @@
         }
       }
     },
+    "Completed Date" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成日期"
+          }
+        }
+      }
+    },
     "Completed “%@”" : {
       "localizations" : {
         "zh-Hans" : {

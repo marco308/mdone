@@ -117,6 +117,14 @@ struct VTask: Codable, Identifiable, Hashable {
         return !AllDayDueDate.isAllDay(dueDate)
     }
 
+    /// When the task was completed, or nil while it is open. Vikunja leaves
+    /// `done_at` at its zero date on open tasks, and can keep a stale one on
+    /// a task that was reopened, so `done` decides first.
+    var completedAt: Date? {
+        guard done, let doneAt, Calendar.current.component(.year, from: doneAt) > 1 else { return nil }
+        return doneAt
+    }
+
     /// Returns nil for Vikunja's zero-date sentinel (year 1)
     var effectiveDueDate: Date? {
         guard let dueDate else { return nil }
