@@ -2074,6 +2074,17 @@
             "value" : "当天结束时"
           }
         }
+      },
+      "extractionState" : "stale"
+    },
+    "End of day (no time)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当天结束时（不设时间）"
+          }
+        }
       }
     },
     "Ends %@" : {

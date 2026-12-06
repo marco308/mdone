@@ -103,12 +103,9 @@ struct AdvancedTaskFilter: Equatable {
         case .any:
             return true
         case .overdue:
-            // Same rule as the Inbox's Overdue section: a date-only task
-            // (due at midnight) isn't overdue until its day is over.
-            let components = calendar.dateComponents([.hour, .minute], from: due)
-            let isDateOnly = (components.hour ?? 0) == 0 && (components.minute ?? 0) == 0
-            let deadline = isDateOnly ? endOfDay(due, calendar: calendar) : due
-            return deadline < now
+            // Same rule as the Inbox's Overdue section: an all-day task
+            // isn't overdue until its day is over.
+            return AllDayDueDate.deadline(for: due, calendar: calendar) < now
         case .today:
             return calendar.isDate(due, inSameDayAs: now)
         case .thisWeek:
@@ -124,10 +121,5 @@ struct AdvancedTaskFilter: Equatable {
             let end = calendar.date(byAdding: .day, value: 1, to: last) ?? last
             return due >= first && due < end
         }
-    }
-
-    private func endOfDay(_ date: Date, calendar: Calendar) -> Date {
-        let start = calendar.startOfDay(for: date)
-        return calendar.date(byAdding: .day, value: 1, to: start) ?? date
     }
 }

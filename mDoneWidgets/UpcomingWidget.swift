@@ -285,11 +285,7 @@ struct UpcomingWidgetView: View {
     }
 
     private func formatWithTime(_ prefix: String, date: Date) -> String {
-        let calendar = Calendar.current
-        let hour = calendar.component(.hour, from: date)
-        let minute = calendar.component(.minute, from: date)
-
-        if hour == 0, minute == 0 {
+        if AllDayDueDate.isAllDay(date) {
             return prefix
         }
 

@@ -16,10 +16,13 @@ struct TaskScheduleEditor: View {
 
     var body: some View {
         Section("Schedule") {
+            // A new due date starts at the default due time, like every other
+            // way of adding one, rather than at whatever minute it is now.
             optionalDateRow(
                 title: String(localized: "Due Date"),
                 date: $dueDate,
-                defaultValue: { Date() }
+                allDaySwitch: true,
+                defaultValue: { DefaultDueTimePreference.apply(to: Date()) }
             )
             optionalDateRow(
                 title: String(localized: "Start Date"),
@@ -45,6 +48,7 @@ struct TaskScheduleEditor: View {
     private func optionalDateRow(
         title: String,
         date: Binding<Date?>,
+        allDaySwitch: Bool = false,
         defaultValue: @escaping () -> Date
     ) -> some View {
         Toggle(
@@ -60,14 +64,15 @@ struct TaskScheduleEditor: View {
         )
 
         if date.wrappedValue != nil {
-            DatePicker(
-                title,
-                selection: Binding(
-                    get: { date.wrappedValue ?? defaultValue() },
-                    set: { date.wrappedValue = $0 }
-                ),
-                displayedComponents: [.date, .hourAndMinute]
+            let selection = Binding(
+                get: { date.wrappedValue ?? defaultValue() },
+                set: { date.wrappedValue = $0 }
             )
+            if allDaySwitch {
+                DueDatePicker(title: title, date: selection)
+            } else {
+                DatePicker(title, selection: selection, displayedComponents: [.date, .hourAndMinute])
+            }
         }
     }
 }
