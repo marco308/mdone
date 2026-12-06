@@ -79,6 +79,7 @@ actor AuthService {
     /// when the session expires unexpectedly; use `clearAll()` for a deliberate
     /// user-initiated logout.
     nonisolated func clearSession() {
+        FilteredWidgetStore.clear()
         deleteToken()
         deleteRefreshToken()
     }
