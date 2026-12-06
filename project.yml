@@ -31,8 +31,8 @@ settings:
     # not feature-related — see PR "decisions".
     PRODUCT_NAME: "$(TARGET_NAME)"
     SWIFT_VERSION: "5.9"
-    MARKETING_VERSION: "1.25.0"
-    CURRENT_PROJECT_VERSION: "83"
+    MARKETING_VERSION: "1.26.0"
+    CURRENT_PROJECT_VERSION: "84"
     CODE_SIGN_IDENTITY: "Apple Development"
     CODE_SIGN_STYLE: Automatic
     # The identity of the app. Debug overrides the bundle ID and the name, and

@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-12-06
+
 ### Added
 - An All Day switch under a task's due date, on iPhone, iPad and Mac. With it on you pick just the day, and the task shows with no time. Turning it off brings back your default due time to edit (#321).
 - Undo a completed task on Mac and iPad. Edit > Undo (Cmd+Z) puts the task back, several completions deep, and on iPad a toast with an Undo button shows for a few seconds after you tick a task. iPhone keeps shake-to-undo (#325).
