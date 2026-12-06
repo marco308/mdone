@@ -499,6 +499,30 @@ final class TaskServiceTests: XCTestCase {
         XCTAssertFalse(task.hasSpecificTime)
     }
 
+    func testHasSpecificTimeFalseAtEndOfDay() throws {
+        // 23:59 is what "End of day" and the All day switch save (#321).
+        let endOfDay = try XCTUnwrap(Calendar.current.date(bySettingHour: 23, minute: 59, second: 0, of: Date()))
+        let task = VTask(id: 1, title: "T", done: false, dueDate: endOfDay, priority: 0, projectId: 1)
+        XCTAssertFalse(task.hasSpecificTime)
+    }
+
+    func testHasSpecificTimeTrueOneMinuteEitherSideOfAllDay() throws {
+        let calendar = Calendar.current
+        for (hour, minute) in [(0, 1), (23, 58)] {
+            let date = try XCTUnwrap(calendar.date(bySettingHour: hour, minute: minute, second: 0, of: Date()))
+            let task = VTask(id: 1, title: "T", done: false, dueDate: date, priority: 0, projectId: 1)
+            XCTAssertTrue(task.hasSpecificTime, "\(hour):\(minute) is a real time")
+        }
+    }
+
+    func testEndOfDayTaskIsNotOverdueDuringItsDay() throws {
+        let calendar = Calendar.current
+        let endOfDay = try XCTUnwrap(calendar.date(bySettingHour: 23, minute: 59, second: 0, of: Date()))
+        let yesterdayEnd = try XCTUnwrap(calendar.date(byAdding: .day, value: -1, to: endOfDay))
+        XCTAssertFalse(VTask(id: 1, title: "T", done: false, dueDate: endOfDay, priority: 0, projectId: 1).isOverdue)
+        XCTAssertTrue(VTask(id: 2, title: "T", done: false, dueDate: yesterdayEnd, priority: 0, projectId: 1).isOverdue)
+    }
+
     func testHasSpecificTimeFalseWhenNoDueDate() {
         let task = VTask(id: 1, title: "T", done: false, priority: 0, projectId: 1)
         XCTAssertFalse(task.hasSpecificTime)

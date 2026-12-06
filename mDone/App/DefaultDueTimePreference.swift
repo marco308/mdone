@@ -2,7 +2,8 @@ import Foundation
 
 /// Stored values for the "Default due time" setting. The raw value encodes the
 /// time of day as `hour * 100 + minute`, so 900 is 09:00, 1800 is 18:00, and
-/// `endOfDay` (2359) is one minute before midnight.
+/// `endOfDay` (2359) is one minute before midnight, which mDone reads as an
+/// all-day due date with no time (see `AllDayDueDate`, #321).
 ///
 /// `current()` reads the key via `object(forKey:) as? Int`, so a missing key
 /// becomes `nil` (not 0) and falls through to `defaultRawValue` — there is no
@@ -30,7 +31,7 @@ enum DefaultDueTimePreference: Int, CaseIterable, Identifiable {
         case .fivePM: String(localized: "5:00 PM")
         case .sixPM: String(localized: "6:00 PM")
         case .ninePM: String(localized: "9:00 PM")
-        case .endOfDay: String(localized: "End of day")
+        case .endOfDay: String(localized: "End of day (no time)")
         }
     }
 
@@ -60,6 +61,26 @@ enum DefaultDueTimePreference: Int, CaseIterable, Identifiable {
         return calendar.date(
             bySettingHour: preference.hour,
             minute: preference.minute,
+            second: 0,
+            of: date
+        ) ?? date
+    }
+
+    /// `date` at a specific time, for when the user turns All day off in the
+    /// editor: the default due time, or 6:00 PM when the default is End of
+    /// day, since that would put the task straight back to all-day.
+    static func applyTimed(
+        to date: Date,
+        calendar: Calendar = .current,
+        defaults: UserDefaults = .standard
+    ) -> Date {
+        let preference = current(defaults: defaults)
+        let timed = preference == .endOfDay
+            ? DefaultDueTimePreference(rawValue: defaultRawValue) ?? .sixPM
+            : preference
+        return calendar.date(
+            bySettingHour: timed.hour,
+            minute: timed.minute,
             second: 0,
             of: date
         ) ?? date

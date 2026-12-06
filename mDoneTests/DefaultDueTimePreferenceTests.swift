@@ -74,6 +74,35 @@ final class DefaultDueTimePreferenceTests: XCTestCase {
         XCTAssertEqual(resultComponents.minute, 59)
     }
 
+    // MARK: - applyTimed (turning All day off, #321)
+
+    private func hourAndMinute(after stored: DefaultDueTimePreference) -> (Int?, Int?) {
+        defaults.set(stored.rawValue, forKey: DefaultDueTimePreference.storageKey)
+        let calendar = Calendar(identifier: .gregorian)
+        let day = calendar.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 23, minute: 59))!
+        let result = DefaultDueTimePreference.applyTimed(to: day, calendar: calendar, defaults: defaults)
+        let components = calendar.dateComponents([.day, .hour, .minute], from: result)
+        XCTAssertEqual(components.day, 2, "Turning All day off keeps the day")
+        return (components.hour, components.minute)
+    }
+
+    func testApplyTimedUsesTheDefaultTime() {
+        let (hour, minute) = hourAndMinute(after: .nineAM)
+        XCTAssertEqual(hour, 9)
+        XCTAssertEqual(minute, 0)
+    }
+
+    func testApplyTimedAvoidsEndOfDay() {
+        // End of day is itself all-day, so the switch would turn straight back on.
+        let (hour, minute) = hourAndMinute(after: .endOfDay)
+        XCTAssertEqual(hour, 18)
+        XCTAssertEqual(minute, 0)
+    }
+
+    func testEndOfDayLabelSaysItHasNoTime() {
+        XCTAssertEqual(DefaultDueTimePreference.endOfDay.label, "End of day (no time)")
+    }
+
     func testApplyDoesNotShiftTheCalendarDay() {
         let calendar = Calendar(identifier: .gregorian)
         let now = Date()

@@ -97,15 +97,21 @@ struct MacQuickAddSheet: View {
             }
 
             Toggle("Due Date", isOn: $hasDueDate.animation())
+                .onChange(of: hasDueDate) { _, isOn in
+                    // Seed the date when the switch goes on, so a task added
+                    // without touching the picker still gets the date it shows.
+                    if isOn, dueDate == nil {
+                        dueDate = DefaultDueTimePreference.apply(to: Date())
+                    }
+                }
 
             if hasDueDate {
-                DatePicker(
-                    "Date",
-                    selection: Binding(
-                        get: { dueDate ?? Date() },
+                DueDatePicker(
+                    title: String(localized: "Date"),
+                    date: Binding(
+                        get: { dueDate ?? DefaultDueTimePreference.apply(to: Date()) },
                         set: { dueDate = $0 }
-                    ),
-                    displayedComponents: [.date, .hourAndMinute]
+                    )
                 )
             }
 

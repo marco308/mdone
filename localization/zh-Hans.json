@@ -216,7 +216,7 @@
     "End Date" : "结束日期",
     "End Focus" : "结束专注",
     "End focus session" : "结束专注时段",
-    "End of day" : "当天结束时",
+    "End of day (no time)" : "当天结束时（不设时间）",
     "Ends %@" : "结束于%@",
     "Estimated duration" : "预计用时",
     "Every %lld days" : "每%lld天",
