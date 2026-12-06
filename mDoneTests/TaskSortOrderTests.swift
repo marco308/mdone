@@ -59,18 +59,63 @@ final class TaskSortOrderTests: XCTestCase {
         XCTAssertTrue(TaskSortOrder.dueDate.supportsDirection)
         XCTAssertTrue(TaskSortOrder.priority.supportsDirection)
         XCTAssertTrue(TaskSortOrder.title.supportsDirection)
+        XCTAssertTrue(TaskSortOrder.doneDate.supportsDirection)
+    }
+
+    // MARK: - Completed date (#322)
+
+    private func doneTask(_ id: Int64, at doneAt: Date?, due: Date? = nil) -> VTask {
+        var task = task(id, due: due)
+        task.done = doneAt != nil
+        task.doneAt = doneAt
+        return task
+    }
+
+    func testCompletedDateDescendingPutsTheLatestCompletionFirst() {
+        let now = Date()
+        let tasks = [
+            doneTask(1, at: now.addingTimeInterval(-3600)),
+            doneTask(2, at: now),
+            doneTask(3, at: now.addingTimeInterval(-86400)),
+        ]
+        XCTAssertEqual(TaskSortOrder.doneDate.apply(to: tasks, ascending: false).map(\.id), [2, 1, 3])
+        XCTAssertEqual(TaskSortOrder.doneDate.apply(to: tasks, ascending: true).map(\.id), [3, 1, 2])
+    }
+
+    func testCompletedDateKeepsOpenTasksLastInDueDateOrder() {
+        let now = Date()
+        let tasks = [
+            task(1, due: now.addingTimeInterval(7200)),
+            doneTask(2, at: now.addingTimeInterval(-60)),
+            task(3, due: now),
+            doneTask(4, at: now),
+        ]
+        XCTAssertEqual(TaskSortOrder.doneDate.apply(to: tasks, ascending: false).map(\.id), [4, 2, 3, 1])
+        XCTAssertEqual(TaskSortOrder.doneDate.apply(to: tasks, ascending: true).map(\.id), [2, 4, 3, 1])
+    }
+
+    func testCompletedDateIgnoresTheZeroDateAndStaleDatesOnOpenTasks() {
+        let now = Date()
+        var zeroDate = doneTask(1, at: .distantPast)
+        zeroDate.done = true
+        var reopened = doneTask(2, at: now)
+        reopened.done = false
+        let tasks = [zeroDate, reopened, doneTask(3, at: now.addingTimeInterval(-60))]
+        XCTAssertNil(zeroDate.completedAt)
+        XCTAssertNil(reopened.completedAt)
+        XCTAssertEqual(TaskSortOrder.doneDate.apply(to: tasks, ascending: false).first?.id, 3)
     }
 
     // MARK: - Scope
 
     func testInboxDoesNotOfferManual() {
         XCTAssertFalse(TaskSortScope.inbox.allowsManual)
-        XCTAssertEqual(TaskSortScope.inbox.availableOrders, [.dueDate, .priority, .title])
+        XCTAssertEqual(TaskSortScope.inbox.availableOrders, [.dueDate, .priority, .title, .doneDate])
     }
 
     func testProjectOffersManual() {
         XCTAssertTrue(TaskSortScope.project(7).allowsManual)
-        XCTAssertEqual(TaskSortScope.project(7).availableOrders, [.manual, .dueDate, .priority, .title])
+        XCTAssertEqual(TaskSortScope.project(7).availableOrders, [.manual, .dueDate, .priority, .title, .doneDate])
     }
 
     func testEachProjectHasItsOwnStorageKey() {
@@ -83,6 +128,22 @@ final class TaskSortOrderTests: XCTestCase {
     func testSelectingAnotherOrderStartsAscending() {
         let preference = TaskSortPreference(order: .dueDate, ascending: false)
         XCTAssertEqual(preference.selecting(.title), TaskSortPreference(order: .title, ascending: true))
+    }
+
+    func testSelectingCompletedDateStartsNewestFirst() {
+        let preference = TaskSortPreference(order: .dueDate, ascending: true)
+        XCTAssertEqual(preference.selecting(.doneDate), TaskSortPreference(order: .doneDate, ascending: false))
+        XCTAssertEqual(
+            preference.selecting(.doneDate).selecting(.doneDate),
+            TaskSortPreference(order: .doneDate, ascending: true),
+            "picking it again flips to oldest first"
+        )
+    }
+
+    func testCompletedDatePreferenceRoundTrips() {
+        let preference = TaskSortPreference(order: .doneDate, ascending: false)
+        preference.save(for: .inbox, defaults: defaults)
+        XCTAssertEqual(TaskSortPreference.load(for: .inbox, defaults: defaults), preference)
     }
 
     func testSelectingTheCurrentOrderFlipsDirection() {

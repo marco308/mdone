@@ -160,6 +160,14 @@ struct QueuedTaskEdit: Codable, Equatable {
     func applied(to task: VTask) -> VTask {
         var result = task
         if let done {
+            // Stamp the completion time the server would, so a task finished
+            // offline sorts as just completed straight away (#322). Ticking an
+            // already done task keeps its original time.
+            if done, !task.done {
+                result.doneAt = Date()
+            } else if !done {
+                result.doneAt = nil
+            }
             result.done = done
         }
         if let title {

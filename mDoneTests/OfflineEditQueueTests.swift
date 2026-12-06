@@ -83,6 +83,22 @@ final class OfflineEditQueueTests: XCTestCase {
         XCTAssertTrue(MockURLProtocol.capturedRequests.isEmpty, "offline must not hit the network")
     }
 
+    /// Completed Date sorting (#322) needs a completion time before the
+    /// server has seen the change, and reopening must drop it again.
+    func testCompletionAppliedLocallyStampsAndClearsTheCompletionTime() throws {
+        let before = Date()
+        let completed = QueuedTaskEdit(from: TaskUpdateRequest(done: true)).applied(to: sampleTask())
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(completed.completedAt), before)
+
+        var earlier = completed
+        earlier.doneAt = before.addingTimeInterval(-3600)
+        let ticked = QueuedTaskEdit(from: TaskUpdateRequest(done: true)).applied(to: earlier)
+        XCTAssertEqual(ticked.doneAt, earlier.doneAt, "an already done task keeps its time")
+
+        let reopened = QueuedTaskEdit(from: TaskUpdateRequest(done: false)).applied(to: completed)
+        XCTAssertNil(reopened.doneAt)
+    }
+
     // MARK: - v2 methods and rows queued under v1 (#291)
 
     private func pendingOperations(in container: ModelContainer) throws -> [PendingOperation] {
