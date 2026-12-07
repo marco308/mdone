@@ -33,7 +33,7 @@ struct TaskLabelsSection: View {
                     Label("Edit Labels", systemImage: "tag")
                 }
             }
-            .taskLinkSheet(isPresented: $isPickingLabels, dismissal: .close) {
+            .taskLinkSheet(isPresented: $isPickingLabels, dismissal: .byEditor) {
                 LabelPickerSheet(task: task)
             }
         }
@@ -126,6 +126,7 @@ struct LabelPickerSheet: View {
             }
             .onAppear { queryFocused = true }
         }
+        .prepareForTaskLink(hasDraft: canCreate)
         #if os(macOS)
         .frame(minWidth: 380, minHeight: 440)
         #endif

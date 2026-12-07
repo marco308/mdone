@@ -69,7 +69,8 @@ struct MacQuickAddSheet: View {
     @State private var isPickingAssignees = false
 
     private var hasDraft: Bool {
-        !title.isEmpty || hasDueDate || !assignees.isEmpty || selectedProjectId != (appState.defaultProject?.id ?? 0)
+        !title.isEmpty || hasDueDate || priority != 0 || !assignees.isEmpty
+            || selectedProjectId != (appState.defaultProject?.id ?? 0)
     }
 
     var body: some View {

@@ -151,7 +151,7 @@ struct mDoneApp: App {
         }
         #if os(iOS)
         .onOpenURL { url in
-            if presentation.receive(url) {
+            if presentation.receive(url, serverURL: AuthService.shared.getServerURL()) {
                 return
             }
             guard url.scheme == TaskDeepLink.scheme else { return }
@@ -170,7 +170,7 @@ struct mDoneApp: App {
         .onOpenURL { url in
             // The widgets' Add Task links (#240). Focus has no Mac UI, so
             // mdone://focus has nothing to open here.
-            if presentation.receive(url) {
+            if presentation.receive(url, serverURL: AuthService.shared.getServerURL()) {
                 return
             }
             guard url.scheme == TaskDeepLink.scheme, url.host == "create" else { return }

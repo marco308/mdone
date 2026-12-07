@@ -172,8 +172,22 @@ final class TaskLinkUITests: XCTestCase {
         let editedTitle = try XCTUnwrap(title.value as? String)
         XCTAssertTrue(editedTitle.contains("edited"))
         XCTAssertFalse(app.buttons["Mark Done"].isEnabled)
-        try openInRunningApp(link(String(firstID)))
         let confirm = app.alerts["Open linked task?"]
+        for (invalid, message) in [
+            (link("nope"), "This task link is invalid. It must include a server and a positive task ID."),
+            (
+                link(String(firstID), server: "https://wrong.example.invalid/base"),
+                "This task belongs to a different Vikunja server. Your connection has not been changed."
+            ),
+        ] {
+            try openInRunningApp(invalid)
+            XCTAssertTrue(app.staticTexts[message].waitForExistence(timeout: 10))
+            XCTAssertFalse(confirm.exists)
+            XCTAssertEqual(title.value as? String, editedTitle)
+            app.buttons["OK"].tap()
+        }
+
+        try openInRunningApp(link(String(firstID)))
         XCTAssertTrue(confirm.waitForExistence(timeout: 10))
         capture(app, "task-link-unsaved-edits")
         confirm.buttons["Keep editing"].tap()
@@ -191,6 +205,28 @@ final class TaskLinkUITests: XCTestCase {
         let secondTitle = app.textFields.matching(NSPredicate(format: "value == %@", "Uncached link synthetic task"))
             .firstMatch
         XCTAssertTrue(secondTitle.waitForExistence(timeout: 10))
+        let customEstimate = app.buttons["Custom…"]
+        for _ in 0 ..< 4 where !customEstimate.isHittable {
+            app.swipeUp()
+        }
+        customEstimate.tap()
+        let hours = app.pickerWheels.firstMatch
+        XCTAssertTrue(hours.waitForExistence(timeout: 10))
+        hours.adjust(toPickerWheelValue: "1 h")
+        let selectedHours = try XCTUnwrap(hours.value as? String)
+        try openInRunningApp(link(String(firstID)))
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        confirm.buttons["Keep editing"].tap()
+        XCTAssertTrue(app.navigationBars["Custom Estimate"].exists)
+        XCTAssertEqual(hours.value as? String, selectedHours)
+        try openInRunningApp(link(String(firstID)))
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        confirm.buttons["Discard and open"].tap()
+        XCTAssertTrue(firstTitle.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.navigationBars["Custom Estimate"].exists)
+        try openInRunningApp(link(String(secondID)))
+        XCTAssertTrue(secondTitle.waitForExistence(timeout: 10))
+
         title.tap()
         title.typeText(" edited")
         app.buttons["Save"].firstMatch.tap()

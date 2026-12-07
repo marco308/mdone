@@ -10,10 +10,26 @@ final class TaskLinkPresentation {
     private var presented: [UUID] = []
     private var pending: URL?
     private var pendingID: UUID?
+    private var rejection: TaskLinkFailure?
 
     @discardableResult
-    func receive(_ url: URL) -> Bool {
+    func receive(_ url: URL, serverURL: String?) -> Bool {
         guard TaskLinkRouter.handles(url) else { return false }
+        clearPending()
+        rejection = nil
+
+        if !presented.isEmpty {
+            // Report bad links on the current sheet, before asking it to close.
+            guard let link = try? TaskDeepLink(url: url) else {
+                rejection = .invalidLink
+                return true
+            }
+            if let serverURL, !link.matches(serverURL: serverURL) {
+                rejection = .wrongServer
+                return true
+            }
+        }
+
         pending = url
         pendingID = UUID()
         openIfReady()
@@ -27,6 +43,7 @@ final class TaskLinkPresentation {
     }
 
     func didDismiss(_ id: UUID) {
+        dismissRejection(in: id)
         presented.removeAll { $0 == id }
         openIfReady()
     }
@@ -37,19 +54,33 @@ final class TaskLinkPresentation {
 
     func keepEditing(in id: UUID) {
         guard request(for: id) != nil else { return }
-        pending = nil
-        pendingID = nil
+        clearPending()
+    }
+
+    func rejection(for id: UUID) -> TaskLinkFailure? {
+        presented.last == id ? rejection : nil
+    }
+
+    func dismissRejection(in id: UUID) {
+        if presented.last == id {
+            rejection = nil
+        }
     }
 
     func resetPresentations() {
         presented.removeAll()
+        rejection = nil
         openIfReady()
     }
 
     private func openIfReady() {
         guard presented.isEmpty, let pending else { return }
-        self.pending = nil
-        pendingID = nil
+        clearPending()
         router.receive(pending)
+    }
+
+    private func clearPending() {
+        pending = nil
+        pendingID = nil
     }
 }

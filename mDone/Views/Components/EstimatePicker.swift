@@ -72,7 +72,7 @@ struct EstimatePicker: View {
                 .padding(.vertical, 2)
             }
         }
-        .taskLinkSheet(isPresented: $showingCustom, dismissal: .close) {
+        .taskLinkSheet(isPresented: $showingCustom, dismissal: .byEditor) {
             CustomEstimateSheet(estimateSeconds: $estimateSeconds)
         }
     }
@@ -109,6 +109,7 @@ private struct CustomEstimateSheet: View {
 
     @State private var hours: Int
     @State private var minutes: Int
+    private let initialMinutes: Int
 
     init(estimateSeconds: Binding<TimeInterval?>) {
         _estimateSeconds = estimateSeconds
@@ -133,6 +134,7 @@ private struct CustomEstimateSheet: View {
         let clampedMinutes = clampedHours == Self.maxHours ? 0 : snapped % 60
         _hours = State(initialValue: clampedHours)
         _minutes = State(initialValue: clampedMinutes)
+        initialMinutes = clampedHours * 60 + clampedMinutes
     }
 
     /// Inclusive upper bound for the hours wheel — kept in one place so the
@@ -179,6 +181,7 @@ private struct CustomEstimateSheet: View {
                     }
                 }
         }
+        .prepareForTaskLink(hasDraft: hours * 60 + minutes != initialMinutes)
         #if os(iOS)
         .presentationDetents([.medium])
         #endif

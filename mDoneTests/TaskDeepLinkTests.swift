@@ -253,6 +253,8 @@ final class LinkedTaskReadTests: XCTestCase {
 
 @MainActor
 final class TaskLinkPresentationTests: XCTestCase {
+    private let server = "https://tasks.example.com"
+
     func testLatestLinkWaitsForEverySheetToDismiss() throws {
         let presentation = TaskLinkPresentation()
         let editor = UUID()
@@ -260,8 +262,8 @@ final class TaskLinkPresentationTests: XCTestCase {
         presentation.didPresent(editor)
         presentation.didPresent(picker)
 
-        XCTAssertTrue(try presentation.receive(link(41)))
-        XCTAssertTrue(try presentation.receive(link(42)))
+        XCTAssertTrue(try presentation.receive(link(41), serverURL: server))
+        XCTAssertTrue(try presentation.receive(link(42), serverURL: server))
         XCTAssertFalse(presentation.router.isPresented)
         XCTAssertNil(presentation.request(for: editor))
         XCTAssertNotNil(presentation.request(for: picker))
@@ -276,10 +278,10 @@ final class TaskLinkPresentationTests: XCTestCase {
     func testKeepingEditsCancelsLinkWithoutReplacingCurrentTask() throws {
         let presentation = TaskLinkPresentation()
         let editor = UUID()
-        XCTAssertTrue(try presentation.receive(link(41)))
+        XCTAssertTrue(try presentation.receive(link(41), serverURL: server))
         presentation.didPresent(editor)
 
-        XCTAssertTrue(try presentation.receive(link(42)))
+        XCTAssertTrue(try presentation.receive(link(42), serverURL: server))
         presentation.keepEditing(in: editor)
         XCTAssertNil(presentation.request(for: editor))
         XCTAssertEqual(presentation.router.request?.taskID, 41)
@@ -287,6 +289,36 @@ final class TaskLinkPresentationTests: XCTestCase {
         presentation.router.dismiss()
         presentation.didDismiss(editor)
         XCTAssertFalse(presentation.router.isPresented)
+    }
+
+    func testRejectedLinkLeavesCurrentEditorAndPickerInPlace() throws {
+        let presentation = TaskLinkPresentation()
+        let editor = UUID()
+        let picker = UUID()
+        let malformed = try XCTUnwrap(URL(string: "\(TaskDeepLink.scheme)://task/nope"))
+        let valid = try link(42)
+
+        XCTAssertTrue(try presentation.receive(link(41), serverURL: server))
+        presentation.didPresent(editor)
+        presentation.didPresent(picker)
+        XCTAssertTrue(presentation.receive(malformed, serverURL: server))
+        XCTAssertEqual(presentation.rejection(for: picker), .invalidLink)
+        XCTAssertNil(presentation.request(for: picker))
+        XCTAssertNil(presentation.rejection(for: editor))
+        presentation.dismissRejection(in: picker)
+        XCTAssertNil(presentation.rejection(for: picker))
+
+        XCTAssertTrue(presentation.receive(valid, serverURL: server))
+        XCTAssertNotNil(presentation.request(for: picker))
+        XCTAssertTrue(presentation.receive(valid, serverURL: "https://wrong.example.invalid"))
+        XCTAssertEqual(presentation.rejection(for: picker), .wrongServer)
+        XCTAssertNil(presentation.request(for: picker))
+        XCTAssertEqual(presentation.router.request?.taskID, 41)
+
+        presentation.didDismiss(picker)
+        XCTAssertNil(presentation.rejection(for: editor))
+        XCTAssertNil(presentation.request(for: editor))
+        XCTAssertEqual(presentation.router.request?.taskID, 41)
     }
 
     private func link(_ id: Int) throws -> URL {

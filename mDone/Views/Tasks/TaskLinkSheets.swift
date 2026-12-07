@@ -73,6 +73,18 @@ private struct TaskLinkModal<Content: View>: View {
         }
         .environment(\.taskLinkModal, presentation.map { TaskLinkModalContext(presentation: $0, id: id, close: close) })
         .onAppear { presentation?.didPresent(id) }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if let presentation, let rejection = presentation.rejection(for: id) {
+                HStack {
+                    Text(rejection.localizedDescription)
+                        .font(.subheadline)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Button("OK") { presentation.dismissRejection(in: id) }
+                }
+                .padding()
+                .background(.regularMaterial)
+            }
+        }
     }
 }
 

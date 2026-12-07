@@ -34,9 +34,11 @@ cannot distinguish two apps registering the same scheme.
 
 ## Opening a link while editing
 
-If a sheet is already open, mDone closes it before showing the linked task.
-If an editor has unsaved changes, choose whether to keep editing or discard
-those changes and open the link. Closing the Focus screen leaves the session running.
+If a sheet is already open, mDone checks the link and displays any invalid-link
+or wrong-server error in that sheet. For a valid link, mDone closes open sheets
+before showing the linked task. If you have unsaved changes in an editor or
+picker, choose whether to keep editing or discard those changes and open the link.
+Closing the Focus screen leaves the session running.
 
 ## Verification
 
