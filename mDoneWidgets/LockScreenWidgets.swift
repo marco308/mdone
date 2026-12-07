@@ -148,7 +148,7 @@ struct LockScreenRectangularView: View {
                         .lineLimit(1)
                 }
 
-                if let dueDate = task.dueDate {
+                if let dueDate = task.dueDate, !AllDayDueDate.isAllDay(dueDate) {
                     Text(dueDate, format: .dateTime.hour().minute())
                         .font(.caption)
                         .foregroundStyle(.secondary)

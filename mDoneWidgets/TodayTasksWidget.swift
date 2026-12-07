@@ -320,7 +320,10 @@ struct TodayTasksWidgetView: View {
                     .lineLimit(1)
                     .foregroundStyle(isOverdue ? .red : .primary)
 
-                if let dueDate = task.dueDate, family != .systemSmall || fontSize == .compact {
+                // An all-day task has no time to show (#321).
+                if let dueDate = task.dueDate, !AllDayDueDate.isAllDay(dueDate),
+                   family != .systemSmall || fontSize == .compact
+                {
                     HStack(spacing: 2) {
                         Image(systemName: "clock")
                             .font(.system(size: clockGlyphSize))

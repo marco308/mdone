@@ -135,6 +135,17 @@ final class AdvancedTaskFilterTests: XCTestCase {
         XCTAssertEqual(ids(filter, tasks), [1, 3])
     }
 
+    /// "End of day" saves 23:59, which counts as all-day like midnight (#321).
+    func testOverdueTreatsEndOfDayAsAllDay() {
+        var filter = AdvancedTaskFilter()
+        filter.dateRange = .overdue
+        let tasks = [
+            task(1, due: date(2026, 9, 30, 23, 59)), // today, end of day
+            task(2, due: date(2026, 9, 29, 23, 59)), // yesterday, end of day
+        ]
+        XCTAssertEqual(ids(filter, tasks), [2])
+    }
+
     func testToday() {
         var filter = AdvancedTaskFilter()
         filter.dateRange = .today

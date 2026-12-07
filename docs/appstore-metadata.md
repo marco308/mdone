@@ -109,6 +109,58 @@ Steps to test:
 
 This is a private test server maintained by the developer for App Store review purposes.
 
+## What's New (v1.26.0)
+
+The App Store was still on 1.23.0 (1.24.0 and 1.25.0 only went to TestFlight), so this text covers all three.
+
+### iPhone and iPad
+
+All-day due dates, undo on iPad, task comments and Favorites.
+
+- mDone now needs Vikunja 2.5.0 or newer. It uses Vikunja's v2 API, and tells you if your server needs updating.
+- Switch on All Day under a task's due date to pick just the day. Tasks due at 23:59 now show as all-day too.
+- On iPad, undo a task you've just ticked with the Undo button that appears, or Cmd+Z with a keyboard. On iPhone, shake to undo.
+- Read and write comments on a task, with who wrote each one and when. Edit or delete your own, and see how many comments a task has in the list.
+- Star a task to add it to Favorites. The Favorites list gathers your starred tasks from every project.
+- Duplicate a task from its context menu, with the same details, labels and reminders.
+- Changing a task now sends only what you changed, so an edit no longer undoes changes made elsewhere in the meantime.
+- Lists stay up to date using far less data and battery, and check less often in Low Power Mode or on cellular.
+- Clearer sign-in for servers that use LDAP or Active Directory.
+
+### Mac
+
+All-day due dates, Undo for completed tasks, task comments and Favorites.
+
+- mDone now needs Vikunja 2.5.0 or newer. It uses Vikunja's v2 API, and tells you if your server needs updating.
+- Switch on All Day under a task's due date to pick just the day. Tasks due at 23:59 now show as all-day too.
+- Undo a task you've just ticked with Edit > Undo or Cmd+Z, several tasks deep.
+- Read and write comments on a task, with who wrote each one and when. Edit or delete your own, and see how many comments a task has in the list.
+- Star a task to add it to Favorites. The Favorites list gathers your starred tasks from every project.
+- Duplicate a task from its context menu, with the same details, labels and reminders.
+- Changing a task now sends only what you changed, so an edit no longer undoes changes made elsewhere in the meantime.
+- Task lists now update on their own when tasks change in the web app or on another device, and catch up as soon as you switch back to mDone.
+- Clearer sign-in for servers that use LDAP or Active Directory.
+
+## What's New (v1.25.0)
+
+### iPhone and iPad
+
+Task comments, Favorites, and duplicating tasks.
+
+- Read and write comments on a task, with who wrote each one and when. Edit or delete your own, and see how many comments a task has in the list.
+- Star a task to add it to Favorites. The Favorites list gathers your starred tasks from every project.
+- Duplicate a task from its context menu, with the same details, labels and reminders.
+- Rescheduling a task to the day it is already due no longer shows an error.
+
+### Mac
+
+Task comments, Favorites, and duplicating tasks.
+
+- Read and write comments on a task, with who wrote each one and when. Edit or delete your own, and see how many comments a task has in the list.
+- Star a task to add it to Favorites. The Favorites list gathers your starred tasks from every project.
+- Duplicate a task from its context menu, with the same details, labels and reminders.
+- Rescheduling a task to the day it is already due no longer shows an error.
+
 ## What's New (v1.24.0)
 
 ### iPhone and iPad

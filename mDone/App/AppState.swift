@@ -103,6 +103,18 @@ final class AppState {
     /// the same task is un-completed by other means.
     private(set) var undoableCompletion: VTask?
 
+    /// One completion, as an event views can react to. Set on every
+    /// completion, even of the same task twice, because `id` is new each
+    /// time. The Mac and iPad register it with the window's undo manager
+    /// (Edit > Undo, Cmd+Z) and the iPad shows an undo toast (#325).
+    struct CompletionEvent: Identifiable {
+        let id = UUID()
+        /// The task as it was before completion.
+        let task: VTask
+    }
+
+    private(set) var lastCompletionEvent: CompletionEvent?
+
     var canUndoLastCompletion: Bool {
         undoableCompletion != nil
     }
@@ -143,9 +155,16 @@ final class AppState {
 
     // MARK: Team features (#272)
 
-    /// The signed-in user, read only while Team features is on. Drives the
-    /// "Assigned to me" filter; nil until loaded, and after sign-out.
+    /// The signed-in user. Read while Team features is on, for the "Assigned
+    /// to me" filter, and when a task's comments open, to know which comments
+    /// are the user's own. Nil until loaded, and after sign-out.
     private(set) var currentUser: User?
+
+    /// Each task's comment count, from the list reads that carry one (#2).
+    /// Kept apart from `tasks` because a single-task read or an update answer
+    /// has no count in it, and replacing the task would otherwise drop the
+    /// badge until the next full refresh.
+    private(set) var commentCounts: [Int64: Int64] = [:]
 
     /// Who each project's tasks can be assigned to, read when the assignee
     /// picker opens and kept for the session.
@@ -167,13 +186,15 @@ final class AppState {
         projectService: ProjectService = ProjectService(),
         labelService: LabelService = LabelService(),
         userService: UserService = UserService(),
-        serverInfoService: ServerInfoService = ServerInfoService()
+        serverInfoService: ServerInfoService = ServerInfoService(),
+        commentService: CommentService = CommentService()
     ) {
         self.taskService = taskService
         self.projectService = projectService
         self.labelService = labelService
         self.userService = userService
         self.serverInfoService = serverInfoService
+        self.commentService = commentService
         AppState.shared = self
     }
 
@@ -182,6 +203,7 @@ final class AppState {
     private let labelService: LabelService
     private let userService: UserService
     private let serverInfoService: ServerInfoService
+    private let commentService: CommentService
 
     /// The signed-in server's Vikunja version. Nil until `/info` has answered,
     /// and when its version string has no number in it.
@@ -671,6 +693,7 @@ final class AppState {
         labels = []
         notifications = []
         currentUser = nil
+        commentCounts = [:]
         assignableUsers = [:]
         serverVersion = nil
         showServerUpdateNotice = false
@@ -790,6 +813,7 @@ final class AppState {
             async let fetchedLabels = labelService.fetchLabels()
 
             tasks = try await fetchedTasks
+            recordCommentCounts(from: tasks)
             await updateRetryState()
             #if DEBUG
             print("[mDone] refreshAll: got \(tasks.count) tasks")
@@ -1171,11 +1195,32 @@ final class AppState {
     @MainActor
     func undoLastCompletion() async {
         guard let target = undoableCompletion else { return }
-        undoableCompletion = nil
-        guard await acquireTaskUpdateSlot(id: target.id) else {
-            if undoableCompletion == nil {
+        await undoCompletion(of: target)
+    }
+
+    /// Restores `target`, a task as it was before it was completed, to its
+    /// incomplete state. Used by shake-to-undo, the iPad undo toast and the
+    /// window undo stack on Mac and iPad, which can hold several completions,
+    /// so it takes the task rather than assuming the latest one. If `target`
+    /// is the pending shake-to-undo target it is consumed, and put back on
+    /// failure so the user can retry.
+    @MainActor
+    func undoCompletion(of target: VTask) async {
+        let wasPending = undoableCompletion?.id == target.id
+        if wasPending {
+            undoableCompletion = nil
+        }
+        // Only restore the old target if no newer completion was recorded
+        // meanwhile, otherwise we'd clobber the more recent undo target and
+        // break "undo the most recent completion".
+        func keepPendingForRetry() {
+            if wasPending, undoableCompletion == nil {
                 undoableCompletion = target
             }
+        }
+
+        guard await acquireTaskUpdateSlot(id: target.id) else {
+            keepPendingForRetry()
             return
         }
         defer { releaseTaskUpdateSlot(id: target.id) }
@@ -1210,20 +1255,16 @@ final class AppState {
             #endif
             WidgetCenter.shared.reloadAllTimelines()
         } catch {
-            // Only restore the old target if no newer completion was recorded
-            // while this request was in flight — otherwise we'd clobber the more
-            // recent undo target and break "undo the most recent completion".
-            if undoableCompletion == nil {
-                undoableCompletion = target
-            }
+            keepPendingForRetry()
             handleError(error)
         }
     }
 
     /// Records `task` (in its pre-completion state) as the pending shake-to-undo
-    /// target. Exposed for testing the tracking logic without a network round-trip.
+    /// target and announces the completion. Exposed for testing the tracking logic without a network round-trip.
     func recordCompletionForUndo(_ task: VTask) {
         undoableCompletion = task
+        lastCompletionEvent = CompletionEvent(task: task)
     }
 
     func clearUndoIfMatches(id: Int64) {
@@ -1313,6 +1354,125 @@ final class AppState {
             print("[mDone] loadCurrentUserIfNeeded failed: \(error)")
             #endif
         }
+    }
+
+    // MARK: - Comments (#2)
+
+    /// Reads the signed-in user if nothing has yet, whatever the Team features
+    /// setting. Comments need it to tell the user's own from everyone else's.
+    @MainActor
+    func loadSignedInUserIfNeeded() async {
+        guard isAuthenticated, currentUser == nil, !isOffline else { return }
+        currentUser = try? await userService.fetchCurrentUser()
+    }
+
+    /// The task's comment count for its row badge, `0` when unknown.
+    func commentCount(for taskId: Int64) -> Int64 {
+        commentCounts[taskId] ?? 0
+    }
+
+    /// Keeps the counts from a list read. Tasks without one (a read that did
+    /// not ask for it) leave the stored count alone.
+    @MainActor
+    private func recordCommentCounts(from list: [VTask]) {
+        var counts = commentCounts
+        for task in list {
+            if let count = task.commentCount {
+                counts[task.id] = count
+            }
+        }
+        if counts != commentCounts {
+            commentCounts = counts
+        }
+    }
+
+    /// Every comment on the task, oldest first, or `nil` when they could not
+    /// be read. Comments are not kept offline, so this needs a connection;
+    /// the caller shows that inline rather than as an error alert.
+    @MainActor
+    func loadComments(taskId: Int64) async -> [TaskComment]? {
+        guard !isEffectivelyOffline else { return nil }
+        do {
+            let comments = try await commentService.fetchComments(taskId: taskId)
+            setCommentCount(Int64(comments.count), for: taskId)
+            return comments
+        } catch {
+            #if DEBUG
+            print("[mDone] loadComments failed: \(error)")
+            #endif
+            return nil
+        }
+    }
+
+    /// Posts `text`, written in the same light markup as a description, as a
+    /// comment. Returns the stored comment, or `nil` after reporting why not.
+    @MainActor
+    func addComment(taskId: Int64, text: String) async -> TaskComment? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        if isEffectivelyOffline {
+            rejectOffline("Commenting")
+            return nil
+        }
+        do {
+            let comment = try await commentService.createComment(
+                taskId: taskId,
+                html: DescriptionMarkup.html(fromEditableText: trimmed)
+            )
+            setCommentCount(commentCount(for: taskId) + 1, for: taskId)
+            #if os(iOS)
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            #endif
+            return comment
+        } catch {
+            handleError(error)
+            return nil
+        }
+    }
+
+    /// Replaces a comment's text. `text` is the edit form's markup, or raw
+    /// HTML when `isHTML` (a comment the light markup cannot represent).
+    @MainActor
+    func editComment(taskId: Int64, commentId: Int64, text: String, isHTML: Bool = false) async -> TaskComment? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        if isEffectivelyOffline {
+            rejectOffline("Editing a comment")
+            return nil
+        }
+        do {
+            return try await commentService.updateComment(
+                taskId: taskId,
+                commentId: commentId,
+                html: isHTML ? trimmed : DescriptionMarkup.html(fromEditableText: trimmed)
+            )
+        } catch {
+            handleError(error)
+            return nil
+        }
+    }
+
+    /// Deletes a comment. Returns `true` when the server removed it.
+    @MainActor
+    func deleteComment(taskId: Int64, commentId: Int64) async -> Bool {
+        if isEffectivelyOffline {
+            rejectOffline("Deleting a comment")
+            return false
+        }
+        do {
+            try await commentService.deleteComment(taskId: taskId, commentId: commentId)
+            setCommentCount(max(commentCount(for: taskId) - 1, 0), for: taskId)
+            return true
+        } catch {
+            handleError(error)
+            return false
+        }
+    }
+
+    @MainActor
+    private func setCommentCount(_ count: Int64, for taskId: Int64) {
+        guard commentCounts[taskId] != count else { return }
+        commentCounts[taskId] = count
     }
 
     // MARK: - Server version (#290, #291)
@@ -1579,7 +1739,12 @@ final class AppState {
         defer { releaseTaskUpdateSlot(id: task.id) }
 
         let current = taskSnapshot(id: task.id) ?? task
-        let intent = TaskUpdateRequest(dueDate: newDate)
+        // On a Sunday "Next Week" and "Tomorrow" both land on Monday, so the
+        // task is often already due on the chosen day. Nothing to send then.
+        let intent = TaskUpdateRequest(dueDate: newDate).onlyChanges(from: current)
+        if intent.isEmpty {
+            return
+        }
 
         if queueOfflineEdit(intent, for: current) != nil {
             return
@@ -1971,6 +2136,61 @@ final class AppState {
         }
     }
 
+    /// Stars or unstars a task (#16). Favorites are per user on the server, so
+    /// this changes nothing for anyone else the project is shared with. Queued
+    /// like any other edit when offline.
+    @MainActor
+    func setFavorite(_ task: VTask, _ favorite: Bool) async {
+        guard await acquireTaskUpdateSlot(id: task.id) else { return }
+        defer { releaseTaskUpdateSlot(id: task.id) }
+
+        let current = taskSnapshot(id: task.id) ?? task
+        guard (current.isFavorite ?? false) != favorite else { return }
+        let intent = TaskUpdateRequest(isFavorite: favorite)
+
+        if queueOfflineEdit(intent, for: current) != nil {
+            if favorite {
+                showFavoritesList()
+            }
+            return
+        }
+
+        let original = current.isFavorite
+        if let index = tasks.firstIndex(where: { $0.id == task.id }) {
+            tasks[index].isFavorite = favorite
+            syncService?.updateCachedTask(tasks[index])
+        }
+        do {
+            _ = try await taskService.updateTask(id: task.id, request: intent)
+            if favorite {
+                showFavoritesList()
+            }
+            #if os(iOS)
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            #endif
+        } catch {
+            if let index = tasks.firstIndex(where: { $0.id == task.id }) {
+                tasks[index].isFavorite = original
+                syncService?.updateCachedTask(tasks[index])
+            }
+            handleError(error)
+        }
+    }
+
+    /// The open tasks the user has starred, across every project.
+    var favoriteTasks: [VTask] {
+        tasks.filter { $0.isFavorite == true && !$0.done }
+    }
+
+    /// Vikunja lists its Favorites pseudo-project only once something is
+    /// starred, so the first star would not show it until the next refresh.
+    /// Add the same entry the server will send rather than waiting for it.
+    @MainActor
+    private func showFavoritesList() {
+        guard !projects.contains(where: { $0.id == Project.favoritesId }) else { return }
+        projects.append(Project(id: Project.favoritesId, title: "Favorites", isFavorite: true))
+    }
+
     /// Returns true once the delete succeeds or is queued for offline sync.
     @MainActor
     @discardableResult
@@ -2010,7 +2230,40 @@ final class AppState {
         }
     }
 
+    /// Copies a task into its own project (#22) and returns the copy. Both
+    /// tasks are read back: the copy for its labels, which the duplicate
+    /// answer leaves out, and the original for its new `copiedto` relation. Needs a connection: a copy has no id until the server makes
+    /// it, so there is nothing to queue.
+    @MainActor
+    @discardableResult
+    func duplicateTask(_ task: VTask) async -> VTask? {
+        if isEffectivelyOffline {
+            rejectOffline("Duplicating a task")
+            return nil
+        }
+        do {
+            let copy = try await taskService.duplicateTask(id: task.id)
+            await refreshTasksAfterRelationChange(ids: [copy.id, task.id])
+            await refetchProjectOrder(of: copy)
+            #if os(iOS)
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            #endif
+            WidgetCenter.shared.reloadAllTimelines()
+            return tasks.first(where: { $0.id == copy.id }) ?? copy
+        } catch {
+            handleError(error)
+            return nil
+        }
+    }
+
     func tasksForProject(_ projectId: Int64) -> [VTask] {
+        // Vikunja's Favorites pseudo-project has no views in the v2 API, so
+        // there is nothing to fetch for it. Every task is already in `tasks`
+        // with its own `is_favorite`, which is the same list (#16).
+        if projectId == Project.favoritesId {
+            return favoriteTasks
+        }
+
         // Saved filters appear as virtual projects with negative IDs; their tasks keep
         // their real (positive) home project's ID, so a `projectId ==` filter always
         // comes back empty. The cache from the view fetch is the only membership source
@@ -2075,6 +2328,7 @@ final class AppState {
     private func applyProjectTasks(_ viewTasks: [VTask], projectId: Int64) {
         projectTaskCache[projectId] = viewTasks
         tasks = Self.merging(viewTasks, into: tasks)
+        recordCommentCounts(from: viewTasks)
     }
 
     /// `tasks` with each view task replacing its row, or appended when new.
@@ -2188,6 +2442,7 @@ final class AppState {
         guard latest != tasks || membersChanged else { return false }
 
         tasks = latest
+        recordCommentCounts(from: latest)
         if let projectId, let members {
             projectTaskCache[projectId] = members
         }

@@ -499,6 +499,30 @@ final class TaskServiceTests: XCTestCase {
         XCTAssertFalse(task.hasSpecificTime)
     }
 
+    func testHasSpecificTimeFalseAtEndOfDay() throws {
+        // 23:59 is what "End of day" and the All day switch save (#321).
+        let endOfDay = try XCTUnwrap(Calendar.current.date(bySettingHour: 23, minute: 59, second: 0, of: Date()))
+        let task = VTask(id: 1, title: "T", done: false, dueDate: endOfDay, priority: 0, projectId: 1)
+        XCTAssertFalse(task.hasSpecificTime)
+    }
+
+    func testHasSpecificTimeTrueOneMinuteEitherSideOfAllDay() throws {
+        let calendar = Calendar.current
+        for (hour, minute) in [(0, 1), (23, 58)] {
+            let date = try XCTUnwrap(calendar.date(bySettingHour: hour, minute: minute, second: 0, of: Date()))
+            let task = VTask(id: 1, title: "T", done: false, dueDate: date, priority: 0, projectId: 1)
+            XCTAssertTrue(task.hasSpecificTime, "\(hour):\(minute) is a real time")
+        }
+    }
+
+    func testEndOfDayTaskIsNotOverdueDuringItsDay() throws {
+        let calendar = Calendar.current
+        let endOfDay = try XCTUnwrap(calendar.date(bySettingHour: 23, minute: 59, second: 0, of: Date()))
+        let yesterdayEnd = try XCTUnwrap(calendar.date(byAdding: .day, value: -1, to: endOfDay))
+        XCTAssertFalse(VTask(id: 1, title: "T", done: false, dueDate: endOfDay, priority: 0, projectId: 1).isOverdue)
+        XCTAssertTrue(VTask(id: 2, title: "T", done: false, dueDate: yesterdayEnd, priority: 0, projectId: 1).isOverdue)
+    }
+
     func testHasSpecificTimeFalseWhenNoDueDate() {
         let task = VTask(id: 1, title: "T", done: false, priority: 0, projectId: 1)
         XCTAssertFalse(task.hasSpecificTime)
@@ -652,6 +676,35 @@ final class TaskServiceTests: XCTestCase {
         let task = try await service.updateTask(id: 10, request: updateRequest)
         XCTAssertEqual(task.id, 10)
         XCTAssertEqual(task.title, "Updated Task")
+    }
+
+    /// Vikunja answers a PATCH that changes nothing with 304 and no body
+    /// (verified on v2.4.0 and v2.7.1). That is a success: the task is read
+    /// back rather than the 304 surfacing as an error.
+    func testUpdateTaskAnsweredWithNotModifiedReadsTheTaskBack() async throws {
+        let (service, client) = makeTestService()
+        await client.configure(serverURL: "https://mock.vikunja.io", token: "test-token")
+
+        let taskJSON = Data("""
+        {"id": 10, "title": "Same", "done": false, "priority": 0, "project_id": 1, "due_date": "2026-11-23T00:00:00Z"}
+        """.utf8)
+
+        MockURLProtocol.requestHandler = { request in
+            XCTAssertTrue(request.url?.path.contains(VikunjaAPI.path("/tasks/10")) == true)
+            if request.httpMethod == "PATCH" {
+                return (MockURLProtocol.makeResponse(statusCode: 304, url: request.url), Data())
+            }
+            XCTAssertEqual(request.httpMethod, "GET")
+            return (MockURLProtocol.makeResponse(statusCode: 200, url: request.url), taskJSON)
+        }
+
+        let task = try await service.updateTask(
+            id: 10,
+            request: TaskUpdateRequest(dueDate: Date(timeIntervalSince1970: 1_795_392_000))
+        )
+        XCTAssertEqual(task.id, 10)
+        XCTAssertEqual(task.title, "Same")
+        XCTAssertEqual(MockURLProtocol.capturedRequests.map(\.httpMethod), ["PATCH", "GET"])
     }
 
     /// Ticking off a repeating task sends `done` and nothing else: the server

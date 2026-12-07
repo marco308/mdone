@@ -28,6 +28,10 @@ struct VTask: Codable, Identifiable, Hashable {
     var updated: Date?
     var bucketId: Int64?
     var coverImageAttachmentId: Int64?
+    /// How many comments the task has. Only list reads ask for it
+    /// (`expand=comment_count`); a single task or an update answer leaves it
+    /// out, which is why `AppState.commentCounts` keeps its own copy (#2).
+    var commentCount: Int64?
     /// Tasks related to this one, keyed by the raw relation kind (`"subtask"`,
     /// `"parenttask"`, `"blocking"`, …). Kept as raw strings so a kind added
     /// by a future server version can't fail decoding. The embedded tasks are
@@ -106,11 +110,19 @@ struct VTask: Codable, Identifiable, Hashable {
         recurrence?.label
     }
 
-    /// Whether the due date has a specific time (not midnight)
+    /// Whether the due date has a specific time, rather than being an
+    /// all-day date (00:00 or 23:59, see `AllDayDueDate`).
     var hasSpecificTime: Bool {
         guard let dueDate = effectiveDueDate else { return false }
-        let components = Calendar.current.dateComponents([.hour, .minute], from: dueDate)
-        return (components.hour ?? 0) != 0 || (components.minute ?? 0) != 0
+        return !AllDayDueDate.isAllDay(dueDate)
+    }
+
+    /// When the task was completed, or nil while it is open. Vikunja leaves
+    /// `done_at` at its zero date on open tasks, and can keep a stale one on
+    /// a task that was reopened, so `done` decides first.
+    var completedAt: Date? {
+        guard done, let doneAt, Calendar.current.component(.year, from: doneAt) > 1 else { return nil }
+        return doneAt
     }
 
     /// Returns nil for Vikunja's zero-date sentinel (year 1)
@@ -206,18 +218,9 @@ struct VTask: Codable, Identifiable, Hashable {
 
     var isOverdue: Bool {
         guard let dueDate = effectiveDueDate, !done else { return false }
-        // Date-only tasks (time = 00:00) should only count as overdue once
-        // the day they're due is fully past — otherwise they show red the
-        // moment they're created, even though Default-due-time may also have
-        // landed them at 00:00 (e.g. existing tasks synced from the web).
-        if !hasSpecificTime {
-            let calendar = Calendar.current
-            guard let endOfDay = calendar.date(
-                bySettingHour: 23, minute: 59, second: 59, of: dueDate
-            ) else { return dueDate < Date() }
-            return endOfDay < Date()
-        }
-        return dueDate < Date()
+        // An all-day task (00:00 or 23:59) is on time for the whole of its
+        // day, so it only turns overdue once that day is over.
+        return AllDayDueDate.deadline(for: dueDate) < Date()
     }
 
     var isDueToday: Bool {

@@ -211,6 +211,8 @@ struct MacTaskDetailView: View {
 
             TaskAssigneesSection(task: task)
 
+            TaskCommentsSection(task: task)
+
             FocusHistoryGate(taskId: task.id) {
                 Section("Focus") {
                     FocusHistoryRow(taskId: task.id)
@@ -242,6 +244,9 @@ struct MacTaskDetailView: View {
         .formStyle(.grouped)
         .navigationTitle(task.title)
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                TaskFavoriteButton(task: task)
+            }
             ToolbarItem(placement: .primaryAction) {
                 TaskShareMenu(task: task)
             }

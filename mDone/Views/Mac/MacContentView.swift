@@ -48,6 +48,7 @@ struct MacContentView: View {
         .frame(minWidth: 900, minHeight: 600)
         .macKeyboardShortcuts()
         .linkedTaskSheet()
+        .completionUndo()
         .onChange(of: selectedSection) { _, newSection in
             // Clear task selection when switching to a non-task-list section
             if let newSection {

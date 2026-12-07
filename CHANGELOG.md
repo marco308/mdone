@@ -8,6 +8,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - Open an existing task through a server-qualified app link, including after signing in or when the task is not in the loaded list. The task can be edited or explicitly completed in its details. You can keep unsaved edits when a link arrives. Links never change the connected server.
+- Sort by Completed Date. It starts with the task you finished most recently, so a task ticked off by mistake is at the top of the Completed list, ready to reopen. Pick it again for oldest first. Open tasks stay below the finished ones (#322).
+
+## [1.26.0] - 2026-12-06
+
+### Added
+- An All Day switch under a task's due date, on iPhone, iPad and Mac. With it on you pick just the day, and the task shows with no time. Turning it off brings back your default due time to edit (#321).
+- Undo a completed task on Mac and iPad. Edit > Undo (Cmd+Z) puts the task back, several completions deep, and on iPad a toast with an Undo button shows for a few seconds after you tick a task. iPhone keeps shake-to-undo (#325).
+
+### Changed
+- "End of day" in Settings is now "End of day (no time)". Tasks that get it show the date alone, the same as tasks due at midnight, instead of showing 23:59. They are still due by the end of that day, so they don't show as overdue on the web or in other apps first thing in the morning (#321).
+- A due date you add in a task's details now starts at your default due time, not at the minute you switched it on.
+
+### Fixed
+- Tasks due at 23:59 and tasks due at 00:00 no longer look different in the task list and widgets: both now show as all-day tasks, with the date and no time (#321).
+- On the Mac, a task added from New Task with Due Date switched on now gets the date the picker shows. Before, it was added with no due date unless you changed the date first.
+
+## [1.25.0] - 2026-12-01
+
+### Added
+- Task comments. A task's details now show its comments with who wrote each and when, and you can add one, or edit and delete your own, on iPhone, iPad and Mac. Comments use the same formatting as descriptions (**bold**, *italic*, links and lists), and tasks with comments show how many in the list (#2).
+- Duplicate a task from its context menu, in task lists and on the board. The copy lands in the same project with the same details, labels and reminders, and both tasks list each other under "Copied From" and "Copied To" (#22).
+- Star a task to add it to Favorites, from its context menu or the star at the top of the task. Starred tasks show a star in every list, and the Favorites list gathers them from every project. Favorites are your own: starring a task in a shared project does not change it for anyone else (#16).
+
+### Fixed
+- The Favorites list Vikunja adds to your projects now shows your starred tasks. It used to open empty (#16).
+- Scheduling a task to the day it is already due, such as "Next Week" on a Sunday for a task due Monday, no longer shows "Something went wrong with that request". Any change that turns out to change nothing is now quietly accepted.
 
 ## [1.24.0] - 2026-11-17
 

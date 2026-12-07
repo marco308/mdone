@@ -49,6 +49,10 @@ Things that did **not** change, each checked on a live server:
   the cookie by hand, so the path attribute does not matter to it.
 - Pseudo-projects (negative ids) are still appended to every page of `/projects` and left out of
   `total`, so `ProjectService.fetchProjects` still de-duplicates.
+- The Favorites pseudo-project (`-1`) is listed while anything is starred, but `/projects/-1/views` is
+  empty, so there is no view to read its tasks from (checked on 2.4.0). Every task carries its own
+  `is_favorite`, and `/tasks` does not accept it in a filter (400, code 4016), so the app builds the
+  Favorites list from the tasks it already has. Starring is `PATCH /tasks/{id}` with `{"is_favorite": true}` (#16).
 - `items` is `[]` on an empty list in everything tested, but the schema allows `null`, so
   `ListPage` treats a missing or null `items` as empty. An empty list reports `total_pages: 0`.
 
@@ -65,13 +69,16 @@ Things that did **not** change, each checked on a live server:
 | Project | GET / POST / PUT / DELETE | `/projects`, `/projects/{id}` | |
 | Project views | GET | `/projects/{id}/views` | Envelope, one page. |
 | Assignable users | GET | `/projects/{id}/users/search` | Replaces v1's `/projectusers`. Envelope, one page. |
-| All tasks | GET | `/tasks` | Paginated. `filter`, `q`, `sort_by`, `order_by`, `expand=subtasks`. |
+| All tasks | GET | `/tasks` | Paginated. `filter`, `q`, `sort_by`, `order_by`, `expand=subtasks`, `expand=comment_count` (adds `comment_count` to each task; single-task reads and update answers have none). |
 | Tasks of a view | GET | `/projects/{id}/views/{view}/tasks` | Paginated, in stored view order. In v2 this is always a flat task list. |
 | Kanban board | GET | `/projects/{id}/views/{view}/buckets/tasks` | `{items, total}`, no `total_pages`. See below. |
 | Move card | PUT | `/projects/{id}/views/{view}/buckets/{bucket}/tasks` | Body `{task_id}`. |
 | Task | GET / PUT / DELETE | `/tasks/{id}` | |
 | Create task | POST | `/projects/{id}/tasks` | |
+| Duplicate task | POST | `/tasks/{id}/duplicate` | Body `{}`. Answers `{duplicated_task}` in the same project, linked by `copiedfrom` / `copiedto`. The embedded copy has `labels: null` even when they were copied, so the app reads it back (#22). |
 | Task position | PUT | `/tasks/{id}/position` | Body `{position, project_view_id}`. |
+| Comments | GET / POST | `/tasks/{id}/comments` | Paginated, oldest first. Body `{comment}`, HTML; the server sets `author` (#2). |
+| Comment | PATCH / DELETE | `/tasks/{id}/comments/{comment}` | Only the author may change one. `created` and `updated` differ by microseconds on a new comment. |
 | Relations | POST / DELETE | `/tasks/{id}/relations`, `/tasks/{id}/relations/{kind}/{other}` | |
 | Assignees | PUT | `/tasks/{id}/assignees/bulk` | Body `{assignees: [{id}]}`. |
 | Labels | GET / POST | `/labels` | Paginated. |

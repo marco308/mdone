@@ -189,6 +189,21 @@ struct TaskRow: View {
                     )
                 }
 
+                Button {
+                    Task { await appState.duplicateTask(task) }
+                } label: {
+                    Label("Duplicate", systemImage: "plus.square.on.square")
+                }
+
+                Button {
+                    Task { await appState.setFavorite(task, task.isFavorite != true) }
+                } label: {
+                    Label(
+                        task.isFavorite == true ? "Remove from Favorites" : "Add to Favorites",
+                        systemImage: task.isFavorite == true ? "star.slash" : "star"
+                    )
+                }
+
                 if appState.isCurrent(task) {
                     Menu {
                         ForEach(Self.progressSteps, id: \.self) { pct in
@@ -333,6 +348,16 @@ struct TaskRow: View {
                             .font(density.metadataFont)
                     }
 
+                    if commentCount > 0 {
+                        HStack(spacing: 4) {
+                            Image(systemName: "bubble.left")
+                            Text("\(commentCount)")
+                                .monospacedDigit()
+                        }
+                        .font(density.metadataFont)
+                        .foregroundStyle(.secondary)
+                    }
+
                     if let labels = task.labels, !labels.isEmpty {
                         HStack(spacing: 4) {
                             ForEach(labels.prefix(3)) { label in
@@ -351,6 +376,13 @@ struct TaskRow: View {
 
             if !visibleAssignees.isEmpty {
                 AssigneeStack(users: visibleAssignees)
+            }
+
+            if task.isFavorite == true {
+                Image(systemName: "star.fill")
+                    .font(.caption)
+                    .foregroundStyle(.yellow)
+                    .accessibilityHidden(true)
             }
 
             if task.priority > 0 {
@@ -376,6 +408,10 @@ struct TaskRow: View {
         .accessibilityLabel(taskAccessibilityLabel)
     }
 
+    private var commentCount: Int64 {
+        appState.commentCount(for: task.id)
+    }
+
     private var taskAccessibilityLabel: String {
         var parts: [String] = []
         parts.append(task.title)
@@ -390,6 +426,12 @@ struct TaskRow: View {
         }
         if let counts = task.checklistCounts {
             parts.append("\(counts.done) of \(counts.total) checklist items done")
+        }
+        if task.isFavorite == true {
+            parts.append(String(localized: "favorite"))
+        }
+        if commentCount > 0 {
+            parts.append(String(localized: "\(commentCount) comments"))
         }
         if task.priority > 0 {
             parts.append("priority \(task.priorityLevel.label)")

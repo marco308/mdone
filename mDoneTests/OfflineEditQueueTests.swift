@@ -83,6 +83,22 @@ final class OfflineEditQueueTests: XCTestCase {
         XCTAssertTrue(MockURLProtocol.capturedRequests.isEmpty, "offline must not hit the network")
     }
 
+    /// Completed Date sorting (#322) needs a completion time before the
+    /// server has seen the change, and reopening must drop it again.
+    func testCompletionAppliedLocallyStampsAndClearsTheCompletionTime() throws {
+        let before = Date()
+        let completed = QueuedTaskEdit(from: TaskUpdateRequest(done: true)).applied(to: sampleTask())
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(completed.completedAt), before)
+
+        var earlier = completed
+        earlier.doneAt = before.addingTimeInterval(-3600)
+        let ticked = QueuedTaskEdit(from: TaskUpdateRequest(done: true)).applied(to: earlier)
+        XCTAssertEqual(ticked.doneAt, earlier.doneAt, "an already done task keeps its time")
+
+        let reopened = QueuedTaskEdit(from: TaskUpdateRequest(done: false)).applied(to: completed)
+        XCTAssertNil(reopened.doneAt)
+    }
+
     // MARK: - v2 methods and rows queued under v1 (#291)
 
     private func pendingOperations(in container: ModelContainer) throws -> [PendingOperation] {
@@ -225,6 +241,43 @@ final class OfflineEditQueueTests: XCTestCase {
 
         XCTAssertEqual(state.tasks[0].percentDone, 0.9)
         XCTAssertEqual(sync.pendingOperationCount(), 1)
+    }
+
+    /// A copy has no id until the server makes it, so duplicating offline is
+    /// refused with a message rather than queued (#22).
+    func testDuplicatingOfflineIsRefusedWithoutARequest() async throws {
+        let container = try makeContainer()
+        let sync = await makeSyncService(container: container)
+        let state = await makeAppState(sync: sync, connected: false)
+        state.tasks = [sampleTask()]
+        MockURLProtocol.requestHandler = { request in
+            XCTFail("Unexpected request: \(request.httpMethod ?? "?") \(request.url?.path ?? "")")
+            return (MockURLProtocol.makeResponse(statusCode: 500, url: request.url), Data())
+        }
+
+        let copy = await state.duplicateTask(state.tasks[0])
+
+        XCTAssertNil(copy)
+        XCTAssertEqual(state.tasks.map(\.id), [1])
+        XCTAssertEqual(sync.pendingOperationCount(), 0)
+        XCTAssertNotNil(state.errorMessage)
+        XCTAssertTrue(MockURLProtocol.capturedRequests.isEmpty)
+    }
+
+    /// Starring offline queues the change and shows the Favorites list at
+    /// once, the same as starring online (#16).
+    func testStarringOfflineQueuesAndShowsFavorites() async throws {
+        let container = try makeContainer()
+        let sync = await makeSyncService(container: container)
+        let state = await makeAppState(sync: sync, connected: false)
+        state.tasks = [sampleTask()]
+
+        await state.setFavorite(state.tasks[0], true)
+
+        XCTAssertEqual(state.tasks[0].isFavorite, true)
+        XCTAssertEqual(sync.pendingOperationCount(), 1)
+        XCTAssertTrue(state.projects.contains { $0.id == Project.favoritesId })
+        XCTAssertEqual(state.tasksForProject(Project.favoritesId).map(\.id), [1])
     }
 
     /// Repeated edits of one task collapse into a single queued operation, so

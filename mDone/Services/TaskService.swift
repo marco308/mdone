@@ -42,12 +42,28 @@ actor TaskService {
         try await apiClient.send(Endpoint.createTask(projectId: projectId), body: request)
     }
 
+    /// Sends `request` as a `PATCH`. When it changes nothing, Vikunja answers
+    /// 304 with no body, so the task is read back instead.
     func updateTask(id: Int64, request: TaskUpdateRequest) async throws -> VTask {
-        try await apiClient.send(Endpoint.updateTask(id: id), body: request)
+        if let task: VTask = try await apiClient.sendUnlessUnchanged(Endpoint.updateTask(id: id), body: request) {
+            return task
+        }
+        return try await fetchTask(id: id)
     }
 
     func deleteTask(id: Int64) async throws {
         try await apiClient.delete(Endpoint.deleteTask(id: id))
+    }
+
+    /// Duplicates a task and returns the copy from the server's answer. That
+    /// copy has no labels in it even when the server copied them, so read it
+    /// back with `fetchTask` before showing it.
+    func duplicateTask(id: Int64) async throws -> VTask {
+        let response: TaskDuplicateResponse = try await apiClient.send(
+            Endpoint.duplicateTask(id: id),
+            body: EmptyRequestBody()
+        )
+        return response.duplicatedTask
     }
 
     func updatePosition(taskId: Int64, position: Double, viewId: Int64) async throws {
@@ -87,6 +103,14 @@ actor TaskService {
             body: request
         )
     }
+}
+
+/// `POST /tasks/{id}/duplicate` takes no fields; an empty object keeps the
+/// request a well-formed JSON body.
+struct EmptyRequestBody: Encodable {}
+
+struct TaskDuplicateResponse: Decodable {
+    let duplicatedTask: VTask
 }
 
 struct TaskAssigneesRequest: Encodable {

@@ -10,6 +10,9 @@ enum TaskSortOrder: String, CaseIterable, Identifiable {
     case dueDate
     case priority
     case title
+    /// When the task was ticked off, newest first (#322). Mostly useful with
+    /// the Completed filter on, to find a task finished by mistake.
+    case doneDate
 
     var id: String {
         rawValue
@@ -21,7 +24,15 @@ enum TaskSortOrder: String, CaseIterable, Identifiable {
         case .dueDate: String(localized: "Due Date")
         case .priority: String(localized: "Priority")
         case .title: String(localized: "Title")
+        case .doneDate: String(localized: "Completed Date")
         }
+    }
+
+    /// The direction a fresh pick of this order starts in. Completed date
+    /// starts newest first, since the task you want is the one you just
+    /// finished; every other order starts ascending.
+    var defaultAscending: Bool {
+        self != .doneDate
     }
 
     /// Manual order has no ascending/descending: it is whatever the user
@@ -36,6 +47,11 @@ enum TaskSortOrder: String, CaseIterable, Identifiable {
         switch self {
         case .manual:
             tasks
+        case .doneDate:
+            // Only finished tasks have a completion date. The rest keep to
+            // the bottom in either direction, in due date order, so the
+            // order still means something in a list of open tasks.
+            completedFirst(tasks, ascending: ascending)
         case .dueDate, .priority, .title:
             // Descending swaps the operands rather than negating the result,
             // so equal elements still compare `false` both ways and the
@@ -55,9 +71,27 @@ enum TaskSortOrder: String, CaseIterable, Identifiable {
             a.priority > b.priority
         case .title:
             a.title.localizedCompare(b.title) == .orderedAscending
+        case .doneDate:
+            (a.completedAt ?? .distantPast) < (b.completedAt ?? .distantPast)
         case .manual:
             false
         }
+    }
+
+    private func completedFirst(_ tasks: [VTask], ascending: Bool) -> [VTask] {
+        var completed: [VTask] = []
+        var open: [VTask] = []
+        for task in tasks {
+            if task.completedAt == nil {
+                open.append(task)
+            } else {
+                completed.append(task)
+            }
+        }
+        let sortedCompleted = completed.sorted { a, b in
+            ascending ? precedes(a, b) : precedes(b, a)
+        }
+        return sortedCompleted + TaskSortOrder.dueDate.apply(to: open)
     }
 }
 
@@ -100,12 +134,13 @@ struct TaskSortPreference: Equatable {
     static let `default` = TaskSortPreference(order: .dueDate, ascending: true)
 
     /// The result of tapping `order` in the sort menu: picking the current
-    /// order again flips the direction, picking another starts it ascending.
+    /// order again flips the direction, picking another starts it in that
+    /// order's default direction (ascending for all but completed date).
     func selecting(_ newOrder: TaskSortOrder) -> TaskSortPreference {
         if newOrder == order, newOrder.supportsDirection {
             return TaskSortPreference(order: order, ascending: !ascending)
         }
-        return TaskSortPreference(order: newOrder, ascending: true)
+        return TaskSortPreference(order: newOrder, ascending: newOrder.defaultAscending)
     }
 
     func apply(to tasks: [VTask]) -> [VTask] {
