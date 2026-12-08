@@ -392,11 +392,28 @@ final class TaskRelationTests: XCTestCase {
             (MockURLProtocol.makeResponse(statusCode: 200, url: request.url), Data())
         }
 
-        await appState.deleteTask(child)
+        let deleted = await appState.deleteTask(child)
+        XCTAssertTrue(deleted)
 
         XCTAssertNil(appState.tasks.first { $0.id == 1 }?.subtaskCounts)
         XCTAssertNil(appState.tasks.first { $0.id == 1 }?.relatedTasks)
         XCTAssertFalse(appState.tasks.contains { $0.id == 2 })
+    }
+
+    @MainActor
+    func testRejectedDeleteKeepsTaskAvailableAndReportsFailure() async {
+        let appState = await makeMockedAppState()
+        let task = makeTask(id: 2, title: "Keep this task")
+        appState.tasks = [task]
+        MockURLProtocol.requestHandler = { request in
+            (MockURLProtocol.makeResponse(statusCode: 403, url: request.url), Data())
+        }
+
+        let deleted = await appState.deleteTask(task)
+
+        XCTAssertFalse(deleted)
+        XCTAssertEqual(appState.tasks.map(\.id), [task.id])
+        XCTAssertNotNil(appState.activeError)
     }
 
     @MainActor

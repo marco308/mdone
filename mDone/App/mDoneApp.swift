@@ -49,14 +49,14 @@ struct mDoneApp: App {
                 // `AppDependencies.isHostingUnitTests`.
                 Color.clear
             } else {
-                appContent
+                TaskLinkWindow(content: appContent)
             }
         }
     }
 
-    @ViewBuilder
-    private var appContent: some View {
-        Group {
+    private func appContent(_ presentation: TaskLinkPresentation) -> some View {
+        let taskLinkRouter = presentation.router
+        return Group {
             if appState.isAuthenticated {
                 #if os(iOS)
                 MainTabView()
@@ -67,13 +67,23 @@ struct mDoneApp: App {
                 ServerSetupView()
             }
         }
-        .environment(appState)
-        .environment(dependencies.networkMonitor)
-        #if os(iOS)
-        .environment(focusManager)
-        .environment(focusOutbox)
-        #endif
-        .modelContainer(dependencies.modelContainer)
+        .safeAreaInset(edge: .top) {
+            if taskLinkRouter.isPresented, !appState.isAuthenticated {
+                HStack {
+                    Text(taskLinkRouter.message ?? TaskLinkFailure.signIn.localizedDescription)
+                    Button("Cancel") { taskLinkRouter.dismiss() }
+                }
+                .padding()
+                .background(.regularMaterial)
+            }
+        }
+        .task(id: "\(taskLinkRouter.revision)-\(appState.isAuthenticated)") {
+            await taskLinkRouter.resolve(
+                authenticated: appState.isAuthenticated,
+                serverURL: AuthService.shared.getServerURL(),
+                fetch: { try await appState.loadLinkedTask($0) }
+            )
+        }
         .onAppear {
             #if os(iOS)
             appState.onTaskCompleted = { taskId in
@@ -119,6 +129,8 @@ struct mDoneApp: App {
                 Task {
                     await appState.requestCalendarAccess()
                 }
+            } else {
+                presentation.resetPresentations()
             }
         }
         .onChange(of: dependencies.networkMonitor.isConnected) { _, isConnected in
@@ -139,7 +151,10 @@ struct mDoneApp: App {
         }
         #if os(iOS)
         .onOpenURL { url in
-            guard url.scheme == "mdone" else { return }
+            if presentation.receive(url, serverURL: AuthService.shared.getServerURL()) {
+                return
+            }
+            guard url.scheme == TaskDeepLink.scheme else { return }
             switch url.host {
             case "focus":
                 if focusManager.currentSession != nil {
@@ -155,12 +170,32 @@ struct mDoneApp: App {
         .onOpenURL { url in
             // The widgets' Add Task links (#240). Focus has no Mac UI, so
             // mdone://focus has nothing to open here.
-            guard url.scheme == "mdone", url.host == "create" else { return }
+            if presentation.receive(url, serverURL: AuthService.shared.getServerURL()) {
+                return
+            }
+            guard url.scheme == TaskDeepLink.scheme, url.host == "create" else { return }
             appState.quickAddTrigger = UUID()
         }
         // Hand the URL to the open window instead of letting WindowGroup
         // spawn a second one for it.
         .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
         #endif
+        .environment(appState)
+        .environment(dependencies.networkMonitor)
+        #if os(iOS)
+        .environment(focusManager)
+        .environment(focusOutbox)
+        #endif
+        .modelContainer(dependencies.modelContainer)
+    }
+}
+
+private struct TaskLinkWindow<Content: View>: View {
+    @State private var presentation = TaskLinkPresentation()
+    let content: (TaskLinkPresentation) -> Content
+
+    var body: some View {
+        content(presentation)
+            .environment(presentation)
     }
 }

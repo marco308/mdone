@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Open an existing task through a server-qualified app link, including after signing in or when the task is not in the loaded list. The task can be edited or explicitly completed in its details. You can keep unsaved edits when a link arrives. Links never change the connected server.
 - Sort by Completed Date. It starts with the task you finished most recently, so a task ticked off by mistake is at the top of the Completed list, ready to reopen. Pick it again for oldest first. Open tasks stay below the finished ones (#322).
 
 ## [1.26.0] - 2026-12-06

@@ -3,6 +3,7 @@ import SwiftUI
 struct MacTaskDetailView: View {
     @Environment(AppState.self) private var appState
     let task: VTask
+    private let onDeleted: (() -> Void)?
 
     @State private var title: String
     @State private var descriptionText: String
@@ -24,8 +25,9 @@ struct MacTaskDetailView: View {
     /// change is recognised as ours in `onChange(of: task)`.
     @State private var checklistSaveInFlight: String?
 
-    init(task: VTask) {
+    init(task: VTask, onDeleted: (() -> Void)? = nil) {
         self.task = task
+        self.onDeleted = onDeleted
         let initialDescription = task.userVisibleDescription ?? ""
         _title = State(initialValue: task.title)
         _descriptionText = State(initialValue: initialDescription)
@@ -60,6 +62,15 @@ struct MacTaskDetailView: View {
         } else {
             descriptionEdit = DescriptionEditSession(stored: descriptionText)
         }
+    }
+
+    private var hasUnsavedChanges: Bool {
+        title != task
+            .title || (descriptionEdit?.storedDescription ?? descriptionText) != (task.userVisibleDescription ?? "")
+            || dueDate != task.effectiveDueDate || startDate != task.effectiveStartDate
+            || endDate != task.effectiveEndDate || priority != task.priority || selectedProjectId != task.projectId
+            || repeatInterval != (task.repeatAfter ?? 0) || reminders != (task.reminders ?? [])
+            || estimateSeconds != task.estimatedSeconds || percentDone != (task.percentDone ?? 0)
     }
 
     var body: some View {
@@ -252,12 +263,17 @@ struct MacTaskDetailView: View {
         }
         .alert("Delete Task?", isPresented: $showDeleteConfirm) {
             Button("Delete", role: .destructive) {
-                Task { await appState.deleteTask(task) }
+                Task { @MainActor in
+                    if await appState.deleteTask(task) {
+                        onDeleted?()
+                    }
+                }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This action cannot be undone.")
         }
+        .prepareForTaskLink(hasDraft: hasUnsavedChanges)
         .onChange(of: task) { _, newTask in
             // The task coming back from a checklist tap is our own save: the
             // draft already holds that description, and the other fields
