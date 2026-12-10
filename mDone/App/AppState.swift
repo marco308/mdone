@@ -478,8 +478,8 @@ final class AppState {
     }
 
     @MainActor
-    func login(serverURL: String, token: String) async throws {
-        try await completeLogin(serverURL: serverURL, using: .apiToken(token))
+    func login(serverURL: String, token: String, proxyHeaders: ProxyHeaders = .empty) async throws {
+        try await completeLogin(serverURL: serverURL, proxyHeaders: proxyHeaders, using: .apiToken(token))
     }
 
     /// Signs in with a username and password, plus the account's two-factor
@@ -491,10 +491,12 @@ final class AppState {
         serverURL: String,
         username: String,
         password: String,
-        totpPasscode: String? = nil
+        totpPasscode: String? = nil,
+        proxyHeaders: ProxyHeaders = .empty
     ) async throws {
         try await completeLogin(
             serverURL: serverURL,
+            proxyHeaders: proxyHeaders,
             using: .credentials(username: username, password: password, totpPasscode: totpPasscode)
         )
     }
@@ -504,9 +506,16 @@ final class AppState {
     /// The `state` check has already happened in `OIDCLogin.parseCallback`; by
     /// the time a code reaches here it belongs to a session this app started.
     @MainActor
-    func loginWithOIDC(serverURL: String, provider: String, code: String, redirectURI: String) async throws {
+    func loginWithOIDC(
+        serverURL: String,
+        provider: String,
+        code: String,
+        redirectURI: String,
+        proxyHeaders: ProxyHeaders = .empty
+    ) async throws {
         try await completeLogin(
             serverURL: serverURL,
+            proxyHeaders: proxyHeaders,
             using: .oidc(provider: provider, code: code, redirectURI: redirectURI)
         )
     }
@@ -517,7 +526,7 @@ final class AppState {
     /// `isLoading` is set and cleared here rather than in the callers, so a
     /// throw from any of them still clears the spinner.
     @MainActor
-    private func completeLogin(serverURL: String, using method: LoginMethod) async throws {
+    private func completeLogin(serverURL: String, proxyHeaders: ProxyHeaders, using method: LoginMethod) async throws {
         isLoading = true
         // A reset, not a message. The setup screen shows its own error from the
         // thrown value; assigning here too would show the user the same thing
@@ -525,25 +534,24 @@ final class AppState {
         errorMessage = nil
         defer { isLoading = false }
 
-        // Must happen before any traffic. If a login request 401s with no
-        // handlers installed, notifySessionExpired() fires into a nil handler
-        // and the failure is swallowed. See registerAPIClientHandlers().
         await registerAPIClientHandlers()
 
         let url = serverURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        try await requireSupportedServer(url)
-        let (token, refreshToken) = try await obtainToken(serverURL: url, using: method)
+        try await requireSupportedServer(url, proxyHeaders: proxyHeaders)
+        let loginClient = APIClient()
+        await loginClient.configure(serverURL: url, token: "", proxyHeaders: proxyHeaders)
+        let (token, refreshToken) = try await obtainToken(using: method, client: loginClient)
 
         // Configure with the token plus any refresh cookie, so ordinary
         // requests and the 401 retry path both have what they need.
-        await APIClient.shared.configure(serverURL: url, token: token, refreshToken: refreshToken)
+        await loginClient.configure(serverURL: url, token: token, refreshToken: refreshToken, proxyHeaders: proxyHeaders)
 
         // Validate by fetching projects: works with both JWT and API tokens.
         // One page is enough to prove the credentials are good; the full
         // paginated list is loaded by refreshAll().
         let projects: [Project]
         do {
-            projects = try await APIClient.shared.fetchList(Endpoint.projects())
+            projects = try await loginClient.fetchList(Endpoint.projects())
         } catch let NetworkError.serverError(statusCode, _) where statusCode == 404 {
             throw NetworkError.serverTooOld(version: nil)
         }
@@ -551,14 +559,18 @@ final class AppState {
         print("[mDone] Validation OK - got \(projects.count) projects")
         #endif
 
+        let accessToken = await loginClient.currentToken() ?? token
+        let currentRefreshToken = await loginClient.currentRefreshToken()
+        try SharedProxyHeaderStore.save(proxyHeaders, for: url)
         // Goes through AuthService, never the keychain directly: saveToken also
         // mirrors into SharedTokenStore and saveServerURL into the app group,
         // which is how the widgets stay signed in.
         authService.saveServerURL(url)
-        authService.saveToken(token)
-        if let refreshToken {
-            authService.saveRefreshToken(refreshToken)
+        authService.saveToken(accessToken)
+        if let currentRefreshToken {
+            authService.saveRefreshToken(currentRefreshToken)
         }
+        await APIClient.shared.configure(serverURL: url, token: accessToken, refreshToken: currentRefreshToken)
         isAuthenticated = true
     }
 
@@ -571,9 +583,9 @@ final class AppState {
     /// validation fetch in `completeLogin`. A 404 from `/login` itself proves
     /// nothing: a server with local sign-in disabled answers the same way.
     @MainActor
-    private func requireSupportedServer(_ serverURL: String) async throws {
+    private func requireSupportedServer(_ serverURL: String, proxyHeaders: ProxyHeaders) async throws {
         guard let url = URL(string: serverURL),
-              let info = try? await serverInfoService.fetch(from: url),
+              let info = try? await serverInfoService.fetch(from: url, proxyHeaders: proxyHeaders),
               let version = info.version.flatMap(VikunjaVersion.init),
               version < .minimumSupported
         else { return }
@@ -583,8 +595,8 @@ final class AppState {
     /// The only part that differs per login method.
     @MainActor
     private func obtainToken(
-        serverURL: String,
-        using method: LoginMethod
+        using method: LoginMethod,
+        client: APIClient
     ) async throws -> (token: String, refreshToken: String?) {
         switch method {
         case let .apiToken(token):
@@ -595,25 +607,23 @@ final class AppState {
             return (token, nil)
 
         case let .credentials(username, password, totpPasscode):
-            await APIClient.shared.configure(serverURL: serverURL, token: "")
             do {
-                let response: LoginResponse = try await APIClient.shared.send(
+                let response: LoginResponse = try await client.send(
                     Endpoint.login,
                     body: LoginRequest(username: username, password: password, totpPasscode: totpPasscode)
                 )
-                return await (response.token, APIClient.shared.currentRefreshToken())
+                return await (response.token, client.currentRefreshToken())
             } catch let error as NetworkError {
                 // Vikunja cannot tell a missing passcode from a wrong one; we can.
                 throw error.forCredentialLogin(sentPasscode: totpPasscode != nil)
             }
 
         case let .oidc(provider, code, redirectURI):
-            await APIClient.shared.configure(serverURL: serverURL, token: "")
-            let response: LoginResponse = try await APIClient.shared.send(
+            let response: LoginResponse = try await client.send(
                 Endpoint.openIDCallback(provider: provider),
                 body: OIDCCallbackRequest(code: code, redirectUrl: redirectURI)
             )
-            return await (response.token, APIClient.shared.currentRefreshToken())
+            return await (response.token, client.currentRefreshToken())
         }
     }
 

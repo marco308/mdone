@@ -150,7 +150,7 @@ final class WidgetDataProvider: @unchecked Sendable {
         request.setValue("Bearer \(apiToken)", forHTTPHeaderField: "Authorization")
         request.httpBody = Self.completionBody
 
-        let (_, response) = try await session.data(for: request)
+        let (_, response) = try await request.vikunjaData(using: session, serverURL: serverURL)
         guard let httpResponse = response as? HTTPURLResponse,
               (200 ... 299).contains(httpResponse.statusCode)
         else {
@@ -210,7 +210,7 @@ final class WidgetDataProvider: @unchecked Sendable {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(apiToken)", forHTTPHeaderField: "Authorization")
 
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await request.vikunjaData(using: session, serverURL: serverURL)
         guard let httpResponse = response as? HTTPURLResponse,
               (200 ... 299).contains(httpResponse.statusCode)
         else {

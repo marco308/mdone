@@ -5,6 +5,8 @@ struct ServerSetupView: View {
     // When the session expires we keep the server URL in AuthService so the
     // user doesn't have to retype it — prefill it here on appear (issue #80).
     @State private var serverURL = AuthService.shared.getServerURL() ?? ""
+    @State private var proxyHeaderServer: URL?
+    @State private var proxyHeaderRows: [ProxyHeaderRow] = []
     @State private var username = ""
     @State private var password = ""
     /// The two-factor code, when the account has one (issue #179). Optional
@@ -34,6 +36,11 @@ struct ServerSetupView: View {
     }
 
     @ScaledMetric(relativeTo: .largeTitle) private var logoSize: CGFloat = 64
+
+    private struct ProxyHeaderRow: Identifiable, Equatable {
+        let id = UUID()
+        var field = ProxyHeaders.Field()
+    }
 
     enum AuthMode: String, CaseIterable {
         case credentials = "Login"
@@ -94,6 +101,8 @@ struct ServerSetupView: View {
                                 .onChange(of: serverURL) { _, _ in checkServer(debounce: true) }
                                 .onSubmit { checkServer(debounce: false) }
                         }
+
+                        proxyHeaderSection
 
                         // Only worth showing when there is a choice to make.
                         if availableModes.count > 1 {
@@ -233,6 +242,7 @@ struct ServerSetupView: View {
             // immediate probe rather than waiting for a keystroke that may
             // never come.
             .task { checkServer(debounce: false) }
+            .onChange(of: proxyHeaderRows) { _, _ in checkServer(debounce: true) }
             .onChange(of: authOptions) { _, _ in
                 // The picker's selection must stay inside its own ForEach or
                 // SwiftUI renders no segment as selected.
@@ -244,6 +254,49 @@ struct ServerSetupView: View {
             // probe outliving it would write to @State on a dead view.
             .onDisappear { probeTask?.cancel() }
         }
+    }
+
+    private var proxyHeaderSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Custom Proxy Headers")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .textCase(.uppercase)
+
+            ForEach($proxyHeaderRows) { $row in
+                HStack {
+                    TextField("Header Name", text: $row.field.name)
+                    SecureField("Header Value", text: $row.field.value)
+                    Button {
+                        let id = row.id
+                        proxyHeaderRows.removeAll { $0.id == id }
+                    } label: {
+                        Image(systemName: "minus.circle")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Remove Header")
+                }
+                .textFieldStyle(.roundedBorder)
+                .autocorrectionDisabled()
+                #if os(iOS)
+                .textInputAutocapitalization(.never)
+                #endif
+            }
+
+            Button {
+                proxyHeaderRows.append(ProxyHeaderRow())
+            } label: {
+                Label("Add Header", systemImage: "plus.circle")
+            }
+            .buttonStyle(.bordered)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .disabled(isConnecting || proxyHeaderServer == nil)
+    }
+
+    private func proxyHeaders(for url: URL) throws -> ProxyHeaders {
+        guard proxyHeaderServer == url else { return .empty }
+        return try ProxyHeaders(validating: proxyHeaderRows.map(\.field))
     }
 
     /// SSO buttons, plus a divider when they are sharing the screen with a
@@ -346,12 +399,20 @@ struct ServerSetupView: View {
     private func checkServer(debounce: Bool) {
         probeTask?.cancel()
 
-        // A new server may not want a code at all, and a code typed for the
-        // previous one must not carry over.
-        totpRevealed = false
-        totpCode = ""
+        let url = ServerURL.normalized(serverURL)
+        if proxyHeaderServer != url {
+            proxyHeaderServer = url
+            let saved = url.map { SharedProxyHeaderStore.get(for: $0.absoluteString) } ?? .empty
+            proxyHeaderRows = saved.fields.map { ProxyHeaderRow(field: $0) }
+            authOptions = .unknownServer
 
-        guard let url = ServerURL.normalized(serverURL) else {
+            // A new server may not want a code at all, and a code typed for the
+            // previous one must not carry over.
+            totpRevealed = false
+            totpCode = ""
+        }
+
+        guard let url, let headers = try? proxyHeaders(for: url) else {
             authOptions = .unknownServer
             return
         }
@@ -364,12 +425,15 @@ struct ServerSetupView: View {
                 }
             }
 
-            let info = try? await ServerInfoService().fetch(from: url)
+            let info = try? await ServerInfoService().fetch(from: url, proxyHeaders: headers)
 
             // Cancellation is cooperative and the response may already be in
             // flight, so re-check that the user has not moved on to a different
             // server before writing the result back.
-            guard !Task.isCancelled, ServerURL.normalized(serverURL) == url else { return }
+            guard !Task.isCancelled,
+                  ServerURL.normalized(serverURL) == url,
+                  (try? proxyHeaders(for: url)) == headers
+            else { return }
             authOptions = info.map(AuthOptions.init(info:)) ?? .unknownServer
         }
     }
@@ -383,6 +447,7 @@ struct ServerSetupView: View {
         Task {
             defer { isConnecting = false }
             do {
+                let headers = try proxyHeaders(for: serverURL)
                 // Fresh per attempt, and never the same value for both.
                 let state = OIDCLogin.generateState()
                 let nonce = OIDCLogin.generateNonce()
@@ -412,7 +477,8 @@ struct ServerSetupView: View {
                         serverURL: serverURL.absoluteString,
                         provider: provider.key,
                         code: code,
-                        redirectURI: OIDCLogin.redirectURI
+                        redirectURI: OIDCLogin.redirectURI,
+                        proxyHeaders: headers
                     )
 
                 case let .providerError(error, description):
@@ -456,16 +522,18 @@ struct ServerSetupView: View {
 
         Task {
             do {
+                let headers = try proxyHeaders(for: normalized)
                 if authMode == .credentials {
                     try await appState.loginWithCredentials(
                         serverURL: url,
                         username: username.trimmingCharacters(in: .whitespacesAndNewlines),
                         password: password,
-                        totpPasscode: totpPasscodeToSend
+                        totpPasscode: totpPasscodeToSend,
+                        proxyHeaders: headers
                     )
                 } else {
                     let token = apiToken.trimmingCharacters(in: .whitespacesAndNewlines)
-                    try await appState.login(serverURL: url, token: token)
+                    try await appState.login(serverURL: url, token: token, proxyHeaders: headers)
                 }
             } catch NetworkError.totpRequired {
                 // The password was right; the account just wants a second

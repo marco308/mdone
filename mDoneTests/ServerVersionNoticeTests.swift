@@ -205,9 +205,8 @@ final class ServerVersionNoticeTests: XCTestCase {
 
     // MARK: - Sign-in refuses an old server (#291)
 
-    /// `completeLogin` talks to `APIClient.shared`, which is on
-    /// `URLSession.shared`. Registering the mock globally is what lets these
-    /// tests see, and answer, those requests.
+    /// Sign-in uses `URLSession.shared`. Register the mock globally so these
+    /// tests can answer the login and validation requests.
     @MainActor
     private func loginAppState(
         handler: @escaping (URLRequest) throws -> (HTTPURLResponse, Data)
@@ -280,7 +279,8 @@ final class ServerVersionNoticeTests: XCTestCase {
     /// The server would not say how old it is (a proxy refuses `/info`), but
     /// it has no v2 routes: the validation fetch answering 404 says the same.
     @MainActor
-    func testValidationNotFoundWithAnUnknownVersionMeansTooOld() async {
+    func testValidationNotFoundWithAnUnknownVersionMeansTooOld() async throws {
+        let headers = try ProxyHeaders(validating: [.init(name: "X-Proxy-Token", value: "proxy-token")])
         let appState = loginAppState { request in
             let path = request.url?.path ?? ""
             if path.hasSuffix("/info") {
@@ -290,7 +290,7 @@ final class ServerVersionNoticeTests: XCTestCase {
         }
 
         do {
-            try await appState.login(serverURL: "https://mock.vikunja.io", token: "tk_secret")
+            try await appState.login(serverURL: "https://mock.vikunja.io", token: "tk_secret", proxyHeaders: headers)
             XCTFail("a server without v2 routes must be refused")
         } catch let NetworkError.serverTooOld(version) {
             XCTAssertNil(version)
@@ -299,6 +299,10 @@ final class ServerVersionNoticeTests: XCTestCase {
         }
 
         XCTAssertEqual(capturedPaths.last, VikunjaAPI.path("/projects"))
+        XCTAssertEqual(
+            MockURLProtocol.capturedRequests.map { $0.value(forHTTPHeaderField: "X-Proxy-Token") },
+            ["proxy-token", "proxy-token"]
+        )
         XCTAssertFalse(appState.isAuthenticated)
     }
 
