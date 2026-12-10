@@ -761,6 +761,7 @@
         }
       }
     },
+    "Add Header" : {},
     "Add Labels" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1574,6 +1575,7 @@
         }
       }
     },
+    "Couldn't save custom headers in Keychain." : {},
     "Create \"%@\"" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1644,6 +1646,7 @@
         }
       }
     },
+    "Custom Proxy Headers" : {},
     "Custom Range" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1674,6 +1677,7 @@
         }
       }
     },
+    "Custom header values must use single-line ASCII text." : {},
     "Custom…" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2127,6 +2131,9 @@
         }
       }
     },
+    "Enter a valid HTTP header name." : {},
+    "Enter both a name and a value for each custom header." : {},
+    "Enter the %@ header only once." : {},
     "Estimated duration" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2500,6 +2507,8 @@
         }
       }
     },
+    "Header Name" : {},
+    "Header Value" : {},
     "Hide All" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3890,6 +3899,7 @@
         }
       }
     },
+    "Remove Header" : {},
     "Remove from Current" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5530,6 +5540,7 @@
         }
       }
     },
+    "mDone manages the %@ header automatically." : {},
     "mDone needs Vikunja %@ or newer, and this server looks older. Update your server to use mDone with it." : {
       "localizations" : {
         "zh-Hans" : {
