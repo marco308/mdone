@@ -20,7 +20,7 @@ final class ServerURLTests: XCTestCase {
     }
 
     func testTrailingSlashesAreStripped() {
-        // Otherwise appending a path yields "//api/v1/...".
+        // Otherwise appending a path yields "//api/v2/...".
         XCTAssertEqual(ServerURL.normalized("https://example.com/")?.absoluteString, "https://example.com")
         XCTAssertEqual(ServerURL.normalized("https://example.com///")?.absoluteString, "https://example.com")
     }

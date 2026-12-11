@@ -37,10 +37,10 @@ NONCE=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
 fail() { echo "FAIL: $*" >&2; exit 1; }
 ok()   { echo "  ok: $*"; }
 
-echo "==> 0. discover the provider from /api/v1/info"
+echo "==> 0. discover the provider from /api/v2/info"
 # Read the provider exactly as the app does, rather than hardcoding it, so this
 # exercises the same data path: info -> provider -> authorization URL.
-eval "$("${CURL[@]}" "${VIK_HOST}/api/v1/info" | python3 -c '
+eval "$("${CURL[@]}" "${VIK_HOST}/api/v2/info" | python3 -c '
 import json, sys
 auth = json.load(sys.stdin)["auth"]["openid_connect"]
 providers = auth.get("providers") or []
@@ -91,21 +91,27 @@ echo "==> 4. state validation"
 ok "state round-tripped unchanged"
 
 echo "==> 5. code exchange at Vikunja"
-TOKEN=$("${CURL[@]}" -X POST "${VIK_HOST}/api/v1/auth/openid/${PROVIDER_KEY}/callback" \
+HEADERS="$(mktemp)"
+TOKEN=$("${CURL[@]}" -D "$HEADERS" -X POST "${VIK_HOST}/api/v2/auth/openid/${PROVIDER_KEY}/callback" \
     -H 'Content-Type: application/json' \
     -d "{\"code\":\"${CODE}\",\"redirect_url\":\"${REDIRECT}\"}" \
     | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("token",""))')
 [ -n "$TOKEN" ] || fail "no token returned"
 ok "exchanged for a Vikunja JWT"
+# The app keeps the session alive with this cookie, exactly as after a
+# password login. Without it the user is signed out when the JWT expires.
+grep -qi '^set-cookie: vikunja_refresh_token=' "$HEADERS" || fail "no refresh cookie on the callback response"
+rm -f "$HEADERS"
+ok "the response sets the refresh cookie"
 
 echo "==> 6. the JWT is a working session"
-COUNT=$("${CURL[@]}" -H "Authorization: Bearer ${TOKEN}" "${VIK_HOST}/api/v1/projects" \
-    | python3 -c 'import json,sys; d=json.load(sys.stdin); print(len(d) if isinstance(d,list) else -1)')
+COUNT=$("${CURL[@]}" -H "Authorization: Bearer ${TOKEN}" "${VIK_HOST}/api/v2/projects" \
+    | python3 -c 'import json,sys; d=json.load(sys.stdin); print(len(d.get("items") or []) if isinstance(d,dict) and "total" in d else -1)')
 [ "$COUNT" -ge 0 ] || fail "the JWT did not authenticate against /projects"
-ok "GET /api/v1/projects returned ${COUNT} projects"
+ok "GET /api/v2/projects returned ${COUNT} projects"
 
 echo "==> 7. the code is single use"
-REPLAY=$("${CURL[@]}" -o /dev/null -w '%{http_code}' -X POST "${VIK_HOST}/api/v1/auth/openid/${PROVIDER_KEY}/callback" \
+REPLAY=$("${CURL[@]}" -o /dev/null -w '%{http_code}' -X POST "${VIK_HOST}/api/v2/auth/openid/${PROVIDER_KEY}/callback" \
     -H 'Content-Type: application/json' \
     -d "{\"code\":\"${CODE}\",\"redirect_url\":\"${REDIRECT}\"}")
 [ "$REPLAY" != "200" ] || fail "replaying the code succeeded, it should not"

@@ -62,7 +62,8 @@ final class TaskRelationTests: XCTestCase {
 
     func testFetchTaskDecodesRelatedTasks() async throws {
         let service = await makeConfiguredService()
-        // The exact shape Vikunja v2.4.0 returns from GET /api/v1/tasks/{id}
+        // The exact shape Vikunja v2.4.0 returns from GET /tasks/{id} (the
+        // task model is the same on v1 and v2)
         // for a parent with three subtasks, one of them done.
         let json = try XCTUnwrap(Self.taskJSON(
             id: 1, title: "Parent task",

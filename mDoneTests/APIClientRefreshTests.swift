@@ -94,7 +94,7 @@ final class APIClientRefreshTests: XCTestCase {
                 return (resp, #"{"token":"\#(refreshedJWT)"}"#.data(using: .utf8)!)
             }
 
-            // /api/v1/tasks/1: first attempt 401, retry succeeds.
+            // /api/v2/tasks/1: first attempt 401, retry succeeds.
             let attemptForTask = counter.count(forPath: path)
             if attemptForTask == 1 {
                 return (MockURLProtocol.makeResponse(statusCode: 401, url: request.url), Data())

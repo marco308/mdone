@@ -23,7 +23,7 @@ struct LoginResponse: Codable {
     var token: String
 }
 
-/// Body of `POST /api/v1/auth/openid/{key}/callback`, which v2 does not have.
+/// Body of `POST /api/v2/auth/openid/{key}/callback`.
 ///
 /// `redirectUrl` becomes `redirect_url` through the client's
 /// `convertToSnakeCase` strategy, so do not add `CodingKeys` here without

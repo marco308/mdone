@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - Sort by Completed Date. It starts with the task you finished most recently, so a task ticked off by mistake is at the top of the Completed list, ready to reopen. Pick it again for oldest first. Open tasks stay below the finished ones (#322).
 
+### Changed
+- Single sign-on now finishes through Vikunja's v2 API, like everything else in mDone. Signing in no longer needs the older v1 API (#289).
+
 ## [1.26.0] - 2026-12-06
 
 ### Added
