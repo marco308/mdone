@@ -34,7 +34,7 @@ final class MockURLProtocolIsolationTests: XCTestCase {
         }
 
         do {
-            _ = try await staleSession.data(from: XCTUnwrap(URL(string: "https://mock.vikunja.io/api/v1/tasks")))
+            _ = try await staleSession.data(from: XCTUnwrap(URL(string: "https://mock.vikunja.io/api/v2/tasks")))
             XCTFail("A request from a finished test must not be served")
         } catch {
             XCTAssertEqual((error as NSError).domain, "MockURLProtocol")
@@ -53,7 +53,7 @@ final class MockURLProtocolIsolationTests: XCTestCase {
             (MockURLProtocol.makeResponse(statusCode: 200, url: request.url), Data("{}".utf8))
         }
 
-        let url = try XCTUnwrap(URL(string: "https://mock.vikunja.io/api/v1/tasks"))
+        let url = try XCTUnwrap(URL(string: "https://mock.vikunja.io/api/v2/tasks"))
         let (data, response) = try await session.data(from: url)
 
         XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)

@@ -45,7 +45,7 @@ done
 
 echo "==> waiting for Vikunja"
 for _ in $(seq 1 60); do
-    curl -sf -m 2 "${VIKUNJA_URL}/api/v1/info" >/dev/null 2>&1 && break
+    curl -sf -m 2 "${VIKUNJA_URL}/api/v2/info" >/dev/null 2>&1 && break
     sleep 1
 done
 
@@ -67,8 +67,8 @@ docker exec mdone-lldap-dev /app/lldap_set_password \
     --username "${LDAP_USER}" --password "${LDAP_PASS}" >/dev/null
 
 echo
-echo "==> /api/v1/info"
-curl -s "${VIKUNJA_URL}/api/v1/info" | jq '{version, auth}'
+echo "==> /api/v2/info"
+curl -s "${VIKUNJA_URL}/api/v2/info" | jq '{version, auth}'
 
 echo "==> POST /api/v2/login as ${LDAP_USER}"
 curl -s -X POST "${VIKUNJA_URL}/api/v2/login" \

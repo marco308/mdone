@@ -244,7 +244,7 @@ providers:
 ```
 
 The list form logs only `It looks like your openid configuration is in the
-wrong format` and leaves `"providers": null` in `/api/v1/info`, with
+wrong format` and leaves `"providers": null` in `/api/v2/info`, with
 `"enabled": true` right next to it, so it looks like a discovery or networking
 problem rather than a parse error. The map key becomes the provider `key` in
 that payload and the last path segment of both the redirect URI and the
@@ -294,12 +294,12 @@ trusting a build there. It does not exercise `ASWebAuthenticationSession`,
 which is system UI and still has to be checked by hand.
 
 One behaviour worth knowing, because it decides how wrong the UI can afford to
-be: with local auth disabled, `POST /api/v1/login` returns **404**, not 401 or
+be: with local auth disabled, `POST /api/v2/login` returns **404**, not 401 or
 403. The endpoint is gone rather than refusing. So a build that shows the
 username and password fields on an SSO-only server does not produce a helpful
 "local login is disabled" message, it produces "Not Found".
 
-### What /api/v1/info actually returns
+### What /api/v2/info actually returns
 
 With a provider configured, the block the app decodes looks like this. Note
 that `auth_url` is the fully resolved authorization endpoint, which Vikunja
@@ -340,7 +340,7 @@ A second, standalone Vikunja with an [lldap](https://github.com/lldap/lldap) dir
 ./scripts/dev-ldap-up.sh --no-local-auth  # local auth off + LDAP (LDAP-only)
 ```
 
-The script creates the directory user `ldapuser` / `ldappassword`, prints the `auth` block from `/api/v1/info`, and signs in with curl to prove the round trip. In the app, use server URL `http://localhost:3457` with that pair. The lldap web UI is on `http://localhost:17170` (`admin` / `devadminpassword`) if you want more users.
+The script creates the directory user `ldapuser` / `ldappassword`, prints the `auth` block from `/api/v2/info`, and signs in with curl to prove the round trip. In the app, use server URL `http://localhost:3457` with that pair. The lldap web UI is on `http://localhost:17170` (`admin` / `devadminpassword`) if you want more users.
 
 No TLS or nip.io is needed, unlike the OIDC stack, because the app never talks to the directory: Vikunja binds against lldap over the compose network.
 
