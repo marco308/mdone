@@ -32,7 +32,7 @@ struct TaskListScreen: View {
     /// A board (Kanban) view is offered only for real, editable projects that
     /// have a kanban view configured on the server.
     private var boardAvailable: Bool {
-        !readOnly && projectFilter?.kanbanViewId != nil
+        ProjectViewPreference.boardAvailable(for: projectFilter, readOnly: readOnly)
     }
 
     /// True while the board is displayed instead of the list. The filter and
@@ -51,8 +51,8 @@ struct TaskListScreen: View {
     /// default from Settings. A project with no Kanban view always shows the
     /// list, whatever is stored.
     private var boardVisible: Bool {
-        guard boardAvailable, let projectFilter else { return false }
-        return boardOverride ?? (ProjectViewPreference.mode(for: projectFilter.id) == .board)
+        let override = boardOverride.map { $0 ? ProjectViewMode.board : .list }
+        return ProjectViewPreference.displayedMode(for: projectFilter, readOnly: readOnly, override: override) == .board
     }
 
     /// Switches view and remembers the choice for this project, so the next

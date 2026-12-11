@@ -365,6 +365,62 @@ final class KanbanTests: XCTestCase {
         XCTAssertEqual(appState.tasks.map(\.id), [50])
     }
 
+    // MARK: - AppState.boardRevision (#330, #331)
+
+    /// A board reloads when the task list changes from anywhere: a refresh,
+    /// a live-refresh tick, an edit in a detail pane.
+    @MainActor
+    func testBoardRevisionMovesWithEveryChangeToTheTaskList() {
+        let appState = AppState()
+        let start = appState.boardRevision
+
+        appState.tasks = [VTask(id: 1, title: "One", done: false, priority: 0, projectId: 7)]
+        XCTAssertNotEqual(appState.boardRevision, start)
+
+        let afterAssign = appState.boardRevision
+        appState.tasks[0].title = "Renamed"
+        XCTAssertNotEqual(appState.boardRevision, afterAssign)
+    }
+
+    /// The board's own read merges its cards into the task list. That must
+    /// not count as a change, or every read would set off the next one.
+    @MainActor
+    func testBoardRevisionIgnoresTheBoardsOwnRead() async throws {
+        let client = MockURLProtocol.mockClient()
+        await client.configure(serverURL: "https://mock.vikunja.io", token: "test-token")
+        let appState = AppState(projectService: ProjectService(apiClient: client))
+        appState.tasks = [VTask(id: 50, title: "Old title", done: false, priority: 0, projectId: 7)]
+        let project = Project(
+            id: 7,
+            title: "Work",
+            views: [ProjectView(id: 3, title: "Kanban", projectId: 7, viewKind: "kanban")]
+        )
+        let bucketsJSON = try XCTUnwrap("""
+        [
+            {"id": 2, "title": "Doing", "project_view_id": 3, "limit": 0, "count": 2, "position": 1.0, "tasks": [
+                {"id": 50, "title": "Ship it", "done": false, "priority": 0, "project_id": 7, "bucket_id": 2},
+                {"id": 51, "title": "New card", "done": false, "priority": 0, "project_id": 7, "bucket_id": 2}
+            ]}
+        ]
+        """.data(using: .utf8))
+        MockURLProtocol.requestHandler = { request in
+            (
+                MockURLProtocol.makeResponse(statusCode: 200, url: request.url),
+                MockURLProtocol.page(bucketsJSON, totalPages: nil)
+            )
+        }
+
+        let before = appState.boardRevision
+        _ = await appState.fetchBuckets(project: project)
+
+        XCTAssertEqual(appState.tasks.map(\.title), ["Ship it", "New card"], "the read still merges")
+        XCTAssertEqual(appState.boardRevision, before)
+
+        // And the next ordinary change counts again.
+        appState.tasks[0].done = true
+        XCTAssertNotEqual(appState.boardRevision, before)
+    }
+
     @MainActor
     func testAppStateFetchBucketsWithoutKanbanViewReturnsEmpty() async {
         let appState = AppState()

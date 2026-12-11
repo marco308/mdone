@@ -8,9 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - Sort by Completed Date. It starts with the task you finished most recently, so a task ticked off by mistake is at the top of the Completed list, ready to reopen. Pick it again for oldest first. Open tasks stay below the finished ones (#322).
+- Kanban boards on the Mac. A List/Board switch in a project's toolbar opens it as a board, and each project remembers which you picked. Click a card to see the task beside the board, drag cards within and between columns, or use Move to and Mark Done from a card's menu. Settings > Projects open in now works on the Mac too (#330, #331).
 
 ### Changed
 - Single sign-on now finishes through Vikunja's v2 API, like everything else in mDone. Signing in no longer needs the older v1 API (#289).
+
+### Fixed
+- A project's board now keeps up with changes: it reloads after a refresh, after you edit a task in its details, and when changes arrive from another device, instead of showing old cards until you reopen it. This applies on iPad too.
 
 ## [1.26.0] - 2026-12-06
 

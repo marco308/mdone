@@ -19,10 +19,8 @@ struct SettingsScreen: View {
     @AppStorage(AllDayEventPreference.storageKey) private var hideAllDayEvents = false
     @AppStorage("currentStallDays") private var currentStallDays = 7
     @AppStorage(TaskListDensity.storageKey) private var taskListDensity = TaskListDensity.standard.rawValue
-    #if os(iOS)
     @AppStorage(ProjectViewPreference.defaultStorageKey) private var defaultProjectView = ProjectViewPreference
         .fallback.rawValue
-    #endif
     @State private var showLogoutConfirm = false
     @State private var showAbout = false
 
@@ -75,7 +73,6 @@ struct SettingsScreen: View {
                 )
             }
 
-            #if os(iOS)
             Section {
                 Picker("Projects open in", selection: defaultProjectViewBinding) {
                     ForEach(ProjectViewMode.allCases) { mode in
@@ -86,10 +83,9 @@ struct SettingsScreen: View {
                 Text("Projects")
             } footer: {
                 Text(
-                    "The view a project opens in. Boards are only offered for projects that have Kanban columns on the server. Switching one project with the button in its toolbar is remembered for that project and overrides this."
+                    "The view a project opens in. Boards are only offered for projects that have Kanban columns on the server. Switching a project between list and board from its toolbar is remembered for that project and overrides this."
                 )
             }
-            #endif
 
             Section {
                 Picker("Default project", selection: defaultProjectBinding) {
@@ -287,7 +283,6 @@ struct SettingsScreen: View {
         )
     }
 
-    #if os(iOS)
     /// Storage keeps the raw string, but the picker selects a `ProjectViewMode`,
     /// so a stored value this build does not know (a downgrade after a future
     /// version adds a mode) still matches one of the tags instead of leaving
@@ -298,7 +293,6 @@ struct SettingsScreen: View {
             set: { defaultProjectView = $0.rawValue }
         )
     }
-    #endif
 
     private static var versionString: String {
         let info = Bundle.main.infoDictionary

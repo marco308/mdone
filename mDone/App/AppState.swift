@@ -23,8 +23,21 @@ final class AppState {
     var activeError: NetworkError?
 
     var tasks: [VTask] = [] {
-        didSet { listRevision &+= 1 }
+        didSet {
+            listRevision &+= 1
+            if !mergingBoardRead {
+                boardRevision &+= 1
+            }
+        }
     }
+
+    /// Bumped by every change to `tasks` except a board's own read (see
+    /// `fetchBuckets`). A board keeps its columns in local state, so it
+    /// watches this to reload after a refresh, a live-refresh tick that found
+    /// something, or an edit made in a detail pane, sheet or another window.
+    /// Without the exception every board read would set off the next one.
+    private(set) var boardRevision: UInt64 = 0
+    @ObservationIgnored private var mergingBoardRead = false
 
     var projects: [Project] = []
     /// Archived projects, loaded on demand for the Archived view. Kept separate
@@ -2428,6 +2441,9 @@ final class AppState {
             let buckets = try await projectService.fetchBuckets(projectId: project.id, viewId: viewId)
             // Merge any embedded tasks into the global task list so edits made on
             // the board (e.g. completing a task) stay consistent with list views.
+            // This is the board's own read, so it must not tell boards to reload.
+            mergingBoardRead = true
+            defer { mergingBoardRead = false }
             for task in buckets.flatMap({ $0.tasks ?? [] }) {
                 if let index = tasks.firstIndex(where: { $0.id == task.id }) {
                     tasks[index] = task
