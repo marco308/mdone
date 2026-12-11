@@ -88,4 +88,75 @@ final class ProjectViewPreferenceTests: XCTestCase {
             XCTAssertEqual(mode.id, mode.rawValue)
         }
     }
+
+    // MARK: - Board availability (#330, #331)
+
+    private func project(id: Int64 = 7, kanban: Bool = true, archived: Bool? = nil) -> Project {
+        var views = [ProjectView(id: 100, title: "List", projectId: id, viewKind: "list")]
+        if kanban {
+            views.append(ProjectView(id: 101, title: "Kanban", projectId: id, viewKind: "kanban"))
+        }
+        return Project(id: id, title: "Work", isArchived: archived, views: views)
+    }
+
+    func testBoardOfferedForAProjectWithAKanbanView() {
+        XCTAssertTrue(ProjectViewPreference.boardAvailable(for: project()))
+        XCTAssertTrue(ProjectViewPreference.boardAvailable(for: project(archived: false)))
+    }
+
+    func testNoBoardWithoutAKanbanViewOrProject() {
+        XCTAssertFalse(ProjectViewPreference.boardAvailable(for: project(kanban: false)))
+        XCTAssertFalse(ProjectViewPreference.boardAvailable(for: nil))
+        // Views not loaded yet: nothing says there is a board to draw.
+        XCTAssertFalse(ProjectViewPreference.boardAvailable(for: Project(id: 7, title: "Work")))
+    }
+
+    func testNoBoardForReadOnlyOrArchivedProjects() {
+        XCTAssertFalse(ProjectViewPreference.boardAvailable(for: project(), readOnly: true))
+        XCTAssertFalse(ProjectViewPreference.boardAvailable(for: project(archived: true)))
+    }
+
+    /// Saved filters (negative ids) get a board on iOS when the server gives
+    /// them a Kanban view, so the Mac offers one too.
+    func testSavedFilterWithAKanbanViewGetsABoard() {
+        XCTAssertTrue(ProjectViewPreference.boardAvailable(for: project(id: -2)))
+    }
+
+    // MARK: - Displayed mode
+
+    func testDisplayedModeFollowsTheRememberedChoiceThenTheDefault() {
+        XCTAssertEqual(ProjectViewPreference.displayedMode(for: project(), defaults: defaults), .list)
+
+        defaults.set(ProjectViewMode.board.rawValue, forKey: ProjectViewPreference.defaultStorageKey)
+        XCTAssertEqual(ProjectViewPreference.displayedMode(for: project(), defaults: defaults), .board)
+
+        ProjectViewPreference.save(.list, for: 7, defaults: defaults)
+        XCTAssertEqual(ProjectViewPreference.displayedMode(for: project(), defaults: defaults), .list)
+    }
+
+    func testOverrideWinsOverWhatIsStored() {
+        ProjectViewPreference.save(.list, for: 7, defaults: defaults)
+        XCTAssertEqual(
+            ProjectViewPreference.displayedMode(for: project(), override: .board, defaults: defaults),
+            .board
+        )
+        ProjectViewPreference.save(.board, for: 7, defaults: defaults)
+        XCTAssertEqual(
+            ProjectViewPreference.displayedMode(for: project(), override: .list, defaults: defaults),
+            .list
+        )
+    }
+
+    func testDisplayedModeIsTheListWhereNoBoardCanBeDrawn() {
+        defaults.set(ProjectViewMode.board.rawValue, forKey: ProjectViewPreference.defaultStorageKey)
+        ProjectViewPreference.save(.board, for: 7, defaults: defaults)
+
+        XCTAssertEqual(ProjectViewPreference.displayedMode(for: project(kanban: false), defaults: defaults), .list)
+        XCTAssertEqual(
+            ProjectViewPreference.displayedMode(for: project(), readOnly: true, override: .board, defaults: defaults),
+            .list
+        )
+        XCTAssertEqual(ProjectViewPreference.displayedMode(for: project(archived: true), defaults: defaults), .list)
+        XCTAssertEqual(ProjectViewPreference.displayedMode(for: nil, override: .board, defaults: defaults), .list)
+    }
 }

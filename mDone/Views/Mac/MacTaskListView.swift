@@ -7,6 +7,10 @@ struct MacTaskListView: View {
     let section: MacContentView.SidebarSection?
     @Binding var selectedTask: VTask?
     @State private var showAdvancedFilter = false
+    /// This visit's List/Board choice, `nil` until the toggle is used. The
+    /// choice is also saved per project, so this only makes the switch
+    /// redraw at once: `ProjectViewPreference` is not observable.
+    @State private var viewOverride: ProjectViewMode?
     #if os(macOS)
     /// mDone is the frontmost app. Behind other apps the list polls far less.
     @State private var appIsFrontmost = NSApplication.shared.isActive
@@ -14,6 +18,36 @@ struct MacTaskListView: View {
     @State private var appIsVisible = NSApplication.shared.occlusionState.contains(.visible)
     #endif
     @AppStorage("calmMode") private var calmMode = false
+
+    /// A project with a Kanban view can be shown as a board (#330, #331),
+    /// decided the same way as on iOS.
+    private var boardAvailable: Bool {
+        ProjectViewPreference.boardAvailable(for: selectedProject)
+    }
+
+    /// List or board for the selected project: this visit's toggle, else the
+    /// project's remembered view, else the default from Settings.
+    private var viewMode: ProjectViewMode {
+        ProjectViewPreference.displayedMode(for: selectedProject, override: viewOverride)
+    }
+
+    /// The board replaces the list. Search, filters and sort only affect the
+    /// list, so their controls go while it shows, as on iOS.
+    private var boardActive: Bool {
+        viewMode == .board
+    }
+
+    private var viewModeBinding: Binding<ProjectViewMode> {
+        Binding(
+            get: { viewMode },
+            set: { mode in
+                viewOverride = mode
+                if let selectedProject {
+                    ProjectViewPreference.save(mode, for: selectedProject.id)
+                }
+            }
+        )
+    }
 
     private var sortScope: TaskSortScope {
         if case let .project(project) = section {
@@ -110,10 +144,14 @@ struct MacTaskListView: View {
                     description: Text("Choose a section from the sidebar")
                 )
             default:
-                taskListContent
+                tasksContent
+                    .toolbar { tasksToolbar }
             }
         }
         .navigationTitle(sectionTitle)
+        .onChange(of: selectedProject?.id) { _, _ in
+            viewOverride = nil
+        }
         // A saved filter's tasks come only from its list view, so it stays
         // empty until that view is read (#278). Reading it also caches the
         // project, which makes `refreshAll` keep it current from then on.
@@ -153,6 +191,23 @@ struct MacTaskListView: View {
             return project
         }
         return nil
+    }
+
+    /// The selected section's tasks: the project's board when it is on, else
+    /// the list.
+    @ViewBuilder
+    private var tasksContent: some View {
+        if boardActive, let selectedProject {
+            ProjectBoardView(project: selectedProject, selection: $selectedTask)
+                // Columns are 300 points wide: room for two side by side
+                // beside the detail column at the default window size.
+                .navigationSplitViewColumnWidth(
+                    min: MacBoardLayout.minimumContentWidth,
+                    ideal: MacBoardLayout.idealContentWidth
+                )
+        } else {
+            taskListContent
+        }
     }
 
     @ViewBuilder
@@ -248,7 +303,24 @@ struct MacTaskListView: View {
             }
         }
         .searchable(text: $appState.searchQuery, prompt: "Filter tasks")
-        .toolbar {
+    }
+
+    @ToolbarContentBuilder
+    private var tasksToolbar: some ToolbarContent {
+        if boardAvailable {
+            ToolbarItem(placement: .primaryAction) {
+                Picker("View", selection: viewModeBinding) {
+                    ForEach(ProjectViewMode.allCases) { mode in
+                        Text(mode.label).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .help("Show this project as a list or a board")
+            }
+        }
+
+        if !boardActive {
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     showAdvancedFilter.toggle()
@@ -270,16 +342,16 @@ struct MacTaskListView: View {
             ToolbarItem(placement: .primaryAction) {
                 TaskSortMenu(scope: sortScope)
             }
+        }
 
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    Task { await appState.refreshAll() }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                }
-                .help("Refresh")
-                .keyboardShortcut("r", modifiers: .command)
+        ToolbarItem(placement: .primaryAction) {
+            Button {
+                Task { await appState.refreshAll() }
+            } label: {
+                Image(systemName: "arrow.clockwise")
             }
+            .help("Refresh")
+            .keyboardShortcut("r", modifiers: .command)
         }
     }
 
@@ -384,4 +456,12 @@ struct MacTaskListView: View {
         case .archived, .calendar, .settings: return ""
         }
     }
+}
+
+/// Content-column widths for a project shown as a board on the Mac.
+enum MacBoardLayout {
+    /// One 300-point column and its padding, so a column is never clipped.
+    static let minimumContentWidth: CGFloat = 340
+    /// Two columns side by side.
+    static let idealContentWidth: CGFloat = 640
 }
