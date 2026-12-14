@@ -101,7 +101,7 @@ struct QuickAddBar: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(assignees.isEmpty ? "Assign people" : "Change assignees")
-                    .sheet(isPresented: $isPickingAssignees) {
+                    .taskLinkSheet(isPresented: $isPickingAssignees, dismissal: .close) {
                         AssigneePickerSheet(projectId: projectId, target: .draft($assignees))
                     }
                 }

@@ -20,9 +20,13 @@ struct TaskDetailSheet: View {
     #endif
     let task: VTask
     var presentation: TaskDetailPresentation = .sheet
+    var showsCompletionAction = false
+    @State private var isCompleting = false
 
     @State private var title: String
     @State private var description: String
+    @State private var savedDescription: String
+    @State private var pendingChecklistSaves = 0
     @State private var dueDate: Date?
     @State private var startDate: Date?
     @State private var endDate: Date?
@@ -39,12 +43,14 @@ struct TaskDetailSheet: View {
     @State private var estimateSeconds: TimeInterval?
     @State private var percentDone: Double
 
-    init(task: VTask, presentation: TaskDetailPresentation = .sheet) {
+    init(task: VTask, presentation: TaskDetailPresentation = .sheet, showsCompletionAction: Bool = false) {
         self.task = task
         self.presentation = presentation
+        self.showsCompletionAction = showsCompletionAction
         let initialDescription = task.userVisibleDescription ?? ""
         _title = State(initialValue: task.title)
         _description = State(initialValue: initialDescription)
+        _savedDescription = State(initialValue: initialDescription)
         _dueDate = State(initialValue: task.effectiveDueDate)
         _startDate = State(initialValue: task.effectiveStartDate)
         _endDate = State(initialValue: task.effectiveEndDate)
@@ -90,6 +96,7 @@ struct TaskDetailSheet: View {
                         }
                     }
             }
+            .prepareForTaskLink(hasDraft: hasUnsavedChanges || isCompleting)
             #if os(iOS)
             .presentationDetents([.medium, .large])
             #endif
@@ -154,6 +161,15 @@ struct TaskDetailSheet: View {
         !title.isEmpty && TaskScheduleEditor.isValid(startDate: startDate, endDate: endDate)
     }
 
+    private var hasUnsavedChanges: Bool {
+        title != task
+            .title || (descriptionEdit?.storedDescription ?? description) != savedDescription
+            || dueDate != task.effectiveDueDate || startDate != task.effectiveStartDate
+            || endDate != task.effectiveEndDate || priority != task.priority || selectedProjectId != task.projectId
+            || repeatInterval != (task.repeatAfter ?? 0) || reminders != (task.reminders ?? [])
+            || estimateSeconds != task.estimatedSeconds || percentDone != (task.percentDone ?? 0)
+    }
+
     /// Leaves the detail view the way it was shown: dismissing the sheet, or
     /// telling the hosting screen to clear the pane.
     private func close() {
@@ -167,6 +183,33 @@ struct TaskDetailSheet: View {
 
     private var form: some View {
         Form {
+            if showsCompletionAction {
+                Section {
+                    let current = appState.tasks.first(where: { $0.id == task.id }) ?? task
+                    Button {
+                        isCompleting = true
+                        appState.activeError = nil
+                        Task { @MainActor in
+                            await appState.toggleTaskDone(current)
+                            isCompleting = false
+                            if appState.activeError == nil {
+                                close()
+                            }
+                        }
+                    } label: {
+                        Label(
+                            current.done ? "Mark Undone" : "Mark Done",
+                            systemImage: current.done ? "arrow.uturn.backward.circle" : "checkmark.circle"
+                        )
+                    }
+                    .disabled(isCompleting || pendingChecklistSaves > 0 || hasUnsavedChanges)
+                    if hasUnsavedChanges, pendingChecklistSaves == 0 {
+                        Text("Save your edits before changing completion.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
             Section {
                 TextField("Task title", text: $title)
                     .font(.headline)
@@ -362,16 +405,20 @@ struct TaskDetailSheet: View {
         // picker waits for Save like every other field.
         let committedEstimate = (appState.tasks.first(where: { $0.id == task.id }) ?? task).estimatedSeconds
         let composed = EstimateMarker.apply(committedEstimate, to: updated) ?? ""
+        pendingChecklistSaves += 1
         Task { @MainActor in
+            defer { pendingChecklistSaves -= 1 }
             let saved = await appState.updateTask(id: task.id, request: TaskUpdateRequest(description: composed))
-            // The tick was shown before it was saved. If the server refused
-            // it, put the boxes back the way Vikunja still has them, unless
-            // the description has moved on since. The task in AppState is
-            // the authority, not the text this tap started from: after two
-            // quick taps that both fail, the first tap's text was never saved
-            // either (#204).
-            if !saved, description == updated {
-                description = (appState.tasks.first(where: { $0.id == task.id }) ?? task).userVisibleDescription ?? ""
+            let committed = appState.tasks.first(where: { $0.id == task.id })
+            if saved {
+                // A checklist save commits only the description. Keep the
+                // original baseline for the rest of the form.
+                savedDescription = committed.map { $0.userVisibleDescription ?? "" } ?? updated
+            }
+            // Use the committed value after a failed tap or server normalization,
+            // unless a newer tap or edit has already changed the draft (#204).
+            if description == updated, descriptionEdit == nil {
+                description = committed.map { $0.userVisibleDescription ?? "" } ?? savedDescription
             }
         }
     }

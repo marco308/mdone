@@ -240,7 +240,7 @@ struct SettingsScreen: View {
             }
             .listRowBackground(Color.clear)
         }
-        .sheet(isPresented: $showAbout) {
+        .taskLinkSheet(isPresented: $showAbout, dismissal: .close) {
             AboutScreen()
         }
         #if os(iOS)

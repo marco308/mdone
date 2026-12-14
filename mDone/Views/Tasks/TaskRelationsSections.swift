@@ -52,7 +52,7 @@ struct TaskRelationsSections: View {
             } label: {
                 Label("Link Existing Task…", systemImage: "link")
             }
-            .sheet(isPresented: $showLinkSheet) {
+            .taskLinkSheet(isPresented: $showLinkSheet, dismissal: .close) {
                 LinkSubtaskSheet(parent: liveTask)
             }
         } header: {

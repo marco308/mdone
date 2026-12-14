@@ -222,7 +222,7 @@ struct TaskRow: View {
             TaskShareButtons(task: task)
         }
         #if os(iOS)
-        .sheet(isPresented: $showDetail) {
+        .taskLinkSheet(isPresented: $showDetail, dismissal: .byEditor) {
             TaskDetailSheet(task: task)
         }
         #endif

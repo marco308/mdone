@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Open an existing task through a server-qualified app link, including after signing in or when the task is not in the loaded list. The task can be edited or explicitly completed in its details. You can keep unsaved edits when a link arrives. Links never change the connected server.
 - Sort by Completed Date. It starts with the task you finished most recently, so a task ticked off by mistake is at the top of the Completed list, ready to reopen. Pick it again for oldest first. Open tasks stay below the finished ones (#322).
 - Kanban boards on the Mac. A List/Board switch in a project's toolbar opens it as a board, and each project remembers which you picked. Click a card to see the task beside the board, drag cards within and between columns, or use Move to and Mark Done from a card's menu. Settings > Projects open in now works on the Mac too (#330, #331).
 

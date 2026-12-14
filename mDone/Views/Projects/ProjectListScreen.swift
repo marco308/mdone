@@ -70,10 +70,10 @@ struct ProjectListScreen: View {
         .navigationDestination(for: Project.self) { project in
             TaskListScreen(projectFilter: project)
         }
-        .sheet(isPresented: $showingCreate) {
+        .taskLinkSheet(isPresented: $showingCreate, dismissal: .confirm) {
             ProjectEditSheet()
         }
-        .sheet(item: $editingProject) { project in
+        .taskLinkSheet(item: $editingProject) { project in
             ProjectEditSheet(project: project)
         }
         .confirmationDialog(

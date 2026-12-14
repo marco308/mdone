@@ -4,6 +4,7 @@ struct ReminderEditor: View {
     @Binding var reminders: [TaskReminder]
     @State private var showAddSheet = false
     @State private var customDate = Date()
+    @State private var initialCustomDate = Date()
     @State private var showCustomPicker = false
 
     private enum PresetReminder: String, CaseIterable {
@@ -71,11 +72,12 @@ struct ReminderEditor: View {
                 }
             }
             Button("Custom date...") {
+                initialCustomDate = customDate
                 showCustomPicker = true
             }
             Button("Cancel", role: .cancel) {}
         }
-        .sheet(isPresented: $showCustomPicker) {
+        .taskLinkSheet(isPresented: $showCustomPicker, dismissal: .byEditor) {
             NavigationStack {
                 Form {
                     DatePicker(
@@ -104,6 +106,7 @@ struct ReminderEditor: View {
                         }
                     }
             }
+            .prepareForTaskLink(hasDraft: customDate != initialCustomDate)
             #if os(iOS)
             .presentationDetents([.medium])
             #endif

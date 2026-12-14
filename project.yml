@@ -265,6 +265,7 @@ targets:
     platform: iOS
     sources:
       - mDoneUITests
+      - mDoneShared/SharedConstants.swift
     dependencies:
       - target: mDone
     settings:
