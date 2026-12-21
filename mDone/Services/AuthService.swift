@@ -40,13 +40,20 @@ actor AuthService {
 
     // MARK: - API Token (Keychain)
 
+    /// The shared copy first: the widget renews the JWT on its own and
+    /// writes only there (see `WidgetSessionRefresher`).
     nonisolated func getToken() -> String? {
-        readKeychain(account: tokenKeychainKey)
+        SharedTokenStore.get() ?? readKeychain(account: tokenKeychainKey)
     }
 
     nonisolated func saveToken(_ token: String) {
         writeKeychain(account: tokenKeychainKey, value: token)
-        SharedTokenStore.save(token)
+        // Reads prefer the shared copy, so one that failed to update must go
+        // rather than outlive the token that replaced it (another account's,
+        // say). The widget then asks to sign in instead of using it.
+        if !SharedTokenStore.save(token) {
+            SharedTokenStore.delete()
+        }
     }
 
     nonisolated func deleteToken() {
@@ -56,16 +63,39 @@ actor AuthService {
 
     // MARK: - Refresh Token (Keychain)
 
+    /// Shared with the widget so it can renew the JWT while the app is not
+    /// running. Vikunja rotates the cookie on every refresh, so the shared
+    /// copy, which either side may have rotated, wins over the private one.
     nonisolated func getRefreshToken() -> String? {
-        readKeychain(account: refreshTokenKeychainKey)
+        SharedTokenStore.getRefreshToken() ?? readKeychain(account: refreshTokenKeychainKey)
+    }
+
+    /// Copies the private credentials into the shared store for builds that
+    /// kept them private, and only where the shared item is missing: the
+    /// widget may have rotated the shared pair, and writing the private copy
+    /// back over it would hand both sides a spent cookie.
+    nonisolated func shareCredentialsIfMissing() {
+        if SharedTokenStore.get() == nil, let token = readKeychain(account: tokenKeychainKey) {
+            SharedTokenStore.save(token)
+        }
+        if SharedTokenStore.getRefreshToken() == nil,
+           let refreshToken = readKeychain(account: refreshTokenKeychainKey)
+        {
+            SharedTokenStore.saveRefreshToken(refreshToken)
+        }
     }
 
     nonisolated func saveRefreshToken(_ token: String) {
         writeKeychain(account: refreshTokenKeychainKey, value: token)
+        // As in `saveToken`: a stale shared cookie would win over this one.
+        if !SharedTokenStore.saveRefreshToken(token) {
+            SharedTokenStore.deleteRefreshToken()
+        }
     }
 
     nonisolated func deleteRefreshToken() {
         deleteKeychain(account: refreshTokenKeychainKey)
+        SharedTokenStore.deleteRefreshToken()
     }
 
     // MARK: - Auth State

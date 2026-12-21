@@ -1,6 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@" : {},
     "%lld" : {
       "localizations" : {
         "zh-Hans" : {
@@ -109,6 +110,7 @@
         }
       }
     },
+    "Choose a project, label, or saved filter in Edit Widget." : {},
     "Compact" : {
       "localizations" : {
         "zh-Hans" : {
@@ -169,6 +171,7 @@
         }
       }
     },
+    "Label" : {},
     "Large" : {
       "localizations" : {
         "zh-Hans" : {
@@ -179,6 +182,7 @@
         }
       }
     },
+    "List" : {},
     "Marks a task as complete in mDone" : {
       "localizations" : {
         "zh-Hans" : {
@@ -199,6 +203,7 @@
         }
       }
     },
+    "No tasks" : {},
     "No tasks due" : {
       "localizations" : {
         "zh-Hans" : {
@@ -269,6 +274,7 @@
         }
       }
     },
+    "Project" : {},
     "Quick Add" : {
       "localizations" : {
         "zh-Hans" : {
@@ -289,6 +295,7 @@
         }
       }
     },
+    "Saved Filter" : {},
     "Show" : {
       "localizations" : {
         "zh-Hans" : {
@@ -299,6 +306,8 @@
         }
       }
     },
+    "Show a project, label, or saved filter." : {},
+    "Show tasks from a project, label, or saved filter." : {},
     "Shows tasks due today in a single line." : {
       "localizations" : {
         "zh-Hans" : {
@@ -389,6 +398,7 @@
         }
       }
     },
+    "Task List" : {},
     "Tasks" : {
       "localizations" : {
         "zh-Hans" : {
@@ -489,6 +499,7 @@
         }
       }
     },
+    "Unable to load this list. Open mDone to refresh." : {},
     "Upcoming" : {
       "localizations" : {
         "zh-Hans" : {
@@ -519,6 +530,7 @@
         }
       }
     },
+    "Widget Source" : {},
     "mDone" : {
       "localizations" : {
         "zh-Hans" : {

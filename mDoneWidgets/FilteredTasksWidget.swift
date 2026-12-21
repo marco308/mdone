@@ -48,9 +48,7 @@ struct FilteredTasksProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: FilteredTasksWidgetIntent, in context: Context) async -> UpcomingTasksEntry {
-        if context.isPreview {
-            return sample(configuration: configuration)
-        }
+        if context.isPreview { return sample(configuration: configuration) }
         return await entry(configuration: configuration, fetch: false)
     }
 
@@ -63,13 +61,8 @@ struct FilteredTasksProvider: AppIntentTimelineProvider {
         UpcomingTasksEntry(
             date: .now, tasks: WidgetTask.placeholders(count: 3), isAuthenticated: true,
             configuration: appearance(configuration),
-            source: WidgetListSource(
-                scope: "",
-                kind: .project,
-                itemID: 0,
-                title: String(localized: "Task List"),
-                viewID: nil
-            )
+            source: WidgetListSource(scope: "", kind: .project, itemID: 0,
+                                     title: String(localized: "Task List"), viewID: nil)
         )
     }
 
@@ -96,10 +89,11 @@ struct FilteredTasksProvider: AppIntentTimelineProvider {
 
         let snapshot: FilteredWidgetData?
         if fetch {
+            // Any failure, a 401 included, shows the last list: the provider
+            // already tried to renew the session, and signing out clears the
+            // credentials, which the guard above turns into the signed-out view.
             do {
                 snapshot = try await provider.fetchFilteredTasks(source: source)
-            } catch WidgetDataError.unauthorized {
-                return UpcomingTasksEntry(date: .now, tasks: [], isAuthenticated: false, configuration: appearance)
             } catch {
                 snapshot = FilteredWidgetStore.read(sourceID: id)
             }
@@ -116,11 +110,8 @@ struct FilteredTasksProvider: AppIntentTimelineProvider {
 
 struct FilteredTasksWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(
-            kind: "FilteredTasksWidget",
-            intent: FilteredTasksWidgetIntent.self,
-            provider: FilteredTasksProvider()
-        ) { entry in
+        AppIntentConfiguration(kind: "FilteredTasksWidget", intent: FilteredTasksWidgetIntent.self,
+                               provider: FilteredTasksProvider()) { entry in
             UpcomingWidgetView(entry: entry)
                 .widgetURL(entry.source.flatMap { MDoneWidgetLinks.url("widget-list", sourceID: $0.id) })
         }

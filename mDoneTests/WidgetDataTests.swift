@@ -345,7 +345,7 @@ final class WidgetDataTests: XCTestCase {
     func testFilteredWidgetUsesEachSourceAndKeepsItsOwnCache() async throws {
         useMockServer("https://mock.vikunja.io")
         addTeardownBlock { FilteredWidgetStore.clear() }
-        let project = WidgetListSource(scope: "one", kind: .project, itemID: 4, title: "Work", viewID: nil)
+        let project = WidgetListSource(scope: "one", kind: .project, itemID: 4, title: "Work", viewID: 12)
         let label = WidgetListSource(scope: "one", kind: .label, itemID: 4, title: "Urgent", viewID: nil)
         let savedFilter = WidgetListSource(scope: "one", kind: .savedFilter, itemID: -2, title: "Today", viewID: 18)
         FilteredWidgetStore.publish([project, label, savedFilter])
@@ -356,7 +356,8 @@ final class WidgetDataTests: XCTestCase {
             let filter = query?.first(where: { $0.name == "filter" })?.value
             let taskID: Int
             switch url.path {
-            case "/api/v2/projects/4/tasks":
+            case "/api/v2/projects/4/views/12/tasks":
+                // Through the list view, so the widget keeps the app's order (#323).
                 XCTAssertEqual(filter, "done = false")
                 taskID = 1
             case "/api/v2/tasks":
@@ -400,8 +401,10 @@ final class WidgetDataTests: XCTestCase {
         let defaults = SharedKeys.sharedDefaults
         let savedServerURL = defaults.string(forKey: SharedKeys.serverURLKey)
         let savedApiToken = SharedTokenStore.get()
+        let savedRefreshToken = SharedTokenStore.getRefreshToken()
         defaults.set(serverURL, forKey: SharedKeys.serverURLKey)
         SharedTokenStore.save("widget-test-token")
+        SharedTokenStore.deleteRefreshToken()
         MockURLProtocol.reset()
 
         addTeardownBlock {
@@ -416,8 +419,205 @@ final class WidgetDataTests: XCTestCase {
             } else {
                 SharedTokenStore.delete()
             }
+            if let refreshToken = savedRefreshToken {
+                SharedTokenStore.saveRefreshToken(refreshToken)
+            } else {
+                SharedTokenStore.deleteRefreshToken()
+            }
         }
     }
+
+    // MARK: - WidgetDataProvider token refresh
+
+    private static let refreshPath = VikunjaAPI.path("/user/token/refresh")
+
+    private static func refreshResponse(_ request: URLRequest, token: String, cookie: String) -> (HTTPURLResponse, Data) {
+        let response = MockURLProtocol.makeResponse(
+            statusCode: 200, url: request.url,
+            headers: ["Set-Cookie": "vikunja_refresh_token=\(cookie); Path=/; HttpOnly"]
+        )
+        return (response, Data(#"{"token":"\#(token)"}"#.utf8))
+    }
+
+    /// The access JWT lives about ten minutes. A widget that only had that
+    /// token asked the user to open the app as soon as it expired; it now
+    /// spends the shared refresh cookie itself and retries.
+    func testWidgetRefreshesAnExpiredTokenAndRetries() async throws {
+        useMockServer("https://mock.vikunja.io")
+        SharedTokenStore.save("expired-jwt")
+        SharedTokenStore.saveRefreshToken("refresh-1")
+
+        MockURLProtocol.requestHandler = { request in
+            if request.url?.path == Self.refreshPath {
+                XCTAssertEqual(request.httpMethod, "POST")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "vikunja_refresh_token=refresh-1")
+                return Self.refreshResponse(request, token: "fresh-jwt", cookie: "refresh-2")
+            }
+            let auth = request.value(forHTTPHeaderField: "Authorization")
+            let status = auth == "Bearer fresh-jwt" ? 200 : 401
+            return (MockURLProtocol.makeResponse(statusCode: status, url: request.url), Data("{}".utf8))
+        }
+
+        let provider = WidgetDataProvider(session: MockURLProtocol.mockSession())
+        try await provider.completeTask(id: 7)
+
+        XCTAssertEqual(SharedTokenStore.get(), "fresh-jwt")
+        XCTAssertEqual(SharedTokenStore.getRefreshToken(), "refresh-2")
+        let paths = MockURLProtocol.capturedRequests.compactMap(\.url?.path)
+        XCTAssertEqual(paths, [VikunjaAPI.path("/tasks/7"), Self.refreshPath, VikunjaAPI.path("/tasks/7")])
+    }
+
+    /// Vikunja rotates the cookie on every refresh, so the three lists a widget
+    /// fetches in parallel must share one refresh, not each spend the cookie.
+    func testParallelWidgetFetchesShareOneRefresh() async throws {
+        useMockServer("https://mock.vikunja.io")
+        preserveCachedWidgetData()
+        SharedTokenStore.save("expired-jwt")
+        SharedTokenStore.saveRefreshToken("refresh-1")
+
+        // The refresh answers only once all three fetches have been refused,
+        // so every one of them reaches the refresher while it is in flight.
+        // Without single-flight each would spend the cookie itself.
+        // The wait happens off the loader thread so the other fetches can
+        // still be answered while the refresh is held.
+        let refused = DispatchSemaphore(value: 0)
+        MockURLProtocol.asynchronousRequestHandler = { request, proto in
+            if request.url?.path == Self.refreshPath {
+                DispatchQueue.global().async {
+                    for _ in 0 ..< 3 {
+                        XCTAssertEqual(refused.wait(timeout: .now() + 5), .success)
+                    }
+                    // Give the refused fetches time to reach the refresher.
+                    Thread.sleep(forTimeInterval: 0.2)
+                    let (response, data) = Self.refreshResponse(request, token: "fresh-jwt", cookie: "refresh-2")
+                    proto.complete(response: response, data: data)
+                }
+                return
+            }
+            let auth = request.value(forHTTPHeaderField: "Authorization")
+            let status = auth == "Bearer fresh-jwt" ? 200 : 401
+            proto.complete(response: MockURLProtocol.makeResponse(statusCode: status, url: request.url),
+                           data: MockURLProtocol.page("[]"))
+            if status == 401 { refused.signal() }
+        }
+
+        _ = try await WidgetDataProvider(session: MockURLProtocol.mockSession()).fetchWidgetData()
+
+        let refreshes = MockURLProtocol.capturedRequests.filter { $0.url?.path == Self.refreshPath }
+        XCTAssertEqual(refreshes.count, 1)
+    }
+
+    func testWidgetReportsUnauthorizedWhenTheRefreshIsRejected() async throws {
+        useMockServer("https://mock.vikunja.io")
+        SharedTokenStore.save("expired-jwt")
+        SharedTokenStore.saveRefreshToken("revoked")
+        FilteredWidgetStore.publish([Self.projectSource])
+        addTeardownBlock { FilteredWidgetStore.clear() }
+
+        MockURLProtocol.requestHandler = { request in
+            (MockURLProtocol.makeResponse(statusCode: 401, url: request.url), Data())
+        }
+
+        do {
+            _ = try await WidgetDataProvider(session: MockURLProtocol.mockSession())
+                .fetchFilteredTasks(source: Self.projectSource)
+            XCTFail("A rejected refresh should surface as unauthorized")
+        } catch WidgetDataError.unauthorized {}
+        XCTAssertEqual(SharedTokenStore.getRefreshToken(), "revoked", "The widget never signs anyone out")
+    }
+
+    /// The app may spend the cookie while the widget's refresh is in flight.
+    /// The widget loses that race with a 401 but must pick up the pair the
+    /// app just stored rather than report the session as over.
+    func testWidgetAdoptsThePairTheAppStoredWhenItLosesTheRefreshRace() async throws {
+        useMockServer("https://mock.vikunja.io")
+        SharedTokenStore.save("expired-jwt")
+        SharedTokenStore.saveRefreshToken("refresh-1")
+
+        MockURLProtocol.requestHandler = { request in
+            if request.url?.path == Self.refreshPath {
+                SharedTokenStore.save("app-jwt")
+                SharedTokenStore.saveRefreshToken("refresh-app")
+                return (MockURLProtocol.makeResponse(statusCode: 401, url: request.url), Data())
+            }
+            let auth = request.value(forHTTPHeaderField: "Authorization")
+            let status = auth == "Bearer app-jwt" ? 200 : 401
+            return (MockURLProtocol.makeResponse(statusCode: status, url: request.url), Data("{}".utf8))
+        }
+
+        try await WidgetDataProvider(session: MockURLProtocol.mockSession()).completeTask(id: 7)
+        XCTAssertEqual(SharedTokenStore.getRefreshToken(), "refresh-app")
+    }
+
+    /// When both sides spend the cookie at the same instant, Vikunja (2.9.1)
+    /// answers the loser 500, not 401. The widget still picks up the pair the
+    /// app stored.
+    func testWidgetAdoptsTheAppsPairAfterASimultaneousRefresh() async throws {
+        useMockServer("https://mock.vikunja.io")
+        SharedTokenStore.save("expired-jwt")
+        SharedTokenStore.saveRefreshToken("refresh-1")
+
+        MockURLProtocol.requestHandler = { request in
+            if request.url?.path == Self.refreshPath {
+                SharedTokenStore.save("app-jwt")
+                SharedTokenStore.saveRefreshToken("refresh-app")
+                return (MockURLProtocol.makeResponse(statusCode: 500, url: request.url), Data())
+            }
+            let auth = request.value(forHTTPHeaderField: "Authorization")
+            let status = auth == "Bearer app-jwt" ? 200 : 401
+            return (MockURLProtocol.makeResponse(statusCode: status, url: request.url), Data("{}".utf8))
+        }
+
+        try await WidgetDataProvider(session: MockURLProtocol.mockSession()).completeTask(id: 7)
+    }
+
+    /// The app republishes the catalog on every refresh. A list renamed
+    /// meanwhile is still the same list, so the widget keeps loading it.
+    func testAListRenamedMidFetchStillLoads() async throws {
+        useMockServer("https://mock.vikunja.io")
+        FilteredWidgetStore.publish([Self.projectSource])
+        addTeardownBlock { FilteredWidgetStore.clear() }
+
+        MockURLProtocol.requestHandler = { request in
+            FilteredWidgetStore.publish([WidgetListSource(
+                scope: "one", kind: .project, itemID: 4, title: "Renamed", viewID: 12
+            )])
+            return (MockURLProtocol.makeResponse(statusCode: 200, url: request.url), MockURLProtocol.page("[]"))
+        }
+
+        let snapshot = try await WidgetDataProvider(session: MockURLProtocol.mockSession())
+            .fetchFilteredTasks(source: Self.projectSource)
+        XCTAssertEqual(snapshot.sourceID, Self.projectSource.id)
+    }
+
+    /// A list removed mid-fetch is dropped, but it is not a signed-out
+    /// session, so the widget must not ask the user to sign in.
+    func testAListRemovedMidFetchIsNotReportedAsSignedOut() async throws {
+        useMockServer("https://mock.vikunja.io")
+        FilteredWidgetStore.publish([Self.projectSource])
+        addTeardownBlock { FilteredWidgetStore.clear() }
+
+        MockURLProtocol.requestHandler = { request in
+            FilteredWidgetStore.publish([])
+            return (MockURLProtocol.makeResponse(statusCode: 200, url: request.url), MockURLProtocol.page("[]"))
+        }
+
+        do {
+            _ = try await WidgetDataProvider(session: MockURLProtocol.mockSession())
+                .fetchFilteredTasks(source: Self.projectSource)
+            XCTFail("A removed list should not be written")
+        } catch WidgetDataError.sourceChanged {}
+    }
+
+    /// Projects read through their list view; one without it has no request.
+    func testAProjectWithoutAListViewHasNoRequestPath() {
+        XCTAssertNil(WidgetListSource(scope: "one", kind: .project, itemID: 4, title: "Work", viewID: nil).requestPath)
+        XCTAssertEqual(Self.projectSource.requestPath, "/projects/4/views/12/tasks")
+    }
+
+    private static let projectSource = WidgetListSource(
+        scope: "one", kind: .project, itemID: 4, title: "Work", viewID: 12
+    )
 
     /// Completing a repeating task from a widget sends `done` and nothing else,
     /// so the server keeps its repeat, description, priority and colour.

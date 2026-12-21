@@ -134,9 +134,10 @@ final class WidgetDataProvider: @unchecked Sendable {
 
     func fetchFilteredTasks(source: WidgetListSource) async throws -> FilteredWidgetData {
         guard let path = source.requestPath else { throw WidgetDataError.invalidURL }
-        guard let serverURL, let apiToken,
-              FilteredWidgetStore.source(id: source.id) == source
-        else { throw WidgetDataError.unauthorized }
+        guard let serverURL, let apiToken else { throw WidgetDataError.unauthorized }
+        // By id: the app republishes the catalog on every refresh, and a
+        // renamed project is still the same list.
+        guard FilteredWidgetStore.source(id: source.id) != nil else { throw WidgetDataError.sourceChanged }
 
         var rows: [APITask] = []
         var seen = Set<Int64>()
@@ -160,8 +161,10 @@ final class WidgetDataProvider: @unchecked Sendable {
             page += 1
         } while rows.count < 10
 
-        guard FilteredWidgetStore.source(id: source.id) == source else {
-            throw WidgetDataError.unauthorized
+        // The list left the catalog mid-fetch (deleted, or the user signed
+        // out). Drop this result; it is not a lost session, so do not report one.
+        guard FilteredWidgetStore.source(id: source.id) != nil else {
+            throw WidgetDataError.sourceChanged
         }
         let snapshot = FilteredWidgetData(
             sourceID: source.id,
@@ -195,14 +198,13 @@ final class WidgetDataProvider: @unchecked Sendable {
         var request = URLRequest(url: url)
         request.httpMethod = "PATCH"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(apiToken)", forHTTPHeaderField: "Authorization")
         request.httpBody = Self.completionBody
 
-        let (_, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse,
-              (200 ... 299).contains(httpResponse.statusCode)
-        else {
-            throw WidgetDataError.requestFailed
+        let (_, httpResponse) = try await send(request, serverURL: serverURL, token: apiToken)
+        switch httpResponse.statusCode {
+        case 200 ... 299: return
+        case 401: throw WidgetDataError.unauthorized
+        default: throw WidgetDataError.requestFailed
         }
     }
 
@@ -267,18 +269,36 @@ final class WidgetDataProvider: @unchecked Sendable {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 
-        let (data, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse,
-              (200 ... 299).contains(httpResponse.statusCode)
-        else {
-            if (response as? HTTPURLResponse)?.statusCode == 401 {
-                throw WidgetDataError.unauthorized
-            }
-            throw WidgetDataError.requestFailed
+        let (data, httpResponse) = try await send(request, serverURL: serverURL, token: token)
+        switch httpResponse.statusCode {
+        case 200 ... 299: return try decoder.decode(APITaskPage.self, from: data)
+        case 401: throw WidgetDataError.unauthorized
+        default: throw WidgetDataError.requestFailed
         }
-        return try decoder.decode(APITaskPage.self, from: data)
+    }
+
+    /// Sends `request` with `token`, and on a 401 renews the JWT once through
+    /// `WidgetSessionRefresher` and retries. API tokens have no refresh
+    /// cookie, so their 401 comes straight back.
+    private func send(
+        _ request: URLRequest, serverURL: String, token: String
+    ) async throws -> (Data, HTTPURLResponse) {
+        let first = try await perform(request, token: token)
+        guard first.1.statusCode == 401, SharedTokenStore.getRefreshToken() != nil else { return first }
+
+        let renewed = try await WidgetSessionRefresher.shared.token(
+            replacing: token, serverURL: serverURL, session: session
+        )
+        return try await perform(request, token: renewed)
+    }
+
+    private func perform(_ request: URLRequest, token: String) async throws -> (Data, HTTPURLResponse) {
+        var request = request
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let (data, response) = try await session.data(for: request)
+        guard let httpResponse = response as? HTTPURLResponse else { throw WidgetDataError.requestFailed }
+        return (data, httpResponse)
     }
 
     private func widgetTasks(_ apiTasks: [APITask]) -> [WidgetTask] {
@@ -324,4 +344,5 @@ enum WidgetDataError: Error {
     case invalidURL
     case requestFailed
     case unauthorized
+    case sourceChanged
 }

@@ -215,7 +215,7 @@ struct UpcomingWidgetView: View {
             Spacer(minLength: 0)
 
             if entry.configuration.showAddTaskButton {
-                Link(destination: URL(string: "mdone://create")!) {
+                Link(destination: MDoneWidgetLinks.url("create")!) {
                     Image(systemName: "plus.circle.fill")
                         .font(family == .systemSmall ? .subheadline : .body)
                         .foregroundStyle(.blue)
@@ -260,7 +260,9 @@ struct UpcomingWidgetView: View {
         }
         .padding(.vertical, rowVerticalPadding)
         .padding(.horizontal, 4)
-        .privacySensitive()
+        // Only the Task List widget: Upcoming keeps showing its rows where
+        // the system hides privacy-sensitive content, as it always has.
+        .privacySensitive(entry.source != nil)
     }
 
     private var listIcon: String {

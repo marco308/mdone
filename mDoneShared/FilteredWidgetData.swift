@@ -14,9 +14,7 @@ struct WidgetListSource: Codable, Hashable, Identifiable {
     let title: String
     let viewID: Int64?
 
-    var id: String {
-        "\(scope).\(kind.rawValue).\(itemID)"
-    }
+    var id: String { "\(scope).\(kind.rawValue).\(itemID)" }
 
     /// Use the same ID across reloads, while keeping equal IDs from other
     /// accounts or instances out of the widget's cached selection.
@@ -26,9 +24,9 @@ struct WidgetListSource: Codable, Hashable, Identifiable {
 
     var requestPath: String? {
         switch kind {
-        case .project:
-            return "/projects/\(itemID)/tasks"
-        case .savedFilter:
+        case .project, .savedFilter:
+            // Through the list view, so a project keeps the order its list
+            // shows in the app, and a saved filter its own filters and order.
             guard let viewID else { return nil }
             return "/projects/\(itemID)/views/\(viewID)/tasks"
         case .label:
@@ -54,9 +52,7 @@ struct FilteredWidgetData: Codable {
 enum FilteredWidgetStore {
     private static let catalogKey = "com.mdone.shared.widgetSources"
     private static let snapshotPrefix = "com.mdone.shared.filteredWidget."
-    private static var defaults: UserDefaults {
-        SharedKeys.sharedDefaults
-    }
+    private static var defaults: UserDefaults { SharedKeys.sharedDefaults }
 
     static var sources: [WidgetListSource] {
         guard let data = defaults.data(forKey: catalogKey) else { return [] }
@@ -98,8 +94,21 @@ enum FilteredWidgetStore {
     }
 }
 
+/// Links the widgets and the Live Activity open. Their scheme is
+/// `MDONE_WIDGET_URL_SCHEME`, so a second build installed beside mDone opens
+/// itself from its widgets. The app keeps registering `mdone` as well, for the
+/// OIDC callback (`OIDCLogin.callbackScheme`) and links made before the scheme
+/// was configurable, so it accepts both.
 enum MDoneWidgetLinks {
-    static let scheme = "mdone"
+    static let defaultScheme = "mdone"
+
+    static var scheme: String {
+        Bundle.main.infoDictionary?["MDoneWidgetURLScheme"] as? String ?? defaultScheme
+    }
+
+    static func accepts(_ url: URL) -> Bool {
+        url.scheme == scheme || url.scheme == defaultScheme
+    }
 
     static func url(_ destination: String, sourceID: String? = nil) -> URL? {
         var components = URLComponents()
@@ -112,9 +121,9 @@ enum MDoneWidgetLinks {
     }
 
     static func source(from url: URL) -> WidgetListSource? {
-        guard url.scheme == scheme, url.host == "widget-list",
+        guard accepts(url), url.host == "widget-list",
               let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?
-                  .queryItems?.first(where: { $0.name == "source" })?.value
+              .queryItems?.first(where: { $0.name == "source" })?.value
         else { return nil }
         return FilteredWidgetStore.source(id: id)
     }

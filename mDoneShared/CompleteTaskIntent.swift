@@ -4,6 +4,9 @@ import WidgetKit
 /// Include this intent in both the app and widget targets so the system can
 /// resolve it when dispatching a widget button tap.
 struct CompleteTaskIntent: AppIntent {
+    // Only the widgets' buttons run it; it takes raw ids, so keep it out of
+    // the Shortcuts action list.
+    static let isDiscoverable = false
     static var title: LocalizedStringResource = "Complete Task"
     static var description: IntentDescription = "Marks a task as complete in mDone"
 
