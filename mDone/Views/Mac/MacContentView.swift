@@ -2,7 +2,8 @@ import SwiftUI
 
 struct MacContentView: View {
     @Environment(AppState.self) private var appState
-    @State private var selectedSection: SidebarSection? = .today
+    @State private var selectedSection: SidebarSection? = .startup
+    @State private var startupProject = StartupProjectOpener(projectId: StartupViewPreference.current().projectId)
     @State private var selectedTask: VTask?
 
     enum SidebarSection: Hashable {
@@ -10,6 +11,46 @@ struct MacContentView: View {
         case project(Project)
         case archived
         case notifications, calendar, settings
+
+        /// The section picked in Settings to open on (#337). A project is
+        /// only known once the projects are loaded, so it starts on Today.
+        static var startup: SidebarSection {
+            switch StartupViewPreference.current() {
+            case .inbox: .inbox
+            case .thisWeek: .thisWeek
+            case .upcoming: .upcoming
+            case .calendar: .calendar
+            case .today, .projects, .project: .today
+            }
+        }
+    }
+
+    private var openProject: Project? {
+        if case let .project(project) = selectedSection {
+            return project
+        }
+        return nil
+    }
+
+    /// Opens the startup project from the cache, before the first refresh.
+    private func openStartupProject() {
+        guard startupProject.pendingId != nil else { return }
+        appState.hydrateFromCache()
+        if let project = startupProject.takeProject(from: appState.projects) {
+            selectedSection = .project(project)
+        }
+    }
+
+    /// After the first refresh: opens a startup project the cache did not
+    /// have, or leaves one that turned out to be deleted or archived.
+    private func settleStartupProject() {
+        if startupProject.isGone(openProject, from: appState.projects) {
+            selectedSection = .startup
+        }
+        if selectedSection == .startup, let project = startupProject.takeProject(from: appState.projects) {
+            selectedSection = .project(project)
+        }
+        startupProject.cancel()
     }
 
     /// Sections that display a task list (and thus support task selection in the detail pane).
@@ -59,8 +100,10 @@ struct MacContentView: View {
                 }
             }
         }
+        .onAppear(perform: openStartupProject)
         .task {
             await appState.refreshAll()
+            settleStartupProject()
             await appState.fetchNotifications()
             await appState.loadServerVersionIfNeeded()
         }

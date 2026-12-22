@@ -47,6 +47,14 @@ final class AppState {
     var notifications: [VNotification] = []
     var selectedProject: Project?
 
+    /// `project` as last read from the server. A project opened from the cache
+    /// has no `views`, without which it shows no board and a saved filter shows
+    /// no tasks, so a screen that stays open has to pick up the full copy.
+    func latest(_ project: Project) -> Project {
+        guard let current = projects.first(where: { $0.id == project.id }) else { return project }
+        return current.views == nil && project.views != nil ? project : current
+    }
+
     /// IDs of parent projects the user has collapsed in the sidebar / project
     /// list. Projects expand by default (absent here = expanded). Persisted to
     /// `UserDefaults` so the tree keeps its shape across launches.
