@@ -6,6 +6,10 @@ struct QuickAddBar: View {
     @Environment(\.modelContext) private var modelContext
     let projectId: Int64
     var defaultDueDate: Date?
+    /// Whether "Add Task" from a widget, Shortcuts or Cmd+N focuses this bar.
+    /// Only the Inbox does: a project's bar would use up the trigger while the
+    /// app switches to the Inbox, leaving neither one focused.
+    var focusesOnQuickAdd = false
     @State private var title = ""
     @FocusState private var isFocused: Bool
 
@@ -142,7 +146,7 @@ struct QuickAddBar: View {
         .task(id: appState.quickAddTrigger) {
             // Consume the trigger so a later-mounted QuickAddBar (e.g. switching
             // to a project's task list) doesn't see a stale value and steal focus.
-            guard appState.quickAddTrigger != nil else { return }
+            guard focusesOnQuickAdd, appState.quickAddTrigger != nil else { return }
             isFocused = true
             appState.quickAddTrigger = nil
         }

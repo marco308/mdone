@@ -21,6 +21,7 @@ struct SettingsScreen: View {
     @AppStorage(TaskListDensity.storageKey) private var taskListDensity = TaskListDensity.standard.rawValue
     @AppStorage(ProjectViewPreference.defaultStorageKey) private var defaultProjectView = ProjectViewPreference
         .fallback.rawValue
+    @AppStorage(StartupViewPreference.storageKey) private var startupView = StartupView.standard.storageValue
     @State private var showLogoutConfirm = false
     @State private var showAbout = false
 
@@ -51,6 +52,33 @@ struct SettingsScreen: View {
                             .foregroundStyle(.orange)
                     }
                 }
+            }
+
+            Section {
+                Picker("Open mDone on", selection: startupViewBinding) {
+                    ForEach(StartupView.screens, id: \.self) { screen in
+                        Text(screen.label).tag(screen)
+                    }
+                    if !appState.projects.isEmpty {
+                        Section("Projects") {
+                            ForEach(appState.projects) { project in
+                                Text(project.title).tag(StartupView.project(project.id))
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("Startup")
+            } footer: {
+                #if os(iOS)
+                Text(
+                    "What you see when mDone starts. If you pick a project and it is later deleted or archived, the Projects tab opens instead."
+                )
+                #else
+                Text(
+                    "What you see when mDone starts. If you pick a project and it is later deleted or archived, Today opens instead."
+                )
+                #endif
             }
 
             Section {
@@ -266,6 +294,13 @@ struct SettingsScreen: View {
                 hideAllDayEvents = !shown
                 Task { await appState.calendarSelectionDidChange() }
             }
+        )
+    }
+
+    private var startupViewBinding: Binding<StartupView> {
+        Binding(
+            get: { StartupViewPreference.displayed(stored: startupView, projects: appState.projects) },
+            set: { startupView = $0.storageValue }
         )
     }
 
