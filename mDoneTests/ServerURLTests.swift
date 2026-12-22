@@ -89,4 +89,29 @@ final class ServerURLTests: XCTestCase {
         // Distinct from a bare IPv4, which is allowed above.
         XCTAssertNil(ServerURL.normalized("example.123"))
     }
+
+    // MARK: - Custom proxy headers on redirects
+
+    func testSameOriginRedirectKeepsProxyHeaders() throws {
+        let headers = try ProxyHeaders(validating: [.init(name: "X-Proxy-Token", value: "secret")])
+        let original = try XCTUnwrap(ServerURL.normalized("https://vikunja.example.com"))
+        let redirected = try XCTUnwrap(URL(string: "https://VIKUNJA.example.com:443/api/v2/info"))
+
+        let request = URLRequest(url: redirected).vikunjaRedirect(from: original, proxyHeaders: headers)
+
+        XCTAssertEqual(request?.value(forHTTPHeaderField: "X-Proxy-Token"), "secret")
+    }
+
+    func testRedirectCannotSendProxyHeadersToADifferentOrigin() throws {
+        let headers = try ProxyHeaders(validating: [.init(name: "X-Proxy-Token", value: "secret")])
+        let original = try XCTUnwrap(ServerURL.normalized("https://vikunja.example.com"))
+        for target in [
+            "https://other.example.com",
+            "https://vikunja.example.com:8443",
+            "http://vikunja.example.com",
+        ] {
+            let url = try XCTUnwrap(URL(string: target))
+            XCTAssertNil(URLRequest(url: url).vikunjaRedirect(from: original, proxyHeaders: headers), target)
+        }
+    }
 }

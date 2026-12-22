@@ -139,6 +139,8 @@
         }
       }
     },
+    "Couldn't save custom headers in Keychain." : {},
+    "Custom header values must use single-line ASCII text." : {},
     "Customize how today's tasks appear in this widget." : {
       "localizations" : {
         "zh-Hans" : {
@@ -159,6 +161,9 @@
         }
       }
     },
+    "Enter a valid HTTP header name." : {},
+    "Enter both a name and a value for each custom header." : {},
+    "Enter the %@ header only once." : {},
     "Font Size" : {
       "localizations" : {
         "zh-Hans" : {
@@ -528,7 +533,8 @@
           }
         }
       }
-    }
+    },
+    "mDone manages the %@ header automatically." : {}
   },
   "version" : "1.0"
 }

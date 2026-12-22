@@ -7,6 +7,7 @@ actor APIClient {
     private var serverURL: String?
     private var apiToken: String?
     private var refreshToken: String?
+    private var draftProxyHeaders: ProxyHeaders?
     private var isJWTSession: Bool = false
 
     /// Whether a request is currently being retried after a transient failure.
@@ -102,10 +103,16 @@ actor APIClient {
         encoder.dateEncodingStrategy = .iso8601
     }
 
-    func configure(serverURL: String, token: String, refreshToken: String? = nil) {
+    func configure(
+        serverURL: String,
+        token: String,
+        refreshToken: String? = nil,
+        proxyHeaders: ProxyHeaders? = nil
+    ) {
         self.serverURL = serverURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         apiToken = token
         self.refreshToken = refreshToken
+        draftProxyHeaders = proxyHeaders
         isJWTSession = JWTHelpers.isJWT(token)
     }
 
@@ -113,6 +120,7 @@ actor APIClient {
         serverURL = nil
         apiToken = nil
         refreshToken = nil
+        draftProxyHeaders = nil
         isJWTSession = false
     }
 
@@ -203,11 +211,15 @@ actor APIClient {
     /// Performs an HTTP request with exponential backoff retry for transient failures.
     /// Returns the raw `(Data, HTTPURLResponse)` from the successful attempt.
     private func performRequest(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        guard let serverURL else { throw NetworkError.invalidURL }
+        let proxyHeaders = draftProxyHeaders
         var lastError: Error?
 
         for attempt in 0 ... maxRetries {
             do {
-                let (data, response) = try await session.data(for: request)
+                let (data, response) = try await request.vikunjaData(
+                    using: session, serverURL: serverURL, proxyHeaders: proxyHeaders
+                )
 
                 guard let httpResponse = response as? HTTPURLResponse else {
                     throw NetworkError.unknown(URLError(.badServerResponse))
@@ -467,7 +479,9 @@ actor APIClient {
         // hiccup" and avoids bouncing the user to login over a momentary blip.
         let (data, response): (Data, URLResponse)
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await request.vikunjaData(
+                using: session, serverURL: serverURL, proxyHeaders: draftProxyHeaders
+            )
         } catch let urlError as URLError {
             if urlError.code == .notConnectedToInternet {
                 throw NetworkError.networkUnavailable

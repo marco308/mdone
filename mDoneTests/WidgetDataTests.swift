@@ -445,6 +445,30 @@ final class WidgetDataTests: XCTestCase {
         XCTAssertTrue(requests.allSatisfy { $0.url?.path == VikunjaAPI.path("/tasks") && $0.httpMethod == "GET" })
     }
 
+    func testWidgetReadsAndWritesUseTheSavedProxyHeaders() async throws {
+        let url = "https://mock.vikunja.io"
+        useMockServer(url)
+        preserveCachedWidgetData()
+        let previousHeaders = SharedProxyHeaderStore.get(for: url)
+        addTeardownBlock { try SharedProxyHeaderStore.save(previousHeaders, for: url) }
+        let headers = try ProxyHeaders(validating: [.init(name: "X-Proxy-Token", value: "proxy-token")])
+        try SharedProxyHeaderStore.save(headers, for: url)
+
+        MockURLProtocol.requestHandler = { request in
+            (MockURLProtocol.makeResponse(statusCode: 200, url: request.url), MockURLProtocol.page("[]"))
+        }
+        let provider = WidgetDataProvider(session: MockURLProtocol.mockSession())
+        _ = try await provider.fetchWidgetData()
+        try await provider.completeTask(id: 66)
+
+        let requests = MockURLProtocol.capturedRequests
+        XCTAssertEqual(requests.map(\.httpMethod), ["GET", "GET", "GET", "PATCH"])
+        for request in requests {
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Proxy-Token"), "proxy-token")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer widget-test-token")
+        }
+    }
+
     func testFetchWidgetDataTreatsNullItemsAsNoTasks() async throws {
         useMockServer("https://mock.vikunja.io")
         preserveCachedWidgetData()
