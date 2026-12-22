@@ -637,6 +637,123 @@ final class APIClientRefreshTests: XCTestCase {
 
     /// Builds a JWT-shaped token. We never verify signatures — only the
     /// three-segments + base64-decodable-payload shape matters to APIClient.
+    // MARK: - Sharing the session with the widget
+
+    /// The widget refreshes the JWT on its own and Vikunja rotates the cookie
+    /// each time, so the app must refresh with the cookie in the shared store,
+    /// not the one it read at launch, or it signs itself out.
+    func testRefreshSpendsTheCookieTheWidgetRotated() async throws {
+        let client = makeClient()
+        let refreshedJWT = Self.validJWT(payloadOverride: ["exp": 9_999_999_999])
+        await client.configure(serverURL: "https://mock.vikunja.io", token: Self.validJWT(), refreshToken: "stale")
+        await client.setStoredSessionProvider { (Self.validJWT(), "rotated-by-widget") }
+        let counter = RequestCounter()
+
+        MockURLProtocol.requestHandler = { request in
+            let path = request.url?.path ?? ""
+            let auth = request.value(forHTTPHeaderField: "Authorization") ?? ""
+            counter.record(path: path, authorization: auth, cookie: request.value(forHTTPHeaderField: "Cookie"))
+            if path.hasSuffix("/user/token/refresh") {
+                return (MockURLProtocol.makeResponse(statusCode: 200, url: request.url),
+                        Data(#"{"token":"\#(refreshedJWT)"}"#.utf8))
+            }
+            let status = auth == "Bearer \(refreshedJWT)" ? 200 : 401
+            return (MockURLProtocol.makeResponse(statusCode: status, url: request.url), Self.sampleTaskJSON(id: 1))
+        }
+
+        let task: VTask = try await client.fetch(Endpoint.task(id: 1))
+        XCTAssertEqual(task.id, 1)
+        let refreshCalls = counter.entries(forPath: VikunjaAPI.path("/user/token/refresh"))
+        XCTAssertEqual(refreshCalls.map(\.cookie), ["vikunja_refresh_token=rotated-by-widget"])
+    }
+
+    /// If the widget spends the cookie while the app's refresh is in flight,
+    /// the app's refresh is rejected. It must adopt the pair the widget stored
+    /// instead of sending the user to the login screen.
+    func testLosingTheRefreshRaceToTheWidgetAdoptsItsTokens() async throws {
+        let client = makeClient()
+        let widgetJWT = Self.validJWT(payloadOverride: ["exp": 9_999_999_999])
+        await client.configure(serverURL: "https://mock.vikunja.io", token: Self.validJWT(), refreshToken: "refresh-1")
+        let store = StoredSession(token: Self.validJWT(), refreshToken: "refresh-1")
+        await client.setStoredSessionProvider { store.value }
+        let expired = ExpectationFlag()
+        await client.setOnSessionExpired { expired.set() }
+
+        MockURLProtocol.requestHandler = { request in
+            let path = request.url?.path ?? ""
+            if path.hasSuffix("/user/token/refresh") {
+                store.value = (widgetJWT, "refresh-widget")
+                return (MockURLProtocol.makeResponse(statusCode: 401, url: request.url), Data())
+            }
+            let auth = request.value(forHTTPHeaderField: "Authorization") ?? ""
+            let status = auth == "Bearer \(widgetJWT)" ? 200 : 401
+            return (MockURLProtocol.makeResponse(statusCode: status, url: request.url), Self.sampleTaskJSON(id: 1))
+        }
+
+        let task: VTask = try await client.fetch(Endpoint.task(id: 1))
+        XCTAssertEqual(task.id, 1)
+        XCTAssertFalse(expired.isSet, "Losing the race to the widget is not an expired session")
+        let refreshToken = await client.currentRefreshToken()
+        XCTAssertEqual(refreshToken, "refresh-widget")
+    }
+
+    /// Vikunja (2.9.1) answers 500, not 401, to the loser of two refreshes
+    /// spending one cookie at the same instant. The app adopts the widget's
+    /// pair instead of showing a server error.
+    func testASimultaneousRefreshWithTheWidgetAdoptsItsTokens() async throws {
+        let client = makeClient()
+        let failedJWT = Self.validJWT()
+        let widgetJWT = Self.validJWT(payloadOverride: ["exp": 9_999_999_999])
+        await client.configure(serverURL: "https://mock.vikunja.io", token: failedJWT, refreshToken: "refresh-1")
+        let store = StoredSequence([(failedJWT, "refresh-1")])
+        await client.setStoredSessionProvider { store.next() }
+
+        MockURLProtocol.requestHandler = { request in
+            if request.url?.path.hasSuffix("/user/token/refresh") == true {
+                store.replace(with: [(widgetJWT, "refresh-widget")])
+                return (MockURLProtocol.makeResponse(statusCode: 500, url: request.url), Data())
+            }
+            let auth = request.value(forHTTPHeaderField: "Authorization") ?? ""
+            let status = auth == "Bearer \(widgetJWT)" ? 200 : 401
+            return (MockURLProtocol.makeResponse(statusCode: status, url: request.url), Self.sampleTaskJSON(id: 1))
+        }
+
+        let task: VTask = try await client.fetch(Endpoint.task(id: 1))
+        XCTAssertEqual(task.id, 1)
+    }
+
+    /// A new cookie beside the JWT that just failed is a pair caught between
+    /// its two keychain writes. Adopting it retried with the dead JWT and
+    /// signed the user out; the client must wait for the token to move too.
+    func testAPairCaughtMidWriteIsNotAdopted() async throws {
+        let client = makeClient()
+        let failedJWT = Self.validJWT()
+        let widgetJWT = Self.validJWT(payloadOverride: ["exp": 9_999_999_999])
+        await client.configure(serverURL: "https://mock.vikunja.io", token: failedJWT, refreshToken: "refresh-1")
+        let store = StoredSequence([(failedJWT, "refresh-1")])
+        await client.setStoredSessionProvider { store.next() }
+        let expired = ExpectationFlag()
+        await client.setOnSessionExpired { expired.set() }
+
+        MockURLProtocol.requestHandler = { request in
+            let path = request.url?.path ?? ""
+            if path.hasSuffix("/user/token/refresh") {
+                // The first poll sees the cookie written but not the token.
+                store.replace(with: [(failedJWT, "refresh-widget"), (widgetJWT, "refresh-widget")])
+                return (MockURLProtocol.makeResponse(statusCode: 401, url: request.url), Data())
+            }
+            let auth = request.value(forHTTPHeaderField: "Authorization") ?? ""
+            let status = auth == "Bearer \(widgetJWT)" ? 200 : 401
+            return (MockURLProtocol.makeResponse(statusCode: status, url: request.url), Self.sampleTaskJSON(id: 1))
+        }
+
+        let task: VTask = try await client.fetch(Endpoint.task(id: 1))
+        XCTAssertEqual(task.id, 1)
+        XCTAssertFalse(expired.isSet)
+        let token = await client.currentToken()
+        XCTAssertEqual(token, widgetJWT)
+    }
+
     private static func validJWT(payloadOverride: [String: Any] = [:]) -> String {
         let header = base64URL(Data(#"{"alg":"HS256"}"#.utf8))
         var payload: [String: Any] = ["sub": "1", "exp": 1_700_000_000]
@@ -790,4 +907,47 @@ private func waitUntil(_ condition: () async -> Bool) async -> Bool {
         try? await Task.sleep(nanoseconds: 10_000_000)
     }
     return false
+}
+
+/// A stand-in for the shared keychain pair the widget writes to.
+private final class StoredSession: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: (token: String?, refreshToken: String?)
+
+    init(token: String?, refreshToken: String?) {
+        stored = (token, refreshToken)
+    }
+
+    var value: (token: String?, refreshToken: String?) {
+        get { lock.withLock { stored } }
+        set { lock.withLock { stored = newValue } }
+    }
+}
+
+private final class ExpectationFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var flag = false
+    var isSet: Bool { lock.withLock { flag } }
+    func set() { lock.withLock { flag = true } }
+}
+
+/// Hands out stored pairs in order, then keeps returning the last one, so a
+/// test can say exactly what each read of the shared store sees.
+private final class StoredSequence: @unchecked Sendable {
+    private let lock = NSLock()
+    private var queue: [(token: String?, refreshToken: String?)]
+
+    init(_ pairs: [(token: String?, refreshToken: String?)]) {
+        queue = pairs
+    }
+
+    func replace(with pairs: [(token: String?, refreshToken: String?)]) {
+        lock.withLock { queue = pairs }
+    }
+
+    func next() -> (token: String?, refreshToken: String?) {
+        lock.withLock {
+            queue.count > 1 ? queue.removeFirst() : queue[0]
+        }
+    }
 }

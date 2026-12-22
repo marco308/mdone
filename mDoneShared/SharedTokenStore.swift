@@ -20,7 +20,13 @@ import Security
 enum SharedTokenStore {
     private static let account = StorageScope.keychainAccount("com.mdone.shared.apiToken")
 
-    private static var baseQuery: [String: Any] {
+    /// The `vikunja_refresh_token` cookie, shared so the widget can renew an
+    /// expired JWT without the app (the JWT only lasts minutes). Vikunja
+    /// rotates the cookie on every refresh, so this item is the one source of
+    /// truth for both processes: whoever refreshes writes the new pair here.
+    private static let refreshAccount = StorageScope.keychainAccount("com.mdone.shared.refreshToken")
+
+    private static func sharedQuery(account: String) -> [String: Any] {
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: account,
@@ -42,15 +48,55 @@ enum SharedTokenStore {
     /// The explicit `false` matters: with the key left out, a delete on a
     /// team-signed Mac also matched the shared data protection item, so
     /// scrubbing the old copy wiped the token just saved.
-    static let legacyMacQuery: [String: Any] = [
-        kSecClass as String: kSecClassGenericPassword,
-        kSecAttrAccount as String: account,
-        kSecUseDataProtectionKeychain as String: false,
-    ]
+    static var legacyMacQuery: [String: Any] { legacyQuery(account: account) }
+
+    private static func legacyQuery(account: String) -> [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccount as String: account,
+            kSecUseDataProtectionKeychain as String: false,
+        ]
+    }
     #endif
 
     static func get() -> String? {
-        var query = baseQuery
+        let (token, status) = read(account: account)
+        if let token { return token }
+        // Migrate only when the item is genuinely absent. Any other status
+        // (entitlement or configuration problems) must not touch the legacy
+        // copy: it may be the only working credential source.
+        guard status == errSecItemNotFound else { return nil }
+        return migrateLegacyToken()
+    }
+
+    @discardableResult
+    static func save(_ token: String) -> Bool {
+        guard write(token, account: account) else { return false }
+        // Scrub the pre-1.6.3 cleartext copy only once the keychain write
+        // actually succeeded, so the token is never lost from both places.
+        SharedKeys.sharedDefaults.removeObject(forKey: SharedKeys.apiTokenKey)
+        return true
+    }
+
+    // MARK: - Refresh token
+
+    static func getRefreshToken() -> String? {
+        read(account: refreshAccount).value
+    }
+
+    @discardableResult
+    static func saveRefreshToken(_ token: String) -> Bool {
+        write(token, account: refreshAccount)
+    }
+
+    static func deleteRefreshToken() {
+        remove(account: refreshAccount)
+    }
+
+    // MARK: - Keychain access
+
+    private static func read(account: String) -> (value: String?, status: OSStatus) {
+        var query = sharedQuery(account: account)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
 
@@ -58,41 +104,36 @@ enum SharedTokenStore {
         var status = SecItemCopyMatching(query as CFDictionary, &result)
         #if os(macOS)
         if status == errSecMissingEntitlement {
-            var legacy = legacyMacQuery
+            var legacy = legacyQuery(account: account)
             legacy[kSecReturnData as String] = true
             legacy[kSecMatchLimit as String] = kSecMatchLimitOne
             status = SecItemCopyMatching(legacy as CFDictionary, &result)
         }
         #endif
-        if status == errSecSuccess, let data = result as? Data {
-            return String(data: data, encoding: .utf8)
-        }
-        // Migrate only when the item is genuinely absent. Any other status
-        // (entitlement or configuration problems) must not touch the legacy
-        // copy — it may be the only working credential source.
-        guard status == errSecItemNotFound else { return nil }
-        return migrateLegacyToken()
+        guard status == errSecSuccess, let data = result as? Data else { return (nil, status) }
+        return (String(data: data, encoding: .utf8), status)
     }
 
-    @discardableResult
-    static func save(_ token: String) -> Bool {
+    private static func write(_ token: String, account: String) -> Bool {
         guard let data = token.data(using: .utf8) else { return false }
 
-        var status = upsert(data, query: baseQuery)
+        var status = upsert(data, query: sharedQuery(account: account))
         #if os(macOS)
         if status == errSecMissingEntitlement {
-            status = upsert(data, query: legacyMacQuery)
+            status = upsert(data, query: legacyQuery(account: account))
         } else if status == errSecSuccess {
             // The shared item landed, so the pre-#240 copy is now redundant.
-            SecItemDelete(legacyMacQuery as CFDictionary)
+            SecItemDelete(legacyQuery(account: account) as CFDictionary)
         }
         #endif
+        return status == errSecSuccess
+    }
 
-        guard status == errSecSuccess else { return false }
-        // Scrub the pre-1.6.3 cleartext copy only once the keychain write
-        // actually succeeded, so the token is never lost from both places.
-        SharedKeys.sharedDefaults.removeObject(forKey: SharedKeys.apiTokenKey)
-        return true
+    private static func remove(account: String) {
+        SecItemDelete(sharedQuery(account: account) as CFDictionary)
+        #if os(macOS)
+        SecItemDelete(legacyQuery(account: account) as CFDictionary)
+        #endif
     }
 
     /// Update-or-add so a failed write can never leave us with no token at
@@ -112,10 +153,7 @@ enum SharedTokenStore {
     }
 
     static func delete() {
-        SecItemDelete(baseQuery as CFDictionary)
-        #if os(macOS)
-        SecItemDelete(legacyMacQuery as CFDictionary)
-        #endif
+        remove(account: account)
         // Deliberate credential removal (logout/session expiry): scrub the
         // pre-1.6.3 cleartext copy too, wherever it might still linger.
         SharedKeys.sharedDefaults.removeObject(forKey: SharedKeys.apiTokenKey)

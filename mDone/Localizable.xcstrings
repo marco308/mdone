@@ -2725,6 +2725,7 @@
         }
       }
     },
+    "List unavailable" : {},
     "Loading" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2885,6 +2886,7 @@
         }
       }
     },
+    "Marks a task as complete in mDone" : {},
     "Medium" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4565,6 +4567,7 @@
         }
       }
     },
+    "Task ID" : {},
     "Task row size" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5277,6 +5280,7 @@
         }
       }
     },
+    "Widget Source" : {},
     "Wrong username or password." : {
       "localizations" : {
         "zh-Hans" : {

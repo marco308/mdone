@@ -32,7 +32,7 @@ struct QuickAddWidgetView: View {
     let entry: QuickAddEntry
 
     var body: some View {
-        Link(destination: URL(string: "mdone://create")!) {
+        Link(destination: MDoneWidgetLinks.url("create")!) {
             VStack(spacing: 10) {
                 Image(systemName: "plus.circle.fill")
                     .font(.system(size: 36))

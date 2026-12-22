@@ -46,6 +46,7 @@ final class AppState {
     var labels: [VLabel] = []
     var notifications: [VNotification] = []
     var selectedProject: Project?
+    var widgetListToOpen: WidgetListSource?
 
     /// `project` as last read from the server. A project opened from the cache
     /// has no `views`, without which it shows no board and a saved filter shows
@@ -294,6 +295,11 @@ final class AppState {
                 AuthService.shared.saveRefreshToken(refreshToken)
             }
         }
+        // The widget renews the JWT on its own and rotates the cookie when it
+        // does, so the client re-reads the shared pair before refreshing.
+        await APIClient.shared.setStoredSessionProvider {
+            (SharedTokenStore.get(), SharedTokenStore.getRefreshToken())
+        }
         await APIClient.shared.setOnSessionExpired { [weak self] in
             Task { @MainActor [weak self] in
                 await self?.expireSession()
@@ -464,11 +470,12 @@ final class AppState {
             // Sync credentials to the widget extension: server URL via the App
             // Group UserDefaults (non-sensitive), token via the shared keychain
             // item — never the defaults, which are cleartext on disk.
-            if let serverURL = authService.getServerURL(),
-               let token = authService.getToken()
-            {
+            if let serverURL = authService.getServerURL() {
                 SharedKeys.sharedDefaults.set(serverURL, forKey: SharedKeys.serverURLKey)
-                SharedTokenStore.save(token)
+                // Builds before the widget renewed its own JWT kept the
+                // refresh cookie private. Fill in only what is missing, never
+                // over a pair the widget may have rotated.
+                authService.shareCredentialsIfMissing()
             }
         }
         isAuthenticated = authenticated
@@ -579,6 +586,10 @@ final class AppState {
         authService.saveToken(token)
         if let refreshToken {
             authService.saveRefreshToken(refreshToken)
+        } else {
+            // An API-token login has no cookie. Drop one left by an earlier
+            // session so neither the app nor the widget tries to spend it.
+            authService.deleteRefreshToken()
         }
         isAuthenticated = true
     }
@@ -811,7 +822,8 @@ final class AppState {
             #endif
 
             await refreshCachedProjectOrders()
-            await loadCurrentUserIfNeeded()
+            // A widget can be configured even with Team features turned off.
+            await loadSignedInUserIfNeeded()
 
             errorMessage = nil
             activeError = nil
@@ -3054,5 +3066,24 @@ final class AppState {
         )
 
         WidgetDataProvider.shared.cacheWidgetData(widgetData)
+
+        if let server = authService.getServerURL(), let currentUser {
+            let scope = WidgetListSource.accountScope(serverURL: server, userID: currentUser.id)
+            let projectSources = projects.compactMap { project -> WidgetListSource? in
+                // Both read through the list view, so one without it is left out.
+                guard project.listViewId != nil, project.id > 0 || project.id < Project.favoritesId
+                else { return nil }
+                return WidgetListSource(
+                    scope: scope, kind: project.id < 0 ? .savedFilter : .project,
+                    itemID: project.id, title: project.title, viewID: project.listViewId
+                )
+            }
+            let labelSources = labels.map { label in
+                WidgetListSource(
+                    scope: scope, kind: .label, itemID: label.id, title: label.title, viewID: nil
+                )
+            }
+            FilteredWidgetStore.publish(projectSources + labelSources)
+        }
     }
 }
