@@ -5,8 +5,11 @@ struct ServerSetupView: View {
     // When the session expires we keep the server URL in AuthService so the
     // user doesn't have to retype it — prefill it here on appear (issue #80).
     @State private var serverURL = AuthService.shared.getServerURL() ?? ""
-    @State private var proxyHeaderServer: URL?
-    @State private var proxyHeaderRows: [ProxyHeaderRow] = []
+    @FocusState private var isEditingServerURL: Bool
+    @State private var proxyHeaders = ProxyHeaderDraft()
+    /// Collapsed unless this server already has saved headers: most people
+    /// never need this, so it stays out of the way on a first sign-in.
+    @State private var showsAdvanced = false
     @State private var username = ""
     @State private var password = ""
     /// The two-factor code, when the account has one (issue #179). Optional
@@ -36,11 +39,6 @@ struct ServerSetupView: View {
     }
 
     @ScaledMetric(relativeTo: .largeTitle) private var logoSize: CGFloat = 64
-
-    private struct ProxyHeaderRow: Identifiable, Equatable {
-        let id = UUID()
-        var field = ProxyHeaders.Field()
-    }
 
     enum AuthMode: String, CaseIterable {
         case credentials = "Login"
@@ -90,6 +88,7 @@ struct ServerSetupView: View {
 
                             TextField("https://vikunja.example.com", text: $serverURL)
                                 .textFieldStyle(.roundedBorder)
+                                .focused($isEditingServerURL)
                             #if os(iOS)
                                 .textContentType(.URL)
                             #endif
@@ -101,8 +100,6 @@ struct ServerSetupView: View {
                                 .onChange(of: serverURL) { _, _ in checkServer(debounce: true) }
                                 .onSubmit { checkServer(debounce: false) }
                         }
-
-                        proxyHeaderSection
 
                         // Only worth showing when there is a choice to make.
                         if availableModes.count > 1 {
@@ -177,6 +174,15 @@ struct ServerSetupView: View {
                                 #endif
                             }
                         }
+
+                        DisclosureGroup(isExpanded: $showsAdvanced) {
+                            proxyHeaderSection
+                                .padding(.top, 12)
+                        } label: {
+                            Text("Advanced")
+                                .font(.subheadline)
+                                .foregroundStyle(Color.secondary)
+                        }
                     }
                     .padding(.horizontal)
 
@@ -242,7 +248,14 @@ struct ServerSetupView: View {
             // immediate probe rather than waiting for a keystroke that may
             // never come.
             .task { checkServer(debounce: false) }
-            .onChange(of: proxyHeaderRows) { _, _ in checkServer(debounce: true) }
+            .onChange(of: proxyHeaders.rows) { _, _ in checkServer(debounce: true) }
+            // Typed headers wait for the address to be finished, so check again
+            // with them once it is.
+            .onChange(of: isEditingServerURL) { _, isEditing in
+                if !isEditing, !proxyHeaders.rows.isEmpty {
+                    checkServer(debounce: false)
+                }
+            }
             .onChange(of: authOptions) { _, _ in
                 // The picker's selection must stay inside its own ForEach or
                 // SwiftUI renders no segment as selected.
@@ -263,13 +276,17 @@ struct ServerSetupView: View {
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
 
-            ForEach($proxyHeaderRows) { $row in
+            ForEach($proxyHeaders.rows) { $row in
                 HStack {
-                    TextField("Header Name", text: $row.field.name)
-                    SecureField("Header Value", text: $row.field.value)
+                    // Stacked, not side by side: names such as
+                    // "CF-Access-Client-Secret" are cut short at half width.
+                    VStack(spacing: 6) {
+                        TextField("Header Name", text: $row.field.name)
+                        SecureField("Header Value", text: $row.field.value)
+                    }
                     Button {
                         let id = row.id
-                        proxyHeaderRows.removeAll { $0.id == id }
+                        proxyHeaders.rows.removeAll { $0.id == id }
                     } label: {
                         Image(systemName: "minus.circle")
                     }
@@ -278,25 +295,21 @@ struct ServerSetupView: View {
                 }
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
+                .padding(.bottom, 8)
                 #if os(iOS)
                 .textInputAutocapitalization(.never)
                 #endif
             }
 
             Button {
-                proxyHeaderRows.append(ProxyHeaderRow())
+                proxyHeaders.rows.append(ProxyHeaderDraft.Row())
             } label: {
                 Label("Add Header", systemImage: "plus.circle")
             }
             .buttonStyle(.bordered)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .disabled(isConnecting || proxyHeaderServer == nil)
-    }
-
-    private func proxyHeaders(for url: URL) throws -> ProxyHeaders {
-        guard proxyHeaderServer == url else { return .empty }
-        return try ProxyHeaders(validating: proxyHeaderRows.map(\.field))
+        .disabled(isConnecting || proxyHeaders.server == nil)
     }
 
     /// SSO buttons, plus a divider when they are sharing the screen with a
@@ -400,10 +413,12 @@ struct ServerSetupView: View {
         probeTask?.cancel()
 
         let url = ServerURL.normalized(serverURL)
-        if proxyHeaderServer != url {
-            proxyHeaderServer = url
+        if proxyHeaders.server != url {
             let saved = url.map { SharedProxyHeaderStore.get(for: $0.absoluteString) } ?? .empty
-            proxyHeaderRows = saved.fields.map { ProxyHeaderRow(field: $0) }
+            proxyHeaders.move(to: url, saved: saved)
+            if !saved.fields.isEmpty {
+                showsAdvanced = true
+            }
             authOptions = .unknownServer
 
             // A new server may not want a code at all, and a code typed for the
@@ -412,7 +427,11 @@ struct ServerSetupView: View {
             totpCode = ""
         }
 
-        guard let url, let headers = try? proxyHeaders(for: url) else {
+        // Pressing Return, leaving the field, or arriving with a prefilled
+        // address all mean it is finished; a debounced keystroke in it does not.
+        let addressIsFinal = !debounce || !isEditingServerURL
+        let rows = proxyHeaders.rows
+        guard let url, let headers = try? proxyHeaders.probeHeaders(for: url, addressIsFinal: addressIsFinal) else {
             authOptions = .unknownServer
             return
         }
@@ -432,7 +451,7 @@ struct ServerSetupView: View {
             // server before writing the result back.
             guard !Task.isCancelled,
                   ServerURL.normalized(serverURL) == url,
-                  (try? proxyHeaders(for: url)) == headers
+                  proxyHeaders.rows == rows
             else { return }
             authOptions = info.map(AuthOptions.init(info:)) ?? .unknownServer
         }
@@ -447,7 +466,7 @@ struct ServerSetupView: View {
         Task {
             defer { isConnecting = false }
             do {
-                let headers = try proxyHeaders(for: serverURL)
+                let headers = try proxyHeaders.headers(for: serverURL)
                 // Fresh per attempt, and never the same value for both.
                 let state = OIDCLogin.generateState()
                 let nonce = OIDCLogin.generateNonce()
@@ -492,6 +511,9 @@ struct ServerSetupView: View {
                 }
             } catch WebAuthenticationError.cancelled {
                 // The user backed out. Say nothing.
+            } catch let error as ProxyHeaders.ValidationError {
+                showsAdvanced = true
+                errorMessage = error.localizedDescription
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -522,7 +544,7 @@ struct ServerSetupView: View {
 
         Task {
             do {
-                let headers = try proxyHeaders(for: normalized)
+                let headers = try proxyHeaders.headers(for: normalized)
                 if authMode == .credentials {
                     try await appState.loginWithCredentials(
                         serverURL: url,
@@ -540,6 +562,10 @@ struct ServerSetupView: View {
                 // factor. Open the field and say so, keeping what was typed.
                 totpRevealed = true
                 errorMessage = NetworkError.totpRequired.localizedDescription
+            } catch let error as ProxyHeaders.ValidationError {
+                // Name the problem next to the fields it is about.
+                showsAdvanced = true
+                errorMessage = error.localizedDescription
             } catch {
                 #if DEBUG
                 print("[mDone] Login error: \(error)")

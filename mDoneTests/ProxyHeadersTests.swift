@@ -51,8 +51,8 @@ final class ProxyHeadersTests: XCTestCase {
             (MockURLProtocol.makeResponse(statusCode: 200, url: request.url), Data())
         }
         let session = MockURLProtocol.mockSession()
-        let request = URLRequest(url: try XCTUnwrap(URL(string: serverURL + VikunjaAPI.path("/info"))))
-        let unrelated = URLRequest(url: try XCTUnwrap(URL(string: "https://other.example.com")))
+        let request = try URLRequest(url: XCTUnwrap(URL(string: serverURL + VikunjaAPI.path("/info"))))
+        let unrelated = try URLRequest(url: XCTUnwrap(URL(string: "https://other.example.com")))
 
         _ = try await request.vikunjaData(using: session, serverURL: serverURL)
         _ = try await request.vikunjaData(using: session, serverURL: serverURL, proxyHeaders: draft)

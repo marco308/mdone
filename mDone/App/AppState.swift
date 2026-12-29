@@ -565,7 +565,12 @@ final class AppState {
 
         // Configure with the token plus any refresh cookie, so ordinary
         // requests and the 401 retry path both have what they need.
-        await loginClient.configure(serverURL: url, token: token, refreshToken: refreshToken, proxyHeaders: proxyHeaders)
+        await loginClient.configure(
+            serverURL: url,
+            token: token,
+            refreshToken: refreshToken,
+            proxyHeaders: proxyHeaders
+        )
 
         // Validate by fetching projects: works with both JWT and API tokens.
         // One page is enough to prove the credentials are good; the full

@@ -9,7 +9,10 @@ struct ProxyHeaders: Equatable, Sendable {
     static let empty = ProxyHeaders(fields: [])
     let fields: [Field]
 
-    private static let nameCharacters = Set("!#$%&'*+-.^_`|~0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".utf8)
+    private static let nameCharacters = Set(
+        "!#$%&'*+-.^_`|~0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+            .utf8
+    )
     private static let reservedNames: Set<String> = [
         "authorization", "connection", "content-length", "content-type", "cookie", "host",
         "proxy-authorization", "transfer-encoding",

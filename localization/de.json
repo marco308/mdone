@@ -206,6 +206,7 @@
     "Added \"%@\" to %@." : "",
     "Added \"%@\" to %@. It will sync when you're back online." : "",
     "Adds a task to mDone without opening the app. If you're offline the task is kept and sent when you reconnect." : "",
+    "Advanced" : "",
     "Advanced Filter" : "",
     "Advanced filter" : "",
     "Advanced filter active" : "",

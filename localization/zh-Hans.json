@@ -93,6 +93,7 @@
     "Added \"%@\" to %@." : "已将“%@”添加到%@。",
     "Added \"%@\" to %@. It will sync when you're back online." : "已将“%@”添加到%@。恢复在线后将同步。",
     "Adds a task to mDone without opening the app. If you're offline the task is kept and sent when you reconnect." : "无需打开应用即可向 mDone 添加任务。离线时任务会被保留，并在重新连接后发送。",
+    "Advanced" : "",
     "Advanced Filter" : "高级筛选",
     "Advanced filter" : "高级筛选",
     "Advanced filter active" : "高级筛选已启用",
