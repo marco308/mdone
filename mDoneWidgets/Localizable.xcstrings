@@ -182,7 +182,16 @@
         }
       }
     },
-    "List" : {},
+    "List" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列表"
+          }
+        }
+      }
+    },
     "Marks a task as complete in mDone" : {
       "localizations" : {
         "zh-Hans" : {
@@ -203,7 +212,16 @@
         }
       }
     },
-    "No tasks" : {},
+    "No tasks" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有任务"
+          }
+        }
+      }
+    },
     "No tasks due" : {
       "localizations" : {
         "zh-Hans" : {
@@ -274,7 +292,16 @@
         }
       }
     },
-    "Project" : {},
+    "Project" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目"
+          }
+        }
+      }
+    },
     "Quick Add" : {
       "localizations" : {
         "zh-Hans" : {

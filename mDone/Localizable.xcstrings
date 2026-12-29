@@ -2886,7 +2886,16 @@
         }
       }
     },
-    "Marks a task as complete in mDone" : {},
+    "Marks a task as complete in mDone" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 mDone 中将任务标记为已完成"
+          }
+        }
+      }
+    },
     "Medium" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4567,7 +4576,16 @@
         }
       }
     },
-    "Task ID" : {},
+    "Task ID" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务 ID"
+          }
+        }
+      }
+    },
     "Task row size" : {
       "localizations" : {
         "zh-Hans" : {
