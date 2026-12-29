@@ -5,13 +5,16 @@ import XCTest
 /// migration away from the pre-1.6.3 cleartext copy in the app group defaults.
 final class SharedTokenStoreTests: XCTestCase {
     private var savedToken: String?
+    private var savedRefreshToken: String?
 
     override func setUp() {
         super.setUp()
         // Preserve whatever real token might be stored on this simulator and
         // start each test from a clean slate.
         savedToken = SharedTokenStore.get()
+        savedRefreshToken = SharedTokenStore.getRefreshToken()
         SharedTokenStore.delete()
+        SharedTokenStore.deleteRefreshToken()
     }
 
     override func tearDown() {
@@ -19,6 +22,11 @@ final class SharedTokenStoreTests: XCTestCase {
             SharedTokenStore.save(savedToken)
         } else {
             SharedTokenStore.delete()
+        }
+        if let savedRefreshToken {
+            SharedTokenStore.saveRefreshToken(savedRefreshToken)
+        } else {
+            SharedTokenStore.deleteRefreshToken()
         }
         super.tearDown()
     }
@@ -30,6 +38,22 @@ final class SharedTokenStoreTests: XCTestCase {
     func testSaveThenGetRoundTrip() {
         XCTAssertTrue(SharedTokenStore.save("tk_test_roundtrip"), "Keychain write should succeed")
         XCTAssertEqual(SharedTokenStore.get(), "tk_test_roundtrip")
+    }
+
+    /// The widget refreshes an expired JWT itself, so it needs the refresh
+    /// cookie too, stored apart from the access token.
+    func testRefreshTokenRoundTripIsSeparateFromTheAccessToken() {
+        XCTAssertNil(SharedTokenStore.getRefreshToken())
+        XCTAssertTrue(SharedTokenStore.save("tk_access"))
+        XCTAssertTrue(SharedTokenStore.saveRefreshToken("rt_1"))
+        XCTAssertTrue(SharedTokenStore.saveRefreshToken("rt_2"))
+
+        XCTAssertEqual(SharedTokenStore.getRefreshToken(), "rt_2")
+        XCTAssertEqual(SharedTokenStore.get(), "tk_access")
+
+        SharedTokenStore.deleteRefreshToken()
+        XCTAssertNil(SharedTokenStore.getRefreshToken())
+        XCTAssertEqual(SharedTokenStore.get(), "tk_access")
     }
 
     func testSaveScrubsLegacyDefaultsCopyOnSuccess() {

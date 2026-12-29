@@ -67,9 +67,6 @@ struct ProjectListScreen: View {
                 .accessibilityLabel("New Project")
             }
         }
-        .navigationDestination(for: Project.self) { project in
-            TaskListScreen(projectFilter: project)
-        }
         .sheet(isPresented: $showingCreate) {
             ProjectEditSheet()
         }
@@ -128,7 +125,7 @@ struct ProjectListScreen: View {
     private func projectRow(_ project: Project, depth: Int, hasChildren: Bool) -> some View {
         HStack(spacing: 6) {
             disclosureChevron(for: project, hasChildren: hasChildren)
-            NavigationLink(value: project) {
+            NavigationLink(value: ProjectsRoute.project(project)) {
                 ProjectRow(project: project, taskCount: appState.tasksForProject(project.id).count)
             }
         }

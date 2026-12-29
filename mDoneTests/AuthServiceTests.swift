@@ -20,6 +20,33 @@ final class AuthServiceTests: XCTestCase {
         super.tearDown()
     }
 
+    /// The launch migration only fills an empty shared store. The widget may
+    /// have rotated the shared pair, and writing the private copy back over it
+    /// would hand both sides a spent cookie.
+    func testSharingCredentialsNeverOverwritesTheSharedPair() {
+        svc.saveToken("jwt-private")
+        svc.saveRefreshToken("cookie-private")
+        SharedTokenStore.save("jwt-widget")
+        SharedTokenStore.saveRefreshToken("cookie-widget")
+
+        svc.shareCredentialsIfMissing()
+
+        XCTAssertEqual(SharedTokenStore.get(), "jwt-widget")
+        XCTAssertEqual(SharedTokenStore.getRefreshToken(), "cookie-widget")
+    }
+
+    func testSharingCredentialsFillsAMissingSharedPair() {
+        svc.saveToken("jwt-private")
+        svc.saveRefreshToken("cookie-private")
+        SharedTokenStore.delete()
+        SharedTokenStore.deleteRefreshToken()
+
+        svc.shareCredentialsIfMissing()
+
+        XCTAssertEqual(SharedTokenStore.get(), "jwt-private")
+        XCTAssertEqual(SharedTokenStore.getRefreshToken(), "cookie-private")
+    }
+
     func testTokenRoundTrip() {
         svc.saveToken("jwt-abc")
         XCTAssertEqual(svc.getToken(), "jwt-abc")

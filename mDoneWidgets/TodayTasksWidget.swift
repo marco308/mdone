@@ -268,7 +268,7 @@ struct TodayTasksWidgetView: View {
             Spacer(minLength: 0)
 
             if entry.configuration.showAddTaskButton {
-                Link(destination: URL(string: "mdone://create")!) {
+                Link(destination: MDoneWidgetLinks.url("create")!) {
                     Image(systemName: "plus.circle.fill")
                         .font(family == .systemSmall ? .subheadline : .body)
                         .foregroundStyle(.blue)

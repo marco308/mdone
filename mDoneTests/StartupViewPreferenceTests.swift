@@ -110,6 +110,17 @@ final class StartupViewPreferenceTests: XCTestCase {
         XCTAssertFalse(opener.isGone(nil, from: [work]))
     }
 
+    /// A widget's list must never be closed as a startup project that is gone,
+    /// even when it shows the same project.
+    func testAWidgetListIsNotTheStartupProject() {
+        var opener = StartupProjectOpener(projectId: home.id)
+        _ = opener.takeProject(from: [work, home])
+        let source = WidgetListSource(scope: "s", kind: .project, itemID: home.id, title: home.title, viewID: 1)
+
+        XCTAssertFalse(opener.isGone(ProjectsRoute.widgetList(source).project, from: [work]))
+        XCTAssertTrue(opener.isGone(ProjectsRoute.project(home).project, from: [work]))
+    }
+
     // MARK: - Picking up the refreshed project
 
     /// The cache does not store a project's views, so the copy opened at

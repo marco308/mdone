@@ -20,6 +20,12 @@ import Security
 enum SharedTokenStore {
     private static let account = StorageScope.keychainAccount("com.mdone.shared.apiToken")
 
+    /// The `vikunja_refresh_token` cookie, shared so the widget can renew an
+    /// expired JWT without the app (the JWT only lasts minutes). Vikunja
+    /// rotates the cookie on every refresh, so this item is the one source of
+    /// truth for both processes: whoever refreshes writes the new pair here.
+    private static let refreshAccount = StorageScope.keychainAccount("com.mdone.shared.refreshToken")
+
     private static func baseQuery(for account: String) -> [String: Any] {
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -78,7 +84,7 @@ enum SharedTokenStore {
         }
         // Migrate only when the item is genuinely absent. Any other status
         // (entitlement or configuration problems) must not touch the legacy
-        // copy — it may be the only working credential source.
+        // copy: it may be the only working credential source.
         guard status == errSecItemNotFound else { return nil }
         return migrateLegacyToken()
     }
@@ -104,6 +110,23 @@ enum SharedTokenStore {
         // actually succeeded, so the token is never lost from both places.
         SharedKeys.sharedDefaults.removeObject(forKey: SharedKeys.apiTokenKey)
         return true
+    }
+
+    // MARK: - Refresh token
+
+    static func getRefreshToken() -> String? {
+        guard let data = readKeychain(for: refreshAccount).data else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    @discardableResult
+    static func saveRefreshToken(_ token: String) -> Bool {
+        guard let data = token.data(using: .utf8) else { return false }
+        return saveKeychain(data, for: refreshAccount)
+    }
+
+    static func deleteRefreshToken() {
+        deleteKeychain(for: refreshAccount)
     }
 
     /// Update-or-add so a failed write can never leave us with no token at

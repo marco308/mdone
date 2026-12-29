@@ -1,6 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@" : {},
     "%lld" : {
       "localizations" : {
         "zh-Hans" : {
@@ -169,6 +170,16 @@
         }
       }
     },
+    "Choose a project, label, or saved filter in Edit Widget." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle unter „Widget bearbeiten“ ein Projekt, ein Label oder einen gespeicherten Filter."
+          }
+        }
+      }
+    },
     "Compact" : {
       "localizations" : {
         "zh-Hans" : {
@@ -315,6 +326,16 @@
         }
       }
     },
+    "Label" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label"
+          }
+        }
+      }
+    },
     "Large" : {
       "localizations" : {
         "zh-Hans" : {
@@ -327,6 +348,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Groß"
+          }
+        }
+      }
+    },
+    "List" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列表"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
           }
         }
       }
@@ -359,6 +396,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nächste Aufgabe"
+          }
+        }
+      }
+    },
+    "No tasks" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aufgaben"
           }
         }
       }
@@ -475,6 +528,22 @@
         }
       }
     },
+    "Project" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        }
+      }
+    },
     "Quick Add" : {
       "localizations" : {
         "zh-Hans" : {
@@ -507,6 +576,16 @@
         }
       }
     },
+    "Saved Filter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeicherter Filter"
+          }
+        }
+      }
+    },
     "Show" : {
       "localizations" : {
         "zh-Hans" : {
@@ -519,6 +598,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anzeigen"
+          }
+        }
+      }
+    },
+    "Show a project, label, or saved filter." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt ein Projekt, ein Label oder einen gespeicherten Filter."
+          }
+        }
+      }
+    },
+    "Show tasks from a project, label, or saved filter." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt Aufgaben aus einem Projekt, einem Label oder einem gespeicherten Filter."
           }
         }
       }
@@ -663,6 +762,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aufgaben-ID"
+          }
+        }
+      }
+    },
+    "Task List" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabenliste"
           }
         }
       }
@@ -827,6 +936,16 @@
         }
       }
     },
+    "Unable to load this list. Open mDone to refresh." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Liste konnte nicht geladen werden. Öffne mDone, um sie zu aktualisieren."
+          }
+        }
+      }
+    },
     "Upcoming" : {
       "localizations" : {
         "zh-Hans" : {
@@ -871,6 +990,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einstellungen für anstehende Aufgaben"
+          }
+        }
+      }
+    },
+    "Widget Source" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget-Quelle"
           }
         }
       }

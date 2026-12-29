@@ -11,7 +11,7 @@ struct FocusTaskLiveActivity: Widget {
         ActivityConfiguration(for: FocusTaskAttributes.self) { context in
             // Lock Screen / Banner presentation
             lockScreenView(context: context)
-                .widgetURL(URL(string: "mdone://focus"))
+                .widgetURL(MDoneWidgetLinks.url("focus"))
         } dynamicIsland: { context in
             DynamicIsland {
                 // Expanded presentation
@@ -46,7 +46,7 @@ struct FocusTaskLiveActivity: Widget {
                 Image(systemName: "scope")
                     .foregroundStyle(.orange)
             }
-            .widgetURL(URL(string: "mdone://focus"))
+            .widgetURL(MDoneWidgetLinks.url("focus"))
         }
     }
 }
