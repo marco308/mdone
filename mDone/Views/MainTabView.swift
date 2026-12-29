@@ -5,7 +5,11 @@ struct MainTabView: View {
     #if os(iOS)
     @Environment(FocusManager.self) private var focusManager
     #endif
-    @State private var selectedTab: Tab = .inbox
+    @State private var selectedTab: Tab = .startup
+    /// The project open in the Projects tab, so the app can start on one (#337).
+    @State private var projectsPath: [Project] = []
+    @State private var startupProject = StartupProjectOpener(projectId: StartupViewPreference.current().projectId)
+    @State private var hasAppeared = false
     @State private var showNotifications = false
     #if os(iOS)
     @State private var showUndoCompletionPrompt = false
@@ -13,6 +17,16 @@ struct MainTabView: View {
 
     enum Tab: Hashable {
         case inbox, projects, calendar, settings
+
+        /// The tab picked in Settings to open on. A project opens inside the
+        /// Projects tab.
+        static var startup: Tab {
+            switch StartupViewPreference.current() {
+            case .projects, .project: .projects
+            case .calendar: .calendar
+            case .inbox, .today, .thisWeek, .upcoming: .inbox
+            }
+        }
     }
 
     var body: some View {
@@ -30,7 +44,7 @@ struct MainTabView: View {
             }
 
             SwiftUI.Tab("Projects", systemImage: "folder.fill", value: Tab.projects) {
-                NavigationStack {
+                NavigationStack(path: $projectsPath) {
                     ProjectListScreen()
                 }
             }
@@ -54,8 +68,10 @@ struct MainTabView: View {
         .tint(Color.accentColor)
         // Undo stack and toast on iPad; the iPhone uses shake (below).
         .completionUndo()
+        .onAppear(perform: openStartupProject)
         .task {
             await appState.refreshAll()
+            settleStartupProject()
             await appState.fetchNotifications()
             await appState.loadServerVersionIfNeeded()
         }
@@ -144,6 +160,37 @@ struct MainTabView: View {
     }
 
     #if os(iOS)
+    /// Opens the startup project from the cache, before the first refresh.
+    private func openStartupProject() {
+        guard !hasAppeared else { return }
+        hasAppeared = true
+        // A cold launch from "Add Task" set this before the view existed, so
+        // `onChange` never sees it. Adding a task wins over the startup view.
+        if appState.quickAddTrigger != nil {
+            selectedTab = .inbox
+            startupProject.cancel()
+        }
+        guard startupProject.pendingId != nil else { return }
+        appState.hydrateFromCache()
+        if let project = startupProject.takeProject(from: appState.projects) {
+            projectsPath = [project]
+        }
+    }
+
+    /// After the first refresh: opens a startup project the cache did not
+    /// have, or leaves one that turned out to be deleted or archived.
+    private func settleStartupProject() {
+        if startupProject.isGone(projectsPath.first, from: appState.projects) {
+            projectsPath = []
+        }
+        if selectedTab == .projects, projectsPath.isEmpty,
+           let project = startupProject.takeProject(from: appState.projects)
+        {
+            projectsPath = [project]
+        }
+        startupProject.cancel()
+    }
+
     /// Hardware-keyboard shortcuts (iPad with a keyboard, mainly). The buttons
     /// are invisible: they exist only to carry the key equivalents, and their
     /// titles are what the hold-Command discoverability overlay displays.

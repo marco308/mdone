@@ -58,6 +58,18 @@ struct Project: Codable, Identifiable, Hashable {
     }
 }
 
+/// Identifies what a project screen loads. Includes the list view because a
+/// project opened from the cache does not know its view until the refresh.
+struct ProjectLoadKey: Equatable {
+    let projectId: Int64?
+    let listViewId: Int64?
+
+    init(_ project: Project?) {
+        projectId = project?.id
+        listViewId = project?.listViewId
+    }
+}
+
 struct ProjectView: Codable, Identifiable {
     let id: Int64
     var title: String
