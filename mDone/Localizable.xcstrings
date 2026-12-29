@@ -1214,6 +1214,16 @@
         }
       }
     },
+    "Add Header" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Header hinzufügen"
+          }
+        }
+      }
+    },
     "Add Labels" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1466,6 +1476,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fügt eine Aufgabe zu mDone hinzu, ohne die App zu öffnen. Wenn du offline bist, wird die Aufgabe gespeichert und gesendet, sobald du wieder verbunden bist."
+          }
+        }
+      }
+    },
+    "Advanced" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erweitert"
           }
         }
       }
@@ -2540,6 +2560,16 @@
         }
       }
     },
+    "Couldn't save custom headers in Keychain." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Header konnten nicht im Schlüsselbund gespeichert werden."
+          }
+        }
+      }
+    },
     "Create \"%@\"" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2652,6 +2682,16 @@
         }
       }
     },
+    "Custom Proxy Headers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Proxy-Header"
+          }
+        }
+      }
+    },
     "Custom Range" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2696,6 +2736,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eigenes Datum …"
+          }
+        }
+      }
+    },
+    "Custom header values must use single-line ASCII text." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Werte eigener Header müssen einzeiliger ASCII-Text sein."
           }
         }
       }
@@ -3435,6 +3485,36 @@
         }
       }
     },
+    "Enter a valid HTTP header name." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib einen gültigen HTTP-Header-Namen ein."
+          }
+        }
+      }
+    },
+    "Enter both a name and a value for each custom header." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib für jeden eigenen Header einen Namen und einen Wert ein."
+          }
+        }
+      }
+    },
+    "Enter the %@ header only once." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib den Header „%@“ nur einmal ein."
+          }
+        }
+      }
+    },
     "Estimated duration" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4029,6 +4109,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hat Labels"
+          }
+        }
+      }
+    },
+    "Header Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Header-Name"
+          }
+        }
+      }
+    },
+    "Header Value" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Header-Wert"
           }
         }
       }
@@ -6275,6 +6375,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beziehung %@ zu %@ entfernen"
+          }
+        }
+      }
+    },
+    "Remove Header" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Header entfernen"
           }
         }
       }
@@ -8990,6 +9100,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mDone wird von einer Person entwickelt und gepflegt. Wenn es dir nützlich ist, hilft ein Trinkgeld oder Sponsoring, es am Laufen zu halten."
+          }
+        }
+      }
+    },
+    "mDone manages the %@ header automatically." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone verwaltet den Header „%@“ automatisch."
           }
         }
       }

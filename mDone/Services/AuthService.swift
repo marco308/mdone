@@ -19,6 +19,7 @@ actor AuthService {
         // so a test run starts by clearing what the last one left.
         if StorageScope.isHostingUnitTests {
             clearSession()
+            SharedProxyHeaderStore.delete()
         }
     }
 
@@ -86,6 +87,7 @@ actor AuthService {
     nonisolated func clearAll() {
         clearServerURL()
         clearSession()
+        SharedProxyHeaderStore.delete()
     }
 
     // MARK: - Keychain helpers

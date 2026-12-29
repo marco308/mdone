@@ -72,10 +72,12 @@ final class APIClientRefreshTests: XCTestCase {
         let client = makeClient()
         let originalJWT = Self.validJWT()
         let refreshedJWT = Self.validJWT(payloadOverride: ["exp": 9_999_999_999])
+        let proxyHeaders = try ProxyHeaders(validating: [.init(name: "X-Proxy-Token", value: "proxy-token")])
         await client.configure(
             serverURL: "https://mock.vikunja.io",
             token: originalJWT,
-            refreshToken: "refresh-1"
+            refreshToken: "refresh-1",
+            proxyHeaders: proxyHeaders
         )
 
         let counter = RequestCounter()
@@ -110,6 +112,9 @@ final class APIClientRefreshTests: XCTestCase {
 
         // Three HTTP calls in total: failing fetch → refresh → retried fetch.
         XCTAssertEqual(counter.totalCount, 3)
+        for request in MockURLProtocol.capturedRequests {
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Proxy-Token"), "proxy-token")
+        }
         let taskCalls = counter.entries(forPath: VikunjaAPI.path("/tasks/1"))
         XCTAssertEqual(taskCalls.count, 2, "Original endpoint should be retried exactly once")
         XCTAssertEqual(taskCalls[0].authorization, "Bearer \(originalJWT)")

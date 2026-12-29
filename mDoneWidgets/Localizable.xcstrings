@@ -217,6 +217,26 @@
         }
       }
     },
+    "Couldn't save custom headers in Keychain." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Header konnten nicht im Schlüsselbund gespeichert werden."
+          }
+        }
+      }
+    },
+    "Custom header values must use single-line ASCII text." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Werte eigener Header müssen einzeiliger ASCII-Text sein."
+          }
+        }
+      }
+    },
     "Customize how today's tasks appear in this widget." : {
       "localizations" : {
         "zh-Hans" : {
@@ -245,6 +265,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passe an, wie anstehende Aufgaben in diesem Widget erscheinen."
+          }
+        }
+      }
+    },
+    "Enter a valid HTTP header name." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib einen gültigen HTTP-Header-Namen ein."
+          }
+        }
+      }
+    },
+    "Enter both a name and a value for each custom header." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib für jeden eigenen Header einen Namen und einen Wert ein."
+          }
+        }
+      }
+    },
+    "Enter the %@ header only once." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib den Header „%@“ nur einmal ein."
           }
         }
       }
@@ -837,6 +887,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mDone"
+          }
+        }
+      }
+    },
+    "mDone manages the %@ header automatically." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone verwaltet den Header „%@“ automatisch."
           }
         }
       }
