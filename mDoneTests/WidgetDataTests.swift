@@ -467,6 +467,39 @@ final class WidgetDataTests: XCTestCase {
         XCTAssertEqual(paths, [VikunjaAPI.path("/tasks/7"), Self.refreshPath, VikunjaAPI.path("/tasks/7")])
     }
 
+    /// Behind something like Cloudflare Access, a request without the custom
+    /// headers never reaches Vikunja, so the refresh and the retry need them
+    /// as much as the first request does (#319).
+    func testWidgetSendsProxyHeadersWhenRefreshing() async throws {
+        let server = "https://mock.vikunja.io"
+        useMockServer(server)
+        SharedTokenStore.save("expired-jwt")
+        SharedTokenStore.saveRefreshToken("refresh-1")
+        try SharedProxyHeaderStore.save(
+            ProxyHeaders(validating: [.init(name: "X-Proxy-ID", value: "abc")]), for: server
+        )
+        addTeardownBlock { SharedProxyHeaderStore.delete() }
+
+        MockURLProtocol.requestHandler = { request in
+            guard request.value(forHTTPHeaderField: "X-Proxy-ID") == "abc" else {
+                return (MockURLProtocol.makeResponse(statusCode: 403, url: request.url), Data())
+            }
+            if request.url?.path == Self.refreshPath {
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "vikunja_refresh_token=refresh-1")
+                return Self.refreshResponse(request, token: "fresh-jwt", cookie: "refresh-2")
+            }
+            let auth = request.value(forHTTPHeaderField: "Authorization")
+            let status = auth == "Bearer fresh-jwt" ? 200 : 401
+            return (MockURLProtocol.makeResponse(statusCode: status, url: request.url), Data("{}".utf8))
+        }
+
+        try await WidgetDataProvider(session: MockURLProtocol.mockSession()).completeTask(id: 7)
+
+        XCTAssertEqual(SharedTokenStore.get(), "fresh-jwt")
+        XCTAssertEqual(SharedTokenStore.getRefreshToken(), "refresh-2")
+        XCTAssertEqual(MockURLProtocol.capturedRequests.count, 3)
+    }
+
     /// Vikunja rotates the cookie on every refresh, so the three lists a widget
     /// fetches in parallel must share one refresh, not each spend the cookie.
     func testParallelWidgetFetchesShareOneRefresh() async throws {
@@ -693,6 +726,30 @@ final class WidgetDataTests: XCTestCase {
         let requests = MockURLProtocol.capturedRequests
         XCTAssertEqual(requests.count, 3)
         XCTAssertTrue(requests.allSatisfy { $0.url?.path == VikunjaAPI.path("/tasks") && $0.httpMethod == "GET" })
+    }
+
+    func testWidgetReadsAndWritesUseTheSavedProxyHeaders() async throws {
+        let url = "https://mock.vikunja.io"
+        useMockServer(url)
+        preserveCachedWidgetData()
+        let previousHeaders = SharedProxyHeaderStore.get(for: url)
+        addTeardownBlock { try SharedProxyHeaderStore.save(previousHeaders, for: url) }
+        let headers = try ProxyHeaders(validating: [.init(name: "X-Proxy-Token", value: "proxy-token")])
+        try SharedProxyHeaderStore.save(headers, for: url)
+
+        MockURLProtocol.requestHandler = { request in
+            (MockURLProtocol.makeResponse(statusCode: 200, url: request.url), MockURLProtocol.page("[]"))
+        }
+        let provider = WidgetDataProvider(session: MockURLProtocol.mockSession())
+        _ = try await provider.fetchWidgetData()
+        try await provider.completeTask(id: 66)
+
+        let requests = MockURLProtocol.capturedRequests
+        XCTAssertEqual(requests.map(\.httpMethod), ["GET", "GET", "GET", "PATCH"])
+        for request in requests {
+            XCTAssertEqual(request.value(forHTTPHeaderField: "X-Proxy-Token"), "proxy-token")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer widget-test-token")
+        }
     }
 
     func testFetchWidgetDataTreatsNullItemsAsNoTasks() async throws {

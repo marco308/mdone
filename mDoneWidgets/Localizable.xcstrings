@@ -9,6 +9,12 @@
             "state" : "translated",
             "value" : "%lld"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
         }
       }
     },
@@ -39,6 +45,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld个任务今天截止"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgabe heute fällig"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Aufgaben heute fällig"
                 }
               }
             }
@@ -77,6 +101,24 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+%lld mehr"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+%lld mehr"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -86,6 +128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe hinzufügen"
           }
         }
       }
@@ -97,6 +145,12 @@
             "state" : "translated",
             "value" : "添加任务按钮"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaltfläche „Aufgabe hinzufügen“"
+          }
         }
       }
     },
@@ -107,16 +161,37 @@
             "state" : "translated",
             "value" : "全部处理完毕！"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles erledigt!"
+          }
         }
       }
     },
-    "Choose a project, label, or saved filter in Edit Widget." : {},
+    "Choose a project, label, or saved filter in Edit Widget." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle unter „Widget bearbeiten“ ein Projekt, ein Label oder einen gespeicherten Filter."
+          }
+        }
+      }
+    },
     "Compact" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "紧凑"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompakt"
           }
         }
       }
@@ -128,6 +203,12 @@
             "state" : "translated",
             "value" : "完成%@"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ abschließen"
+          }
         }
       }
     },
@@ -137,6 +218,32 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe abschließen"
+          }
+        }
+      }
+    },
+    "Couldn't save custom headers in Keychain." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Header konnten nicht im Schlüsselbund gespeichert werden."
+          }
+        }
+      }
+    },
+    "Custom header values must use single-line ASCII text." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Werte eigener Header müssen einzeiliger ASCII-Text sein."
           }
         }
       }
@@ -148,6 +255,12 @@
             "state" : "translated",
             "value" : "自定义今天的任务在此小组件中的显示方式。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passe an, wie die heutigen Aufgaben in diesem Widget erscheinen."
+          }
         }
       }
     },
@@ -157,6 +270,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自定义即将到期的任务在此小组件中的显示方式。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passe an, wie anstehende Aufgaben in diesem Widget erscheinen."
+          }
+        }
+      }
+    },
+    "Enter a valid HTTP header name." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib einen gültigen HTTP-Header-Namen ein."
+          }
+        }
+      }
+    },
+    "Enter both a name and a value for each custom header." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib für jeden eigenen Header einen Namen und einen Wert ein."
+          }
+        }
+      }
+    },
+    "Enter the %@ header only once." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib den Header „%@“ nur einmal ein."
           }
         }
       }
@@ -168,16 +317,37 @@
             "state" : "translated",
             "value" : "字体大小"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schriftgröße"
+          }
         }
       }
     },
-    "Label" : {},
+    "Label" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label"
+          }
+        }
+      }
+    },
     "Large" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "大"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groß"
           }
         }
       }
@@ -189,6 +359,12 @@
             "state" : "translated",
             "value" : "列表"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
+          }
         }
       }
     },
@@ -198,6 +374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 mDone 中将任务标记为已完成"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markiert eine Aufgabe in mDone als abgeschlossen"
           }
         }
       }
@@ -209,6 +391,12 @@
             "state" : "translated",
             "value" : "下一个任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Aufgabe"
+          }
         }
       }
     },
@@ -218,6 +406,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aufgaben"
           }
         }
       }
@@ -229,6 +423,12 @@
             "state" : "translated",
             "value" : "没有到期任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine fälligen Aufgaben"
+          }
         }
       }
     },
@@ -238,6 +438,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天没有到期任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute nichts fällig"
           }
         }
       }
@@ -249,6 +455,12 @@
             "state" : "translated",
             "value" : "没有即将到期的任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts geplant"
+          }
         }
       }
     },
@@ -258,6 +470,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有逾期事项"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts überfällig"
           }
         }
       }
@@ -269,6 +487,12 @@
             "state" : "translated",
             "value" : "打开 mDone 以登录"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne mDone, um dich anzumelden"
+          }
         }
       }
     },
@@ -278,6 +502,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "逾期"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überfällig"
           }
         }
       }
@@ -289,6 +519,12 @@
             "state" : "translated",
             "value" : "仅逾期"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur überfällig"
+          }
         }
       }
     },
@@ -298,6 +534,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "项目"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
           }
         }
       }
@@ -309,6 +551,12 @@
             "state" : "translated",
             "value" : "快速添加"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnell hinzufügen"
+          }
         }
       }
     },
@@ -319,10 +567,25 @@
             "state" : "translated",
             "value" : "快速向 mDone 添加新任务。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge schnell eine neue Aufgabe zu mDone hinzu."
+          }
         }
       }
     },
-    "Saved Filter" : {},
+    "Saved Filter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeicherter Filter"
+          }
+        }
+      }
+    },
     "Show" : {
       "localizations" : {
         "zh-Hans" : {
@@ -330,17 +593,47 @@
             "state" : "translated",
             "value" : "显示"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzeigen"
+          }
         }
       }
     },
-    "Show a project, label, or saved filter." : {},
-    "Show tasks from a project, label, or saved filter." : {},
+    "Show a project, label, or saved filter." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt ein Projekt, ein Label oder einen gespeicherten Filter."
+          }
+        }
+      }
+    },
+    "Show tasks from a project, label, or saved filter." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt Aufgaben aus einem Projekt, einem Label oder einem gespeicherten Filter."
+          }
+        }
+      }
+    },
     "Shows tasks due today in a single line." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "在一行中显示今天截止的任务。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt die heute fälligen Aufgaben in einer Zeile."
           }
         }
       }
@@ -352,6 +645,12 @@
             "state" : "translated",
             "value" : "显示今天截止的任务数量。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt die Anzahl der heute fälligen Aufgaben."
+          }
         }
       }
     },
@@ -361,6 +660,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示下一个即将到期的任务。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt deine nächste anstehende Aufgabe."
           }
         }
       }
@@ -372,6 +677,12 @@
             "state" : "translated",
             "value" : "登录 mDone"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei mDone anmelden"
+          }
         }
       }
     },
@@ -381,6 +692,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标准"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
           }
         }
       }
@@ -392,6 +709,12 @@
             "state" : "translated",
             "value" : "轻点完成任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen, um Aufgaben abzuschließen"
+          }
         }
       }
     },
@@ -401,6 +724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "轻点返回 mDone"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen, um zu mDone zurückzukehren"
           }
         }
       }
@@ -412,6 +741,12 @@
             "state" : "translated",
             "value" : "任务数量"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabenanzahl"
+          }
         }
       }
     },
@@ -422,16 +757,37 @@
             "state" : "translated",
             "value" : "任务 ID"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben-ID"
+          }
         }
       }
     },
-    "Task List" : {},
+    "Task List" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabenliste"
+          }
+        }
+      }
+    },
     "Tasks" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben"
           }
         }
       }
@@ -443,6 +799,12 @@
             "state" : "translated",
             "value" : "到期任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fällige Aufgaben"
+          }
         }
       }
     },
@@ -452,6 +814,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天截止和已逾期的任务。长按可自定义。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute fällige und überfällige Aufgaben. Lange drücken zum Anpassen."
           }
         }
       }
@@ -463,6 +831,12 @@
             "state" : "translated",
             "value" : "即将到期的任务。长按可自定义。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben mit anstehenden Fälligkeitsdaten. Lange drücken zum Anpassen."
+          }
         }
       }
     },
@@ -472,6 +846,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
           }
         }
       }
@@ -483,6 +863,12 @@
             "state" : "translated",
             "value" : "今天 + 逾期"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute + überfällig"
+          }
         }
       }
     },
@@ -492,6 +878,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仅今天"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur heute"
           }
         }
       }
@@ -503,6 +895,12 @@
             "state" : "translated",
             "value" : "今天的任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heutige Aufgaben"
+          }
         }
       }
     },
@@ -512,6 +910,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天的任务设置"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen für heutige Aufgaben"
           }
         }
       }
@@ -523,16 +927,37 @@
             "state" : "translated",
             "value" : "明天"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen"
+          }
         }
       }
     },
-    "Unable to load this list. Open mDone to refresh." : {},
+    "Unable to load this list. Open mDone to refresh." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Liste konnte nicht geladen werden. Öffne mDone, um sie zu aktualisieren."
+          }
+        }
+      }
+    },
     "Upcoming" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "即将到期"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anstehend"
           }
         }
       }
@@ -544,6 +969,12 @@
             "state" : "translated",
             "value" : "临近截止日期"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anstehende Fristen"
+          }
         }
       }
     },
@@ -554,16 +985,47 @@
             "state" : "translated",
             "value" : "即将到期任务设置"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen für anstehende Aufgaben"
+          }
         }
       }
     },
-    "Widget Source" : {},
+    "Widget Source" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget-Quelle"
+          }
+        }
+      }
+    },
     "mDone" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "mDone"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone"
+          }
+        }
+      }
+    },
+    "mDone manages the %@ header automatically." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone verwaltet den Header „%@“ automatisch."
           }
         }
       }

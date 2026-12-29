@@ -59,7 +59,7 @@ actor WidgetSessionRefresher {
         // can hold one the app has since spent.
         request.httpShouldHandleCookies = false
 
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await request.vikunjaData(using: session, serverURL: serverURL)
         guard let http = response as? HTTPURLResponse else { throw WidgetDataError.requestFailed }
 
         switch http.statusCode {

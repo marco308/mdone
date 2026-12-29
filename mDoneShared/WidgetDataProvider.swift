@@ -284,19 +284,21 @@ final class WidgetDataProvider: @unchecked Sendable {
     private func send(
         _ request: URLRequest, serverURL: String, token: String
     ) async throws -> (Data, HTTPURLResponse) {
-        let first = try await perform(request, token: token)
+        let first = try await perform(request, serverURL: serverURL, token: token)
         guard first.1.statusCode == 401, SharedTokenStore.getRefreshToken() != nil else { return first }
 
         let renewed = try await WidgetSessionRefresher.shared.token(
             replacing: token, serverURL: serverURL, session: session
         )
-        return try await perform(request, token: renewed)
+        return try await perform(request, serverURL: serverURL, token: renewed)
     }
 
-    private func perform(_ request: URLRequest, token: String) async throws -> (Data, HTTPURLResponse) {
+    private func perform(
+        _ request: URLRequest, serverURL: String, token: String
+    ) async throws -> (Data, HTTPURLResponse) {
         var request = request
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await request.vikunjaData(using: session, serverURL: serverURL)
         guard let httpResponse = response as? HTTPURLResponse else { throw WidgetDataError.requestFailed }
         return (data, httpResponse)
     }

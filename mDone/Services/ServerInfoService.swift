@@ -10,10 +10,10 @@ import Foundation
 /// `executeWithRefresh` and could fire `onSessionExpired`, tearing down a
 /// perfectly good session.
 actor ServerInfoService {
-    private let apiClient: APIClient
+    private let apiClient: APIClient?
 
     init(apiClient: APIClient? = nil) {
-        self.apiClient = apiClient ?? APIClient(session: ServerInfoService.probeSession())
+        self.apiClient = apiClient
     }
 
     /// Fetches the instance info. Throws like any other API call; callers on the
@@ -23,8 +23,9 @@ actor ServerInfoService {
     /// A server older than Vikunja 2.4.0 has no v2 API and answers 404, so that
     /// one case is asked again on v1. The version it reports is what lets the
     /// app say "update your server" rather than fail on every request (#291).
-    func fetch(from serverURL: URL) async throws -> ServerInfo {
-        await apiClient.configure(serverURL: serverURL.absoluteString, token: "")
+    func fetch(from serverURL: URL, proxyHeaders: ProxyHeaders? = nil) async throws -> ServerInfo {
+        let apiClient = self.apiClient ?? APIClient(session: Self.probeSession())
+        await apiClient.configure(serverURL: serverURL.absoluteString, token: "", proxyHeaders: proxyHeaders)
         do {
             return try await apiClient.fetch(Endpoint.info)
         } catch let NetworkError.serverError(statusCode, _) where statusCode == 404 {
