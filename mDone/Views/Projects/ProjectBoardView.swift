@@ -4,13 +4,28 @@ import SwiftUI
 /// column shown as cards. Cards can be dragged up and down a column and into
 /// another one; a card's context menu also offers "Move to" for columns that
 /// are off screen. Driven by the project's *kanban* view (`project.kanbanViewId`).
+///
+/// The columns live in local state, so the board follows
+/// `AppState.boardRevision` to pick up a refresh or an edit made elsewhere
+/// (a detail pane, a sheet, another device via live refresh).
 struct ProjectBoardView: View {
     @Environment(AppState.self) private var appState
     let project: Project
+    /// The Mac's detail-column selection: clicking a card selects its task,
+    /// and the selected card is highlighted (#330). `nil` on iOS, where cards
+    /// open a sheet or the iPad's inline pane instead.
+    var selection: Binding<VTask?>?
 
     @State private var buckets: [Bucket] = []
     @State private var isLoading = false
     @State private var hasLoaded = false
+    /// `AppState.boardRevision` as of the start of the last read, so a change
+    /// the board already read (its own move or Mark Done) is not read twice.
+    @State private var loadedRevision: UInt64?
+
+    /// How long the board waits after a change before reading: a refresh or
+    /// a save can touch the task list several times in a row.
+    static let revisionReloadDelay: Duration = .milliseconds(300)
 
     #if os(iOS)
     private let columnWidth: CGFloat = 280
@@ -41,6 +56,8 @@ struct ProjectBoardView: View {
                                 otherBuckets: buckets.filter { $0.id != bucket.id },
                                 project: project,
                                 canDrag: canDrag,
+                                selectedTaskId: selection?.wrappedValue?.id,
+                                onSelect: selection.map { binding in { binding.wrappedValue = $0 } },
                                 onChanged: { await reload() },
                                 onDrop: { taskId, index in
                                     handleDrop(taskId: taskId, into: bucket, at: index)
@@ -62,12 +79,21 @@ struct ProjectBoardView: View {
         .task(id: project.id) {
             await reload()
         }
+        .task(id: appState.boardRevision) {
+            // The first read belongs to the task above; after that, any
+            // change to the task list the board has not read yet reloads it.
+            guard hasLoaded, appState.boardRevision != loadedRevision else { return }
+            try? await Task.sleep(for: Self.revisionReloadDelay)
+            guard !Task.isCancelled, appState.boardRevision != loadedRevision else { return }
+            await reload()
+        }
     }
 
     private func reload() async {
         if !hasLoaded {
             isLoading = true
         }
+        loadedRevision = appState.boardRevision
         buckets = await appState.fetchBuckets(project: project)
         isLoading = false
         hasLoaded = true
@@ -143,6 +169,8 @@ private struct BoardColumn: View {
     let otherBuckets: [Bucket]
     let project: Project
     let canDrag: Bool
+    let selectedTaskId: Int64?
+    let onSelect: ((VTask) -> Void)?
     let onChanged: () async -> Void
     /// Called with the dragged task's id and the visible index to insert
     /// before (`nil` appends). Returns whether the drop was accepted.
@@ -170,6 +198,8 @@ private struct BoardColumn: View {
                                 otherBuckets: otherBuckets,
                                 project: project,
                                 canDrag: canDrag,
+                                isSelected: task.id == selectedTaskId,
+                                onSelect: onSelect,
                                 onChanged: onChanged,
                                 onDrop: { taskId, before in
                                     onDrop(taskId, before ? index : index + 1)
@@ -237,8 +267,9 @@ private struct BoardColumn: View {
     }
 }
 
-/// A compact task card on the board. Opens detail on tap (iOS); offers a "Move
-/// to" submenu and a done toggle via its context menu. Draggable, and a drop
+/// A compact task card on the board. Opens detail on tap (iOS) or selects it
+/// into the detail column on click (Mac); offers a "Move to" submenu and a
+/// done toggle via its context menu. Draggable, and a drop
 /// target for other cards: the top half of the card means "put it above me",
 /// the bottom half "below me".
 private struct BoardTaskCard: View {
@@ -252,6 +283,10 @@ private struct BoardTaskCard: View {
     let otherBuckets: [Bucket]
     let project: Project
     let canDrag: Bool
+    /// The card's task is the one in the Mac's detail column.
+    let isSelected: Bool
+    /// Selects the card's task into the Mac's detail column. `nil` on iOS.
+    let onSelect: ((VTask) -> Void)?
     let onChanged: () async -> Void
     /// Called with the dragged task's id and whether it should land before
     /// (`true`) or after this card.
@@ -276,6 +311,15 @@ private struct BoardTaskCard: View {
             .hoverEffect(.lift)
             .sheet(isPresented: $showDetail) {
                 TaskDetailSheet(task: task)
+            }
+            #else
+            .contentShape(Rectangle())
+            .onTapGesture {
+                onSelect?(task)
+            }
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction {
+                onSelect?(task)
             }
             #endif
             .contextMenu {
@@ -387,9 +431,18 @@ private struct BoardTaskCard: View {
             }
         }
         .padding(10)
-        .background(cardBackground, in: RoundedRectangle(cornerRadius: 10))
+        .background {
+            RoundedRectangle(cornerRadius: 10)
+                .fill(cardBackground)
+                .overlay {
+                    if isSelected {
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Color.accentColor.opacity(0.15))
+                    }
+                }
+        }
         .overlay {
-            if isTargeted {
+            if isTargeted || isSelected {
                 RoundedRectangle(cornerRadius: 10)
                     .strokeBorder(Color.accentColor, lineWidth: 2)
             }

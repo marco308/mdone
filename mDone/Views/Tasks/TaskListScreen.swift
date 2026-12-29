@@ -10,9 +10,10 @@ struct TaskListScreen: View {
     #if os(iOS)
     @Environment(FocusManager.self) private var focusManager
     #endif
-    var projectFilter: Project?
-    /// When true, hides the quick-add bar — used for archived (read-only) projects.
-    var readOnly: Bool = false
+    /// The project as it was when the screen was opened.
+    private let openedProject: Project?
+    /// When true, hides the quick-add bar. Used for archived (read-only) projects.
+    let readOnly: Bool
     @State private var showAdvancedFilter = false
     @AppStorage("calmMode") private var calmMode = false
     #if os(iOS)
@@ -29,10 +30,20 @@ struct TaskListScreen: View {
     @State private var keyboardPresented = false
     #endif
 
+    init(projectFilter: Project? = nil, readOnly: Bool = false) {
+        openedProject = projectFilter
+        self.readOnly = readOnly
+    }
+
+    /// The project on screen, as last read from the server.
+    private var projectFilter: Project? {
+        openedProject.map(appState.latest)
+    }
+
     /// A board (Kanban) view is offered only for real, editable projects that
     /// have a kanban view configured on the server.
     private var boardAvailable: Bool {
-        !readOnly && projectFilter?.kanbanViewId != nil
+        ProjectViewPreference.boardAvailable(for: projectFilter, readOnly: readOnly)
     }
 
     /// True while the board is displayed instead of the list. The filter and
@@ -51,8 +62,8 @@ struct TaskListScreen: View {
     /// default from Settings. A project with no Kanban view always shows the
     /// list, whatever is stored.
     private var boardVisible: Bool {
-        guard boardAvailable, let projectFilter else { return false }
-        return boardOverride ?? (ProjectViewPreference.mode(for: projectFilter.id) == .board)
+        let override = boardOverride.map { $0 ? ProjectViewMode.board : .list }
+        return ProjectViewPreference.displayedMode(for: projectFilter, readOnly: readOnly, override: override) == .board
     }
 
     /// Switches view and remembers the choice for this project, so the next
@@ -115,7 +126,7 @@ struct TaskListScreen: View {
     var body: some View {
         @Bindable var bindableAppState = appState
         adaptiveContent
-            .task(id: projectFilter?.id) {
+            .task(id: ProjectLoadKey(projectFilter)) {
                 if let projectFilter {
                     await appState.fetchProjectTasks(project: projectFilter)
                 }
@@ -306,7 +317,8 @@ struct TaskListScreen: View {
                     projectId: projectFilter?.id ?? defaultProjectId,
                     defaultDueDate: projectFilter == nil
                         ? NewTaskDueDatePreference.dueDate(forKey: NewTaskDueDatePreference.inboxStorageKey)
-                        : nil
+                        : nil,
+                    focusesOnQuickAdd: projectFilter == nil
                 )
             }
         }

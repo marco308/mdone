@@ -1,8 +1,8 @@
 import Foundation
 
-/// The two ways a project's tasks can be shown. Boards exist on iOS only, and
-/// only for projects the server gives a Kanban view, so `board` falls back to
-/// the list wherever a board cannot be drawn.
+/// The two ways a project's tasks can be shown. Boards exist only for
+/// projects the server gives a Kanban view, so `board` falls back to the list
+/// wherever a board cannot be drawn.
 enum ProjectViewMode: String, CaseIterable, Identifiable {
     case list
     case board
@@ -58,6 +58,28 @@ enum ProjectViewPreference {
     /// Drops `projectId`'s remembered choice, putting it back on the default.
     static func clear(for projectId: Int64, defaults: UserDefaults = .standard) {
         defaults.removeObject(forKey: projectStorageKey(for: projectId))
+    }
+
+    /// Whether `project` can be shown as a board at all: a real or saved
+    /// filter project with a Kanban view on the server, shown somewhere it
+    /// can be edited. Archived projects are read only, so they keep the list.
+    /// Shared by the iOS project screen and the Mac content column (#330).
+    static func boardAvailable(for project: Project?, readOnly: Bool = false) -> Bool {
+        guard let project, !readOnly, project.isArchived != true else { return false }
+        return project.kanbanViewId != nil
+    }
+
+    /// The view to draw for `project`: `override` (this visit's toggle) when
+    /// there is one, else the remembered choice, else the Settings default.
+    /// Always the list where no board can be drawn, whatever is stored.
+    static func displayedMode(
+        for project: Project?,
+        readOnly: Bool = false,
+        override: ProjectViewMode? = nil,
+        defaults: UserDefaults = .standard
+    ) -> ProjectViewMode {
+        guard let project, boardAvailable(for: project, readOnly: readOnly) else { return .list }
+        return override ?? mode(for: project.id, defaults: defaults)
     }
 
     /// `nil` for a missing key and for anything that isn't a mode we wrote,

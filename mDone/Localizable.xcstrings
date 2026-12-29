@@ -3509,6 +3509,7 @@
         }
       }
     },
+    "Open mDone on" : {},
     "Open your authenticator app and enter the current six-digit code." : {
       "localizations" : {
         "zh-Hans" : {
@@ -4193,6 +4194,16 @@
         }
       }
     },
+    "Show this project as a list or a board" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以列表或看板显示此项目"
+          }
+        }
+      }
+    },
     "Show token" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4453,6 +4464,7 @@
         }
       }
     },
+    "Startup" : {},
     "Status" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4733,6 +4745,16 @@
         }
       }
     },
+    "The view a project opens in. Boards are only offered for projects that have Kanban columns on the server. Switching a project between list and board from its toolbar is remembered for that project and overrides this." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目打开时使用的视图。仅当项目在服务器上设有看板分栏时才提供看板视图。通过项目工具栏在列表和看板之间切换后，系统会为该项目记住此选择并覆盖此设置。"
+          }
+        }
+      }
+    },
     "The view a project opens in. Boards are only offered for projects that have Kanban columns on the server. Switching one project with the button in its toolbar is remembered for that project and overrides this." : {
       "localizations" : {
         "zh-Hans" : {
@@ -4741,7 +4763,8 @@
             "value" : "项目打开时使用的视图。仅当项目在服务器上设有看板分栏时才提供看板视图。通过工具栏按钮为单个项目切换视图后，系统会记住该选择并覆盖此设置。"
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "They will be lost if you quit before they are sent." : {
       "localizations" : {
@@ -5212,6 +5235,16 @@
         }
       }
     },
+    "View" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视图"
+          }
+        }
+      }
+    },
     "View Source on GitHub" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5242,6 +5275,8 @@
         }
       }
     },
+    "What you see when mDone starts. If you pick a project and it is later deleted or archived, Today opens instead." : {},
+    "What you see when mDone starts. If you pick a project and it is later deleted or archived, the Projects tab opens instead." : {},
     "What's the task?" : {
       "localizations" : {
         "zh-Hans" : {

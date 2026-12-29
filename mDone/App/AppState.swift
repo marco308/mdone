@@ -23,8 +23,21 @@ final class AppState {
     var activeError: NetworkError?
 
     var tasks: [VTask] = [] {
-        didSet { listRevision &+= 1 }
+        didSet {
+            listRevision &+= 1
+            if !mergingBoardRead {
+                boardRevision &+= 1
+            }
+        }
     }
+
+    /// Bumped by every change to `tasks` except a board's own read (see
+    /// `fetchBuckets`). A board keeps its columns in local state, so it
+    /// watches this to reload after a refresh, a live-refresh tick that found
+    /// something, or an edit made in a detail pane, sheet or another window.
+    /// Without the exception every board read would set off the next one.
+    private(set) var boardRevision: UInt64 = 0
+    @ObservationIgnored private var mergingBoardRead = false
 
     var projects: [Project] = []
     /// Archived projects, loaded on demand for the Archived view. Kept separate
@@ -33,6 +46,14 @@ final class AppState {
     var labels: [VLabel] = []
     var notifications: [VNotification] = []
     var selectedProject: Project?
+
+    /// `project` as last read from the server. A project opened from the cache
+    /// has no `views`, without which it shows no board and a saved filter shows
+    /// no tasks, so a screen that stays open has to pick up the full copy.
+    func latest(_ project: Project) -> Project {
+        guard let current = projects.first(where: { $0.id == project.id }) else { return project }
+        return current.views == nil && project.views != nil ? project : current
+    }
 
     /// IDs of parent projects the user has collapsed in the sidebar / project
     /// list. Projects expand by default (absent here = expanded). Persisted to
@@ -2438,6 +2459,9 @@ final class AppState {
             let buckets = try await projectService.fetchBuckets(projectId: project.id, viewId: viewId)
             // Merge any embedded tasks into the global task list so edits made on
             // the board (e.g. completing a task) stay consistent with list views.
+            // This is the board's own read, so it must not tell boards to reload.
+            mergingBoardRead = true
+            defer { mergingBoardRead = false }
             for task in buckets.flatMap({ $0.tasks ?? [] }) {
                 if let index = tasks.firstIndex(where: { $0.id == task.id }) {
                     tasks[index] = task

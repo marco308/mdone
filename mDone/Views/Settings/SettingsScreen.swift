@@ -19,10 +19,9 @@ struct SettingsScreen: View {
     @AppStorage(AllDayEventPreference.storageKey) private var hideAllDayEvents = false
     @AppStorage("currentStallDays") private var currentStallDays = 7
     @AppStorage(TaskListDensity.storageKey) private var taskListDensity = TaskListDensity.standard.rawValue
-    #if os(iOS)
     @AppStorage(ProjectViewPreference.defaultStorageKey) private var defaultProjectView = ProjectViewPreference
         .fallback.rawValue
-    #endif
+    @AppStorage(StartupViewPreference.storageKey) private var startupView = StartupView.standard.storageValue
     @State private var showLogoutConfirm = false
     @State private var showAbout = false
 
@@ -56,6 +55,33 @@ struct SettingsScreen: View {
             }
 
             Section {
+                Picker("Open mDone on", selection: startupViewBinding) {
+                    ForEach(StartupView.screens, id: \.self) { screen in
+                        Text(screen.label).tag(screen)
+                    }
+                    if !appState.projects.isEmpty {
+                        Section("Projects") {
+                            ForEach(appState.projects) { project in
+                                Text(project.title).tag(StartupView.project(project.id))
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("Startup")
+            } footer: {
+                #if os(iOS)
+                Text(
+                    "What you see when mDone starts. If you pick a project and it is later deleted or archived, the Projects tab opens instead."
+                )
+                #else
+                Text(
+                    "What you see when mDone starts. If you pick a project and it is later deleted or archived, Today opens instead."
+                )
+                #endif
+            }
+
+            Section {
                 Picker("Start week on", selection: $firstWeekday) {
                     ForEach(WeekStartPreference.allCases) { preference in
                         Text(preference.label).tag(preference.rawValue)
@@ -75,7 +101,6 @@ struct SettingsScreen: View {
                 )
             }
 
-            #if os(iOS)
             Section {
                 Picker("Projects open in", selection: defaultProjectViewBinding) {
                     ForEach(ProjectViewMode.allCases) { mode in
@@ -86,10 +111,9 @@ struct SettingsScreen: View {
                 Text("Projects")
             } footer: {
                 Text(
-                    "The view a project opens in. Boards are only offered for projects that have Kanban columns on the server. Switching one project with the button in its toolbar is remembered for that project and overrides this."
+                    "The view a project opens in. Boards are only offered for projects that have Kanban columns on the server. Switching a project between list and board from its toolbar is remembered for that project and overrides this."
                 )
             }
-            #endif
 
             Section {
                 Picker("Default project", selection: defaultProjectBinding) {
@@ -273,6 +297,13 @@ struct SettingsScreen: View {
         )
     }
 
+    private var startupViewBinding: Binding<StartupView> {
+        Binding(
+            get: { StartupViewPreference.displayed(stored: startupView, projects: appState.projects) },
+            set: { startupView = $0.storageValue }
+        )
+    }
+
     /// Shows Automatic when the stored project has since been deleted or
     /// archived, matching what `DefaultProjectPreference.resolve` falls back to.
     private var defaultProjectBinding: Binding<Int> {
@@ -287,7 +318,6 @@ struct SettingsScreen: View {
         )
     }
 
-    #if os(iOS)
     /// Storage keeps the raw string, but the picker selects a `ProjectViewMode`,
     /// so a stored value this build does not know (a downgrade after a future
     /// version adds a mode) still matches one of the tags instead of leaving
@@ -298,7 +328,6 @@ struct SettingsScreen: View {
             set: { defaultProjectView = $0.rawValue }
         )
     }
-    #endif
 
     private static var versionString: String {
         let info = Bundle.main.infoDictionary
