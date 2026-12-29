@@ -8,6 +8,12 @@
             "state" : "translated",
             "value" : "“%@”无法同步：%@"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht synchronisiert werden: %@"
+          }
         }
       }
     },
@@ -20,6 +26,12 @@
             "state" : "translated",
             "value" : "%@列，%@个任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalte %@, %@ Aufgaben"
+          }
         }
       }
     },
@@ -29,6 +41,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@评论了“%@”"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hat „%@“ kommentiert"
           }
         }
       }
@@ -40,6 +58,12 @@
             "state" : "translated",
             "value" : "%@更新了“%@”"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hat „%@“ aktualisiert"
+          }
         }
       }
     },
@@ -49,6 +73,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@更新了项目“%@”"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hat das Projekt „%@“ aktualisiert"
           }
         }
       }
@@ -80,6 +110,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%@ · %lld次专注"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %lld Sitzung"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %lld Sitzungen"
                 }
               }
             }
@@ -119,16 +167,49 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld Aufgabe"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld Aufgaben"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "%@, %lld upcoming" : {},
+    "%@, %lld upcoming" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %lld anstehend"
+          }
+        }
+      }
+    },
     "%@, today" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@，今天"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, heute"
           }
         }
       }
@@ -164,12 +245,36 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, heute, %lld Aufgabe"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, heute, %lld Aufgaben"
+                }
+              }
+            }
+          }
         }
       }
     },
     "%lld" : {
       "localizations" : {
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        },
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld"
@@ -208,6 +313,24 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Kommentar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Kommentare"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -238,6 +361,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "截止前%lld天"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag vor Fälligkeit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage vor Fälligkeit"
                 }
               }
             }
@@ -276,6 +417,24 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Fokus-Sitzung wurde wiederhergestellt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Fokus-Sitzungen wurden wiederhergestellt."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -285,6 +444,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld小时"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Std."
           }
         }
       }
@@ -320,6 +485,24 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Stunde vor Fälligkeit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Stunden vor Fälligkeit"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -330,6 +513,12 @@
             "state" : "translated",
             "value" : "剩余%lld个"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld übrig"
+          }
         }
       }
     },
@@ -339,6 +528,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld分钟"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Min."
           }
         }
       }
@@ -374,17 +569,59 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Min. vor Fälligkeit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Min. vor Fälligkeit"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "%lld of %lld checklist items done" : {},
-    "%lld of %lld done" : {},
+    "%lld of %lld checklist items done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von %lld Checklisten-Einträgen erledigt"
+          }
+        }
+      }
+    },
+    "%lld of %lld done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von %lld erledigt"
+          }
+        }
+      }
+    },
     "%lld percent" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "百分之%lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Prozent"
           }
         }
       }
@@ -395,6 +632,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跳过%lld个"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld übersprungen"
           }
         }
       }
@@ -484,6 +727,54 @@
               }
             }
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@changes@ und %#@sessions@ wurden wiederhergestellt."
+          },
+          "substitutions" : {
+            "changes" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg nicht synchronisierte Änderung"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg nicht synchronisierte Änderungen"
+                    }
+                  }
+                }
+              }
+            },
+            "sessions" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Fokus-Sitzung"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Fokus-Sitzungen"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -518,6 +809,24 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nicht synchronisierte Änderung wurde wiederhergestellt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nicht synchronisierte Änderungen wurden wiederhergestellt."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -528,12 +837,24 @@
             "state" : "translated",
             "value" : "%lld%%"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %%"
+          }
         }
       }
     },
     "%lld/%lld" : {
       "localizations" : {
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld"
+          }
+        },
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld/%lld"
@@ -548,12 +869,24 @@
             "state" : "translated",
             "value" : "已完成%lld/%lld"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld erledigt"
+          }
         }
       }
     },
     "+%lld" : {
       "localizations" : {
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        },
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "+%lld"
@@ -568,6 +901,12 @@
             "state" : "translated",
             "value" : "+24小时"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+24 Std."
+          }
         }
       }
     },
@@ -577,6 +916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "提前1天"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Tag vorher"
           }
         }
       }
@@ -588,6 +933,12 @@
             "state" : "translated",
             "value" : "提前1小时"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Stunde vorher"
+          }
         }
       }
     },
@@ -597,6 +948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "中午12:00"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12:00"
           }
         }
       }
@@ -608,6 +965,12 @@
             "state" : "translated",
             "value" : "提前15分钟"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 Minuten vorher"
+          }
         }
       }
     },
@@ -617,6 +980,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "提前30分钟"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 Minuten vorher"
           }
         }
       }
@@ -628,6 +997,12 @@
             "state" : "translated",
             "value" : "提前5分钟"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 Minuten vorher"
+          }
         }
       }
     },
@@ -637,6 +1012,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下午5:00"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "17:00"
           }
         }
       }
@@ -648,6 +1029,12 @@
             "state" : "translated",
             "value" : "6位验证码"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6-stelliger Code"
+          }
         }
       }
     },
@@ -657,6 +1044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "6位验证码（如已启用）"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6-stelliger Code (falls aktiviert)"
           }
         }
       }
@@ -668,6 +1061,12 @@
             "state" : "translated",
             "value" : "下午6:00"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "18:00"
+          }
         }
       }
     },
@@ -677,6 +1076,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上午9:00"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "09:00"
           }
         }
       }
@@ -688,6 +1093,12 @@
             "state" : "translated",
             "value" : "晚上9:00"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "21:00"
+          }
         }
       }
     },
@@ -697,6 +1108,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "原生 Vikunja 任务管理器。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein nativer Aufgabenmanager für Vikunja."
           }
         }
       }
@@ -708,6 +1125,12 @@
             "state" : "translated",
             "value" : "一项排队中的更改无法同步：%@"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine vorgemerkte Änderung konnte nicht synchronisiert werden: %@"
+          }
         }
       }
     },
@@ -717,6 +1140,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "API 令牌"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API-Token"
           }
         }
       }
@@ -728,6 +1157,12 @@
             "state" : "translated",
             "value" : "关于"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über"
+          }
         }
       }
     },
@@ -737,6 +1172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关于 mDone"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über mDone"
           }
         }
       }
@@ -748,6 +1189,12 @@
             "state" : "translated",
             "value" : "添加"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzufügen"
+          }
         }
       }
     },
@@ -758,16 +1205,37 @@
             "state" : "translated",
             "value" : "将 ${taskTitle} 添加到 ${project}"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge ${taskTitle} zu ${project} hinzu"
+          }
         }
       }
     },
-    "Add Header" : {},
+    "Add Header" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Header hinzufügen"
+          }
+        }
+      }
+    },
     "Add Labels" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加标签"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labels hinzufügen"
           }
         }
       }
@@ -779,6 +1247,12 @@
             "state" : "translated",
             "value" : "添加提醒"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerung hinzufügen"
+          }
         }
       }
     },
@@ -788,6 +1262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe hinzufügen"
           }
         }
       }
@@ -799,6 +1279,12 @@
             "state" : "translated",
             "value" : "添加评论"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentar hinzufügen"
+          }
         }
       }
     },
@@ -808,6 +1294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加一个任务以开始使用"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge eine Aufgabe hinzu, um zu beginnen"
           }
         }
       }
@@ -819,6 +1311,12 @@
             "state" : "translated",
             "value" : "向此项目添加一个任务。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge eine Aufgabe zu diesem Projekt hinzu."
+          }
         }
       }
     },
@@ -828,6 +1326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加任务..."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe hinzufügen …"
           }
         }
       }
@@ -839,6 +1343,12 @@
             "state" : "translated",
             "value" : "添加子任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unteraufgabe hinzufügen"
+          }
         }
       }
     },
@@ -848,6 +1358,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe hinzufügen"
           }
         }
       }
@@ -859,6 +1375,12 @@
             "state" : "translated",
             "value" : "添加时间估算"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitschätzung hinzufügen"
+          }
         }
       }
     },
@@ -868,6 +1390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加到收藏"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Favoriten hinzufügen"
           }
         }
       }
@@ -879,6 +1407,12 @@
             "state" : "translated",
             "value" : "已将“%@”添加到%@，截止时间为%@。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ zu %@ hinzugefügt, fällig %@."
+          }
         }
       }
     },
@@ -888,6 +1422,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已将“%@”添加到%@，截止时间为%@。恢复在线后将同步。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ zu %@ hinzugefügt, fällig %@. Es wird synchronisiert, sobald du wieder online bist."
           }
         }
       }
@@ -899,6 +1439,12 @@
             "state" : "translated",
             "value" : "已将“%@”添加到%@。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ zu %@ hinzugefügt."
+          }
         }
       }
     },
@@ -908,6 +1454,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已将“%@”添加到%@。恢复在线后将同步。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ zu %@ hinzugefügt. Es wird synchronisiert, sobald du wieder online bist."
           }
         }
       }
@@ -919,16 +1471,37 @@
             "state" : "translated",
             "value" : "无需打开应用即可向 mDone 添加任务。离线时任务会被保留，并在重新连接后发送。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt eine Aufgabe zu mDone hinzu, ohne die App zu öffnen. Wenn du offline bist, wird die Aufgabe gespeichert und gesendet, sobald du wieder verbunden bist."
+          }
         }
       }
     },
-    "Advanced" : {},
+    "Advanced" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erweitert"
+          }
+        }
+      }
+    },
     "Advanced Filter" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "高级筛选"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erweiterter Filter"
           }
         }
       }
@@ -940,6 +1513,12 @@
             "state" : "translated",
             "value" : "高级筛选"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erweiterter Filter"
+          }
         }
       }
     },
@@ -949,6 +1528,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高级筛选已启用"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erweiterter Filter aktiv"
           }
         }
       }
@@ -960,6 +1545,12 @@
             "state" : "translated",
             "value" : "全部"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
         }
       }
     },
@@ -969,6 +1560,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今日无待办"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute nichts offen"
           }
         }
       }
@@ -980,6 +1577,12 @@
             "state" : "translated",
             "value" : "全天"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganztägig"
+          }
         }
       }
     },
@@ -989,6 +1592,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部完成！"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles erledigt!"
           }
         }
       }
@@ -1000,6 +1609,12 @@
             "state" : "translated",
             "value" : "你的所有任务都已设置截止日期。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle deine Aufgaben haben ein Fälligkeitsdatum."
+          }
         }
       }
     },
@@ -1009,6 +1624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "API 令牌可以单独撤销，无需更改密码。请在 Vikunja 的“设置”→“API 令牌”中创建令牌并授予所有权限，否则 mDone 的部分操作可能会失败。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein API-Token kann jederzeit widerrufen werden, ohne dein Passwort zu ändern. Erstelle ihn in Vikunja unter Einstellungen → API-Tokens mit allen Berechtigungen, sonst schlagen einige Aktionen in mDone fehl."
           }
         }
       }
@@ -1020,6 +1641,12 @@
             "state" : "translated",
             "value" : "任意"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beliebig"
+          }
         }
       }
     },
@@ -1029,6 +1656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "外观"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darstellung"
           }
         }
       }
@@ -1040,6 +1673,12 @@
             "state" : "translated",
             "value" : "应用"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anwenden"
+          }
         }
       }
     },
@@ -1049,6 +1688,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "归档"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivieren"
           }
         }
       }
@@ -1060,6 +1705,12 @@
             "state" : "translated",
             "value" : "改为归档"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stattdessen archivieren"
+          }
         }
       }
     },
@@ -1069,6 +1720,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已归档"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiviert"
           }
         }
       }
@@ -1080,6 +1737,12 @@
             "state" : "translated",
             "value" : "指派"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuweisen"
+          }
         }
       }
     },
@@ -1089,6 +1752,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "指派成员"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personen zuweisen"
           }
         }
       }
@@ -1100,6 +1769,12 @@
             "state" : "translated",
             "value" : "已指派给 %@"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugewiesen an %@"
+          }
         }
       }
     },
@@ -1109,6 +1784,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "指派给我的"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mir zugewiesen"
           }
         }
       }
@@ -1120,6 +1801,12 @@
             "state" : "translated",
             "value" : "负责人"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugewiesene Person"
+          }
         }
       }
     },
@@ -1129,6 +1816,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "负责人"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugewiesene Personen"
           }
         }
       }
@@ -1140,6 +1833,12 @@
             "state" : "translated",
             "value" : "截止时"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zur Fälligkeitszeit"
+          }
         }
       }
     },
@@ -1150,16 +1849,37 @@
             "state" : "translated",
             "value" : "认证方式"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldemethode"
+          }
         }
       }
     },
-    "Automatic" : {},
+    "Automatic" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        }
+      }
+    },
     "Bearer token" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bearer 令牌"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearer-Token"
           }
         }
       }
@@ -1171,6 +1891,12 @@
             "state" : "translated",
             "value" : "被阻塞于"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockiert durch"
+          }
         }
       }
     },
@@ -1180,6 +1906,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "阻塞"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockiert"
           }
         }
       }
@@ -1191,6 +1923,12 @@
             "state" : "translated",
             "value" : "看板"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Board"
+          }
         }
       }
     },
@@ -1200,6 +1938,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请我喝杯咖啡"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy Me a Coffee"
           }
         }
       }
@@ -1211,6 +1955,12 @@
             "state" : "translated",
             "value" : "日历"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender"
+          }
         }
       }
     },
@@ -1220,6 +1970,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日历"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender"
           }
         }
       }
@@ -1231,6 +1987,12 @@
             "state" : "translated",
             "value" : "mDone 中的日历"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender in mDone"
+          }
         }
       }
     },
@@ -1240,6 +2002,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "平静模式"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhiger Modus"
           }
         }
       }
@@ -1251,6 +2019,12 @@
             "state" : "translated",
             "value" : "无法连接服务器。请检查网络连接和服务器 URL。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server nicht erreichbar. Prüfe bitte deine Verbindung und die Server-URL."
+          }
         }
       }
     },
@@ -1260,6 +2034,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
           }
         }
       }
@@ -1271,6 +2051,12 @@
             "state" : "translated",
             "value" : "更改"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändern"
+          }
         }
       }
     },
@@ -1280,6 +2066,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更改负责人"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugewiesene Personen ändern"
           }
         }
       }
@@ -1291,6 +2083,12 @@
             "state" : "translated",
             "value" : "更改尚未同步"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderung noch nicht synchronisiert"
+          }
         }
       }
     },
@@ -1300,6 +2098,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请检查 Wi-Fi 或蜂窝数据是否已开启。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe, ob WLAN oder Mobilfunkdaten aktiviert sind."
           }
         }
       }
@@ -1311,6 +2115,12 @@
             "state" : "translated",
             "value" : "请检查目录账户或单点登录账户的密码，然后重试。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe das Passwort deines Verzeichnis- oder Single-Sign-on-Kontos und versuche es erneut."
+          }
         }
       }
     },
@@ -1321,16 +2131,37 @@
             "state" : "translated",
             "value" : "请检查用户名和密码，然后重试。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe deinen Benutzernamen und dein Passwort und versuche es erneut."
+          }
         }
       }
     },
-    "Checklist" : {},
+    "Checklist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkliste"
+          }
+        }
+      }
+    },
     "Choose a section from the sidebar" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "从侧边栏选择一个部分"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen Bereich in der Seitenleiste"
           }
         }
       }
@@ -1342,6 +2173,12 @@
             "state" : "translated",
             "value" : "选择一个任务以查看详情"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle eine Aufgabe, um ihre Details zu sehen"
+          }
         }
       }
     },
@@ -1351,6 +2188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除估算"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzung entfernen"
           }
         }
       }
@@ -1362,6 +2205,12 @@
             "state" : "translated",
             "value" : "关闭"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
         }
       }
     },
@@ -1371,6 +2220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "折叠%@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ausblenden"
           }
         }
       }
@@ -1382,6 +2237,12 @@
             "state" : "translated",
             "value" : "颜色"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe"
+          }
         }
       }
     },
@@ -1391,6 +2252,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "颜色%@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe %@"
           }
         }
       }
@@ -1402,6 +2269,12 @@
             "state" : "translated",
             "value" : "评论操作"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentaraktionen"
+          }
         }
       }
     },
@@ -1411,6 +2284,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "评论"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentare"
           }
         }
       }
@@ -1422,6 +2301,12 @@
             "state" : "translated",
             "value" : "无法加载评论。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentare konnten nicht geladen werden."
+          }
         }
       }
     },
@@ -1431,6 +2316,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "紧凑"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompakt"
           }
         }
       }
@@ -1442,6 +2333,12 @@
             "state" : "translated",
             "value" : "完成任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe abschließen"
+          }
         }
       }
     },
@@ -1451,6 +2348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已完成"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgeschlossen"
           }
         }
       }
@@ -1462,6 +2365,12 @@
             "state" : "translated",
             "value" : "完成日期"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abschlussdatum"
+          }
         }
       }
     },
@@ -1471,6 +2380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已完成“%@”"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ abgeschlossen"
           }
         }
       }
@@ -1482,6 +2397,12 @@
             "state" : "translated",
             "value" : "完成状态"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abschluss"
+          }
         }
       }
     },
@@ -1491,6 +2412,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已配置"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingerichtet"
           }
         }
       }
@@ -1502,6 +2429,12 @@
             "state" : "translated",
             "value" : "连接"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinden"
+          }
         }
       }
     },
@@ -1511,6 +2444,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "连接到你的 Vikunja 服务器"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit deinem Vikunja-Server verbinden"
           }
         }
       }
@@ -1522,6 +2461,12 @@
             "state" : "translated",
             "value" : "连接服务器以加载任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde dich mit deinem Server, um deine Aufgaben zu laden"
+          }
         }
       }
     },
@@ -1531,6 +2476,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已连接"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbunden"
           }
         }
       }
@@ -1542,6 +2493,12 @@
             "state" : "translated",
             "value" : "使用%@继续"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter mit %@"
+          }
         }
       }
     },
@@ -1551,6 +2508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "复制自"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiert von"
           }
         }
       }
@@ -1562,10 +2525,25 @@
             "state" : "translated",
             "value" : "复制到"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiert nach"
+          }
         }
       }
     },
-    "Copy Link" : {},
+    "Copy Link" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link kopieren"
+          }
+        }
+      }
+    },
     "Couldn't open the sign-in window. Please try again." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1573,16 +2551,37 @@
             "state" : "translated",
             "value" : "无法打开登录窗口。请重试。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Anmeldefenster konnte nicht geöffnet werden. Bitte versuche es erneut."
+          }
         }
       }
     },
-    "Couldn't save custom headers in Keychain." : {},
+    "Couldn't save custom headers in Keychain." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Header konnten nicht im Schlüsselbund gespeichert werden."
+          }
+        }
+      }
+    },
     "Create \"%@\"" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "创建“%@”"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ erstellen"
           }
         }
       }
@@ -1594,6 +2593,12 @@
             "state" : "translated",
             "value" : "创建一个任务以开始使用。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle eine Aufgabe, um zu beginnen."
+          }
         }
       }
     },
@@ -1603,6 +2608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "创建第一个项目来整理任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle dein erstes Projekt, um deine Aufgaben zu organisieren"
           }
         }
       }
@@ -1614,6 +2625,12 @@
             "state" : "translated",
             "value" : "严重"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kritisch"
+          }
         }
       }
     },
@@ -1623,6 +2640,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuell"
           }
         }
       }
@@ -1634,6 +2657,12 @@
             "state" : "translated",
             "value" : "当前任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuelle Aufgaben"
+          }
         }
       }
     },
@@ -1644,16 +2673,37 @@
             "state" : "translated",
             "value" : "自定义估算"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Schätzung"
+          }
         }
       }
     },
-    "Custom Proxy Headers" : {},
+    "Custom Proxy Headers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Proxy-Header"
+          }
+        }
+      }
+    },
     "Custom Range" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "自定义范围"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigener Zeitraum"
           }
         }
       }
@@ -1665,6 +2715,12 @@
             "state" : "translated",
             "value" : "自定义提醒"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Erinnerung"
+          }
         }
       }
     },
@@ -1675,16 +2731,37 @@
             "state" : "translated",
             "value" : "自定义日期..."
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigenes Datum …"
+          }
         }
       }
     },
-    "Custom header values must use single-line ASCII text." : {},
+    "Custom header values must use single-line ASCII text." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Werte eigener Header müssen einzeiliger ASCII-Text sein."
+          }
+        }
+      }
+    },
     "Custom…" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "自定义…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Dauer …"
           }
         }
       }
@@ -1696,6 +2773,12 @@
             "state" : "translated",
             "value" : "每天"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Täglich"
+          }
         }
       }
     },
@@ -1705,6 +2788,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "数据"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten"
           }
         }
       }
@@ -1716,6 +2805,12 @@
             "state" : "translated",
             "value" : "日期"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
         }
       }
     },
@@ -1725,6 +2820,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日期范围"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitraum"
           }
         }
       }
@@ -1736,16 +2837,37 @@
             "state" : "translated",
             "value" : "默认截止时间"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard-Fälligkeitszeit"
+          }
         }
       }
     },
-    "Default project" : {},
+    "Default project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardprojekt"
+          }
+        }
+      }
+    },
     "Delete" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
           }
         }
       }
@@ -1757,6 +2879,12 @@
             "state" : "translated",
             "value" : "删除%@？"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ löschen?"
+          }
         }
       }
     },
@@ -1766,6 +2894,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除评论？"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentar löschen?"
           }
         }
       }
@@ -1777,6 +2911,12 @@
             "state" : "translated",
             "value" : "删除项目"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt löschen"
+          }
         }
       }
     },
@@ -1786,6 +2926,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe löschen"
           }
         }
       }
@@ -1797,6 +2943,12 @@
             "state" : "translated",
             "value" : "删除任务？"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe löschen?"
+          }
         }
       }
     },
@@ -1806,6 +2958,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "送达"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übermittelt"
           }
         }
       }
@@ -1817,6 +2975,12 @@
             "state" : "translated",
             "value" : "描述"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschreibung"
+          }
         }
       }
     },
@@ -1826,6 +2990,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已丢弃"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verworfen"
           }
         }
       }
@@ -1837,6 +3007,12 @@
             "state" : "translated",
             "value" : "断开连接"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung trennen"
+          }
         }
       }
     },
@@ -1846,6 +3022,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "断开连接？"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung trennen?"
           }
         }
       }
@@ -1857,6 +3039,12 @@
             "state" : "translated",
             "value" : "已断开连接"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getrennt"
+          }
         }
       }
     },
@@ -1866,6 +3054,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关闭"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausblenden"
           }
         }
       }
@@ -1877,6 +3071,12 @@
             "state" : "translated",
             "value" : "忽略时间估算建议"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzungsvorschlag ausblenden"
+          }
         }
       }
     },
@@ -1887,16 +3087,37 @@
             "state" : "translated",
             "value" : "完成"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
         }
       }
     },
-    "Double tap to toggle" : {},
+    "Double tap to toggle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppeltippen zum Umschalten"
+          }
+        }
+      }
+    },
     "Due Date" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "截止日期"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fälligkeitsdatum"
           }
         }
       }
@@ -1908,6 +3129,12 @@
             "state" : "translated",
             "value" : "截止日期"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fälligkeitsdatum"
+          }
         }
       }
     },
@@ -1917,6 +3144,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "7天内截止"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fällig in 7 Tagen"
           }
         }
       }
@@ -1928,6 +3161,12 @@
             "state" : "translated",
             "value" : "创建副本"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplizieren"
+          }
         }
       }
     },
@@ -1937,6 +3176,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重复于"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplikat von"
           }
         }
       }
@@ -1948,6 +3193,12 @@
             "state" : "translated",
             "value" : "重复项"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplikate"
+          }
         }
       }
     },
@@ -1957,6 +3208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "编辑"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten"
           }
         }
       }
@@ -1968,6 +3225,12 @@
             "state" : "translated",
             "value" : "编辑负责人"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugewiesene Personen bearbeiten"
+          }
         }
       }
     },
@@ -1977,6 +3240,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "编辑评论"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentar bearbeiten"
           }
         }
       }
@@ -1988,6 +3257,12 @@
             "state" : "translated",
             "value" : "编辑标签"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labels bearbeiten"
+          }
         }
       }
     },
@@ -1997,6 +3272,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "编辑项目"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt bearbeiten"
           }
         }
       }
@@ -2008,6 +3289,12 @@
             "state" : "translated",
             "value" : "编辑任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe bearbeiten"
+          }
         }
       }
     },
@@ -2017,6 +3304,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "编辑描述"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschreibung bearbeiten"
           }
         }
       }
@@ -2028,6 +3321,12 @@
             "state" : "translated",
             "value" : "编辑…"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten …"
+          }
         }
       }
     },
@@ -2037,6 +3336,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已用时间：%@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verstrichene Zeit: %@"
           }
         }
       }
@@ -2048,6 +3353,12 @@
             "state" : "translated",
             "value" : "启用提醒"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungen aktivieren"
+          }
         }
       }
     },
@@ -2057,6 +3368,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "启用日历访问权限以查看日程"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube den Kalenderzugriff, um Termine zu sehen"
           }
         }
       }
@@ -2068,6 +3385,12 @@
             "state" : "translated",
             "value" : "结束"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ende"
+          }
         }
       }
     },
@@ -2077,6 +3400,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "结束日期"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enddatum"
           }
         }
       }
@@ -2088,6 +3417,12 @@
             "state" : "translated",
             "value" : "结束专注"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus beenden"
+          }
         }
       }
     },
@@ -2097,6 +3432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "结束专注时段"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus-Sitzung beenden"
           }
         }
       }
@@ -2119,6 +3460,12 @@
             "state" : "translated",
             "value" : "当天结束时（不设时间）"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesende (ohne Uhrzeit)"
+          }
         }
       }
     },
@@ -2129,18 +3476,57 @@
             "state" : "translated",
             "value" : "结束于%@"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endet %@"
+          }
         }
       }
     },
-    "Enter a valid HTTP header name." : {},
-    "Enter both a name and a value for each custom header." : {},
-    "Enter the %@ header only once." : {},
+    "Enter a valid HTTP header name." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib einen gültigen HTTP-Header-Namen ein."
+          }
+        }
+      }
+    },
+    "Enter both a name and a value for each custom header." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib für jeden eigenen Header einen Namen und einen Wert ein."
+          }
+        }
+      }
+    },
+    "Enter the %@ header only once." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib den Header „%@“ nur einmal ein."
+          }
+        }
+      }
+    },
     "Estimated duration" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "预计用时"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschätzte Dauer"
           }
         }
       }
@@ -2172,6 +3558,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "每%lld天"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Alle %lld Tage"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Alle %lld Tage"
                 }
               }
             }
@@ -2210,6 +3614,24 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Alle %lld Stunden"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Alle %lld Stunden"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2219,6 +3641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每两周"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle 2 Wochen"
           }
         }
       }
@@ -2230,6 +3658,12 @@
             "state" : "translated",
             "value" : "其他所有未完成任务都已与此任务关联。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede andere offene Aufgabe ist bereits mit dieser verknüpft."
+          }
         }
       }
     },
@@ -2239,6 +3673,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "展开%@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ einblenden"
           }
         }
       }
@@ -2250,6 +3690,12 @@
             "state" : "translated",
             "value" : "收藏"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoriten"
+          }
         }
       }
     },
@@ -2259,6 +3705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "反馈"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback"
           }
         }
       }
@@ -2270,6 +3722,12 @@
             "state" : "translated",
             "value" : "筛选任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben filtern"
+          }
         }
       }
     },
@@ -2279,6 +3737,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "筛选条件：%@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter: %@"
           }
         }
       }
@@ -2290,6 +3754,12 @@
             "state" : "translated",
             "value" : "专注"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus"
+          }
         }
       }
     },
@@ -2299,6 +3769,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "专注历史同步"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokusverlauf-Synchronisierung"
           }
         }
       }
@@ -2310,6 +3786,12 @@
             "state" : "translated",
             "value" : "专注模式"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokusmodus"
+          }
         }
       }
     },
@@ -2319,6 +3801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "连续专注"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus-Durchlauf"
           }
         }
       }
@@ -2330,6 +3818,12 @@
             "state" : "translated",
             "value" : "连续专注已完成"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus-Durchlauf abgeschlossen"
+          }
         }
       }
     },
@@ -2339,6 +3833,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从此处开始连续专注"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus-Durchlauf ab hier"
           }
         }
       }
@@ -2350,6 +3850,12 @@
             "state" : "translated",
             "value" : "连续专注 · 剩余%lld个"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus-Durchlauf · %lld verbleibend"
+          }
         }
       }
     },
@@ -2359,6 +3865,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "专注此任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus auf diese Aufgabe"
           }
         }
       }
@@ -2370,6 +3882,12 @@
             "state" : "translated",
             "value" : "完成任务时，专注记录会自动同步。服务器使用每次记录的 client_id 进行幂等重试，因此重复发送同一记录不会产生重复数据。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus-Sitzungen werden automatisch synchronisiert, wenn du eine Aufgabe abschließt. Der Server nutzt die client_id jeder Sitzung für idempotente Wiederholungen, daher erzeugt das erneute Senden derselben Sitzung nie Duplikate."
+          }
         }
       }
     },
@@ -2379,6 +3897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已专注"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Fokus"
           }
         }
       }
@@ -2414,6 +3938,24 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ fokussiert, %lld Sitzung"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ fokussiert, %lld Sitzungen"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2423,6 +3965,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "专注中"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Fokus"
           }
         }
       }
@@ -2434,6 +3982,12 @@
             "state" : "translated",
             "value" : "正在专注于%@。轻点以打开专注时段。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus auf %@. Tippe, um die Fokus-Sitzung zu öffnen."
+          }
         }
       }
     },
@@ -2443,6 +3997,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "后于"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folgt"
           }
         }
       }
@@ -2454,16 +4014,37 @@
             "state" : "translated",
             "value" : "适用于你在 Vikunja 中与他人共享的项目。显示每个任务的负责人，可在添加或编辑任务时指派成员，并新增“指派给我的”筛选。如果你只是个人使用 mDone，请保持关闭。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Projekte, die du in Vikunja mit anderen teilst. Zeigt, wem jede Aufgabe zugewiesen ist, lässt dich Personen beim Hinzufügen oder Bearbeiten einer Aufgabe zuweisen und fügt einen Filter „Mir zugewiesen“ hinzu. Lass es aus, wenn du mDone allein nutzt."
+          }
         }
       }
     },
-    "Formatting: **bold**, *italic*, [link](https://example.com), - bullet, 1. numbered, - [ ] checklist" : {},
+    "Formatting: **bold**, *italic*, [link](https://example.com), - bullet, 1. numbered, - [ ] checklist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formatierung: **fett**, *kursiv*, [Link](https://example.com), - Aufzählung, 1. nummeriert, - [ ] Checkliste"
+          }
+        }
+      }
+    },
     "From" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "从"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von"
           }
         }
       }
@@ -2475,6 +4056,12 @@
             "state" : "translated",
             "value" : "前往“设置”，使用账户凭据或新的 API 令牌登录。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehe zu den Einstellungen und melde dich mit deinen Zugangsdaten oder einem neuen API-Token an."
+          }
         }
       }
     },
@@ -2484,6 +4071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "前往今天"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu heute springen"
           }
         }
       }
@@ -2495,6 +4088,12 @@
             "state" : "translated",
             "value" : "做得好，一切都井井有条！"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gut gemacht, du bleibst am Ball!"
+          }
         }
       }
     },
@@ -2505,17 +4104,47 @@
             "state" : "translated",
             "value" : "有标签"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat Labels"
+          }
         }
       }
     },
-    "Header Name" : {},
-    "Header Value" : {},
+    "Header Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Header-Name"
+          }
+        }
+      }
+    },
+    "Header Value" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Header-Wert"
+          }
+        }
+      }
+    },
     "Hide All" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部隐藏"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle ausblenden"
           }
         }
       }
@@ -2527,6 +4156,12 @@
             "state" : "translated",
             "value" : "隐藏令牌"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token ausblenden"
+          }
         }
       }
     },
@@ -2536,6 +4171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoch"
           }
         }
       }
@@ -2547,6 +4188,12 @@
             "state" : "translated",
             "value" : "高优先级"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hohe Priorität"
+          }
         }
       }
     },
@@ -2557,6 +4204,12 @@
             "state" : "translated",
             "value" : "小时"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stunden"
+          }
         }
       }
     },
@@ -2566,6 +4219,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "闲置%lld天"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inaktiv seit %lld T."
           }
         }
       }
@@ -2601,6 +4260,24 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Inaktiv-Abzeichen nach %lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Inaktiv-Abzeichen nach %lld Tagen"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2610,6 +4287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如果问题持续出现，请尝试退出后重新登录。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn das weiterhin passiert, melde dich ab und wieder an."
           }
         }
       }
@@ -2621,6 +4304,12 @@
             "state" : "translated",
             "value" : "在 Vikunja 中创建一个勾选了所有权限的新 API 令牌，然后在“设置”中使用它登录。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle in Vikunja einen neuen API-Token mit allen Berechtigungen und melde dich damit in den Einstellungen an."
+          }
         }
       }
     },
@@ -2631,16 +4320,37 @@
             "state" : "translated",
             "value" : "收件箱"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posteingang"
+          }
         }
       }
     },
-    "Inbox adds tasks due" : {},
+    "Inbox adds tasks due" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posteingang fügt Aufgaben hinzu, fällig"
+          }
+        }
+      }
+    },
     "Invalid date range. Start date must not be after end date." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "日期范围无效。开始日期不能晚于结束日期。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungültiger Zeitraum. Das Startdatum darf nicht nach dem Enddatum liegen."
           }
         }
       }
@@ -2652,6 +4362,12 @@
             "state" : "translated",
             "value" : "标签"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labels"
+          }
         }
       }
     },
@@ -2661,6 +4377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groß"
           }
         }
       }
@@ -2672,6 +4394,12 @@
             "state" : "translated",
             "value" : "这是本轮最后一个任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Aufgabe in diesem Durchlauf"
+          }
         }
       }
     },
@@ -2681,6 +4409,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本周稍后"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später diese Woche"
           }
         }
       }
@@ -2692,6 +4426,12 @@
             "state" : "translated",
             "value" : "留空可仅在设备上保留专注历史。两个字段都填写后，已完成的专注记录将发送到你的 focus-service，以便跨任务分析（mdone#62）。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer lassen, damit der Fokusverlauf nur auf dem Gerät bleibt. Wenn beide Felder gesetzt sind, werden abgeschlossene Fokus-Sitzungen an deinen Focus-Service gesendet, damit sie über Aufgaben hinweg ausgewertet werden können (mdone#62)."
+          }
         }
       }
     },
@@ -2701,6 +4441,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将%@关联为子任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ als Unteraufgabe verknüpfen"
           }
         }
       }
@@ -2712,6 +4458,12 @@
             "state" : "translated",
             "value" : "关联现有任务…"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestehende Aufgabe verknüpfen …"
+          }
         }
       }
     },
@@ -2721,6 +4473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关联子任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unteraufgabe verknüpfen"
           }
         }
       }
@@ -2732,6 +4490,12 @@
             "state" : "translated",
             "value" : "列表"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
+          }
         }
       }
     },
@@ -2741,6 +4505,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在加载"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird geladen"
           }
         }
       }
@@ -2752,6 +4522,12 @@
             "state" : "translated",
             "value" : "正在加载评论…"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentare werden geladen …"
+          }
         }
       }
     },
@@ -2761,6 +4537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在加载..."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird geladen …"
           }
         }
       }
@@ -2772,6 +4554,12 @@
             "state" : "translated",
             "value" : "登录"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmelden"
+          }
         }
       }
     },
@@ -2781,6 +4569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "低"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedrig"
           }
         }
       }
@@ -2792,6 +4586,12 @@
             "state" : "translated",
             "value" : "请确保设备时间准确，然后输入新的验证码。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelle sicher, dass die Uhr deines Geräts korrekt ist, und gib dann einen frischen Code ein."
+          }
         }
       }
     },
@@ -2801,6 +4601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请确保服务器运行的是兼容版本的 Vikunja。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelle sicher, dass auf deinem Server eine kompatible Version von Vikunja läuft."
           }
         }
       }
@@ -2812,6 +4618,12 @@
             "state" : "translated",
             "value" : "手动"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manuell"
+          }
         }
       }
     },
@@ -2821,6 +4633,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将%@标记为已完成"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ als abgeschlossen markieren"
           }
         }
       }
@@ -2832,6 +4650,12 @@
             "state" : "translated",
             "value" : "将%@标记为未完成"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ als nicht abgeschlossen markieren"
+          }
         }
       }
     },
@@ -2841,6 +4665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部标为已读"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle als gelesen markieren"
           }
         }
       }
@@ -2852,6 +4682,12 @@
             "state" : "translated",
             "value" : "标记为完成"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als erledigt markieren"
+          }
         }
       }
     },
@@ -2861,6 +4697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标记为未完成"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als nicht erledigt markieren"
           }
         }
       }
@@ -2872,6 +4714,12 @@
             "state" : "translated",
             "value" : "标记为未完成"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als nicht erledigt markieren"
+          }
         }
       }
     },
@@ -2881,6 +4729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标记为“当前”"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als aktuell markieren"
           }
         }
       }
@@ -2892,6 +4746,12 @@
             "state" : "translated",
             "value" : "将任务标记为完成"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe als erledigt markieren"
+          }
         }
       }
     },
@@ -2901,6 +4761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "中"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mittel"
           }
         }
       }
@@ -2912,6 +4778,12 @@
             "state" : "translated",
             "value" : "分钟"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuten"
+          }
         }
       }
     },
@@ -2921,6 +4793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "星期一"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montag"
           }
         }
       }
@@ -2932,6 +4810,12 @@
             "state" : "translated",
             "value" : "每月"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monatlich"
+          }
         }
       }
     },
@@ -2941,6 +4825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移动到"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschieben nach"
           }
         }
       }
@@ -2952,6 +4842,12 @@
             "state" : "translated",
             "value" : "移动到…"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschieben nach …"
+          }
         }
       }
     },
@@ -2961,6 +4857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "永不"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie"
           }
         }
       }
@@ -2972,6 +4874,12 @@
             "state" : "translated",
             "value" : "新建项目"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Projekt"
+          }
         }
       }
     },
@@ -2981,6 +4889,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新建任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Aufgabe"
           }
         }
       }
@@ -2992,6 +4906,12 @@
             "state" : "translated",
             "value" : "下个月"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Monat"
+          }
         }
       }
     },
@@ -3001,6 +4921,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下周"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Woche"
           }
         }
       }
@@ -3012,6 +4938,12 @@
             "state" : "translated",
             "value" : "下个月"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Monat"
+          }
         }
       }
     },
@@ -3021,6 +4953,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有进行中的任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine aktiven Aufgaben"
           }
         }
       }
@@ -3032,6 +4970,12 @@
             "state" : "translated",
             "value" : "没有已归档的项目"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine archivierten Projekte"
+          }
         }
       }
     },
@@ -3041,6 +4985,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有日历"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Kalender"
           }
         }
       }
@@ -3052,6 +5002,12 @@
             "state" : "translated",
             "value" : "无日期"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Datum"
+          }
         }
       }
     },
@@ -3061,6 +5017,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无匹配项"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Treffer"
           }
         }
       }
@@ -3072,6 +5034,12 @@
             "state" : "translated",
             "value" : "没有通知"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Benachrichtigungen"
+          }
         }
       }
     },
@@ -3081,6 +5049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有逾期任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine überfälligen Aufgaben"
           }
         }
       }
@@ -3092,6 +5066,12 @@
             "state" : "translated",
             "value" : "没有任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aufgaben"
+          }
         }
       }
     },
@@ -3101,6 +5081,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "项目中没有任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aufgaben im Projekt"
           }
         }
       }
@@ -3112,6 +5098,12 @@
             "state" : "translated",
             "value" : "没有可关联的任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aufgaben zum Verknüpfen"
+          }
         }
       }
     },
@@ -3121,6 +5113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有未设日期的任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aufgaben ohne Datum"
           }
         }
       }
@@ -3132,6 +5130,12 @@
             "state" : "translated",
             "value" : "没有已归档的项目"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine archivierten Projekte"
+          }
         }
       }
     },
@@ -3141,6 +5145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有缓存的任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine zwischengespeicherten Aufgaben"
           }
         }
       }
@@ -3152,6 +5162,12 @@
             "state" : "translated",
             "value" : "无颜色"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Farbe"
+          }
         }
       }
     },
@@ -3161,6 +5177,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有分栏"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Spalten"
           }
         }
       }
@@ -3172,6 +5194,12 @@
             "state" : "translated",
             "value" : "暂无评论"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Kommentare"
+          }
         }
       }
     },
@@ -3181,6 +5209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无描述"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Beschreibung"
           }
         }
       }
@@ -3192,6 +5226,12 @@
             "state" : "translated",
             "value" : "无截止日期"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Fälligkeitsdatum"
+          }
         }
       }
     },
@@ -3201,6 +5241,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有匹配的标签。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passenden Labels."
           }
         }
       }
@@ -3212,6 +5258,12 @@
             "state" : "translated",
             "value" : "尚无标签。在上方输入名称即可创建。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Labels. Gib oben einen Namen ein, um eines zu erstellen."
+          }
         }
       }
     },
@@ -3221,6 +5273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目前还没有其他人能看到此项目。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch niemand außer dir kann dieses Projekt sehen."
           }
         }
       }
@@ -3232,6 +5290,12 @@
             "state" : "translated",
             "value" : "没有匹配的成员。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passenden Personen."
+          }
         }
       }
     },
@@ -3241,6 +5305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有标题与搜索内容匹配的未完成任务。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine offenen Aufgabentitel passen zu deiner Suche."
           }
         }
       }
@@ -3252,6 +5322,12 @@
             "state" : "translated",
             "value" : "没有待处理任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine ausstehenden Aufgaben"
+          }
         }
       }
     },
@@ -3261,6 +5337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有项目"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Projekte"
           }
         }
       }
@@ -3272,6 +5354,12 @@
             "state" : "translated",
             "value" : "无结果"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Ergebnisse"
+          }
         }
       }
     },
@@ -3281,6 +5369,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aufgaben"
           }
         }
       }
@@ -3292,6 +5386,12 @@
             "state" : "translated",
             "value" : "没有即将到期的任务。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine anstehenden Aufgaben."
+          }
         }
       }
     },
@@ -3301,6 +5401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本周没有到期任务。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Woche sind keine Aufgaben fällig."
           }
         }
       }
@@ -3312,6 +5418,12 @@
             "state" : "translated",
             "value" : "明天没有到期任务。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen sind keine Aufgaben fällig."
+          }
         }
       }
     },
@@ -3321,6 +5433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当天没有任务或日程"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aufgaben oder Termine für diesen Tag"
           }
         }
       }
@@ -3332,6 +5450,12 @@
             "state" : "translated",
             "value" : "无"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine"
+          }
         }
       }
     },
@@ -3341,6 +5465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无（顶层）"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine (oberste Ebene)"
           }
         }
       }
@@ -3352,16 +5482,37 @@
             "state" : "translated",
             "value" : "未配置"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht eingerichtet"
+          }
         }
       }
     },
-    "Not done" : {},
+    "Not done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht erledigt"
+          }
+        }
+      }
+    },
     "Not synced" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "未同步"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht synchronisiert"
           }
         }
       }
@@ -3373,6 +5524,12 @@
             "state" : "translated",
             "value" : "本周无事项"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Woche nichts"
+          }
         }
       }
     },
@@ -3382,6 +5539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "明天无事项"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen nichts"
           }
         }
       }
@@ -3393,6 +5556,12 @@
             "state" : "translated",
             "value" : "近期无事项"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts anstehend"
+          }
         }
       }
     },
@@ -3403,6 +5572,12 @@
             "state" : "translated",
             "value" : "通知"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benachrichtigung"
+          }
         }
       }
     },
@@ -3412,6 +5587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benachrichtigungen"
           }
         }
       }
@@ -3447,6 +5628,24 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Benachrichtigungen, %lld ungelesen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Benachrichtigungen, %lld ungelesen"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -3456,6 +5655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "好"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
@@ -3467,6 +5672,12 @@
             "state" : "translated",
             "value" : "离线数据库已重建"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline-Datenbank neu aufgebaut"
+          }
         }
       }
     },
@@ -3476,6 +5687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "只有已启用日历中的日程才会显示在 mDone 的“日历”和“今天”视图中。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Termine aus den Kalendern, die du aktivierst, erscheinen in den Kalender- und Heute-Ansichten von mDone."
           }
         }
       }
@@ -3487,6 +5704,12 @@
             "state" : "translated",
             "value" : "只能指派在 Vikunja 中与此项目共享的成员。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Personen, mit denen dieses Projekt in Vikunja geteilt ist, können zugewiesen werden."
+          }
         }
       }
     },
@@ -3496,6 +5719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开“设置”，确认服务器 URL 以 https:// 或 http:// 开头。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne die Einstellungen und prüfe, ob deine Server-URL mit https:// oder http:// beginnt."
           }
         }
       }
@@ -3507,16 +5736,37 @@
             "state" : "translated",
             "value" : "请先打开 mDone 并登录 Vikunja 服务器。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne mDone und melde dich zuerst bei deinem Vikunja-Server an."
+          }
         }
       }
     },
-    "Open mDone on" : {},
+    "Open mDone on" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone öffnen mit"
+          }
+        }
+      }
+    },
     "Open your authenticator app and enter the current six-digit code." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开身份验证器应用，并输入当前的6位验证码。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne deine Authenticator-App und gib den aktuellen sechsstelligen Code ein."
           }
         }
       }
@@ -3528,6 +5778,12 @@
             "state" : "translated",
             "value" : "打开 mDone，并显示可立即新建任务的快速添加栏"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet mDone mit der Schnellerfassungsleiste für eine neue Aufgabe"
+          }
         }
       }
     },
@@ -3537,6 +5793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可选"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
           }
         }
       }
@@ -3548,6 +5810,12 @@
             "state" : "translated",
             "value" : "逾期"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überfällig"
+          }
         }
       }
     },
@@ -3557,6 +5825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "逾期任务与其他任务一样显示：不标红，也不单独显示逾期列表或数量。它们仍会出现在列表和小组件中。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überfällige Aufgaben erscheinen wie alle anderen: kein Rot, keine separate Überfällig-Liste und keine Zähler. Sie bleiben in deinen Listen und Widgets sichtbar."
           }
         }
       }
@@ -3568,6 +5842,12 @@
             "state" : "translated",
             "value" : "父级"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übergeordnet"
+          }
         }
       }
     },
@@ -3577,6 +5857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "父项目"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übergeordnetes Projekt"
           }
         }
       }
@@ -3588,6 +5874,12 @@
             "state" : "translated",
             "value" : "父任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übergeordnete Aufgabe"
+          }
         }
       }
     },
@@ -3597,6 +5889,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "密码"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwort"
           }
         }
       }
@@ -3608,6 +5906,12 @@
             "state" : "translated",
             "value" : "粘贴你的 API 令牌"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge deinen API-Token ein"
+          }
         }
       }
     },
@@ -3617,6 +5921,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂停"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausieren"
           }
         }
       }
@@ -3628,6 +5938,12 @@
             "state" : "translated",
             "value" : "暂停专注计时器"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus-Timer pausieren"
+          }
         }
       }
     },
@@ -3637,6 +5953,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已暂停"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausiert"
           }
         }
       }
@@ -3648,6 +5970,12 @@
             "state" : "translated",
             "value" : "待处理"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausstehend"
+          }
         }
       }
     },
@@ -3657,6 +5985,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "先于"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geht voraus"
           }
         }
       }
@@ -3668,6 +6002,12 @@
             "state" : "translated",
             "value" : "预览描述"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau der Beschreibung"
+          }
         }
       }
     },
@@ -3677,6 +6017,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上个月"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriger Monat"
           }
         }
       }
@@ -3688,6 +6034,12 @@
             "state" : "translated",
             "value" : "优先级"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorität"
+          }
         }
       }
     },
@@ -3697,6 +6049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "优先级 %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorität %lld"
           }
         }
       }
@@ -3708,6 +6066,12 @@
             "state" : "translated",
             "value" : "优先级：%@"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorität: %@"
+          }
         }
       }
     },
@@ -3717,6 +6081,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "进度"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortschritt"
           }
         }
       }
@@ -3728,6 +6098,12 @@
             "state" : "translated",
             "value" : "项目"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
         }
       }
     },
@@ -3737,6 +6113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "项目%lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt %lld"
           }
         }
       }
@@ -3748,6 +6130,12 @@
             "state" : "translated",
             "value" : "项目名称"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektname"
+          }
         }
       }
     },
@@ -3757,6 +6145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "项目"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte"
           }
         }
       }
@@ -3768,6 +6162,12 @@
             "state" : "translated",
             "value" : "项目打开方式"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte öffnen als"
+          }
         }
       }
     },
@@ -3777,6 +6177,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你归档的项目会显示在这里"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte, die du archivierst, erscheinen hier"
           }
         }
       }
@@ -3788,6 +6194,12 @@
             "state" : "translated",
             "value" : "快速添加任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe schnell hinzufügen"
+          }
         }
       }
     },
@@ -3797,6 +6209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已读"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelesen"
           }
         }
       }
@@ -3808,6 +6226,12 @@
             "state" : "translated",
             "value" : "刷新"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisieren"
+          }
         }
       }
     },
@@ -3817,6 +6241,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刷新所有数据"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Daten aktualisieren"
           }
         }
       }
@@ -3828,6 +6258,12 @@
             "state" : "translated",
             "value" : "相关"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugehörig"
+          }
         }
       }
     },
@@ -3837,6 +6273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "相关任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugehörige Aufgaben"
           }
         }
       }
@@ -3848,6 +6290,12 @@
             "state" : "translated",
             "value" : "提前提醒"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnern vor"
+          }
         }
       }
     },
@@ -3857,6 +6305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "提醒"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerung"
           }
         }
       }
@@ -3868,6 +6322,12 @@
             "state" : "translated",
             "value" : "提醒日期"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungsdatum"
+          }
         }
       }
     },
@@ -3877,6 +6337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "提醒"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungen"
           }
         }
       }
@@ -3888,6 +6354,12 @@
             "state" : "translated",
             "value" : "移除%@"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ entfernen"
+          }
         }
       }
     },
@@ -3898,16 +6370,37 @@
             "state" : "translated",
             "value" : "移除%@与%@的关系"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beziehung %@ zu %@ entfernen"
+          }
         }
       }
     },
-    "Remove Header" : {},
+    "Remove Header" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Header entfernen"
+          }
+        }
+      }
+    },
     "Remove from Current" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消“当前”标记"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus „Aktuell“ entfernen"
           }
         }
       }
@@ -3919,6 +6412,12 @@
             "state" : "translated",
             "value" : "从收藏中移除"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Favoriten entfernen"
+          }
         }
       }
     },
@@ -3928,6 +6427,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重复"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholen"
           }
         }
       }
@@ -3939,6 +6444,12 @@
             "state" : "translated",
             "value" : "重复中"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholt sich"
+          }
         }
       }
     },
@@ -3948,6 +6459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "报告问题或请求新功能"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehler melden oder Funktion vorschlagen"
           }
         }
       }
@@ -3959,6 +6476,12 @@
             "state" : "translated",
             "value" : "重置"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurücksetzen"
+          }
         }
       }
     },
@@ -3968,6 +6491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "结果（%lld）"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ergebnisse (%lld)"
           }
         }
       }
@@ -3979,6 +6508,12 @@
             "state" : "translated",
             "value" : "继续"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsetzen"
+          }
         }
       }
     },
@@ -3988,6 +6523,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "继续专注计时"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus-Timer fortsetzen"
           }
         }
       }
@@ -3999,6 +6540,12 @@
             "state" : "translated",
             "value" : "重试"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
         }
       }
     },
@@ -4008,6 +6555,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "星期六"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samstag"
           }
         }
       }
@@ -4019,6 +6572,12 @@
             "state" : "translated",
             "value" : "保存"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern"
+          }
         }
       }
     },
@@ -4028,6 +6587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日程"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitplan"
           }
         }
       }
@@ -4039,6 +6604,12 @@
             "state" : "translated",
             "value" : "搜索或添加标签"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label suchen oder hinzufügen"
+          }
         }
       }
     },
@@ -4048,6 +6619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索成员"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personen suchen"
           }
         }
       }
@@ -4059,6 +6636,12 @@
             "state" : "translated",
             "value" : "搜索任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben suchen"
+          }
         }
       }
     },
@@ -4068,6 +6651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择一个部分"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereich auswählen"
           }
         }
       }
@@ -4079,6 +6668,12 @@
             "state" : "translated",
             "value" : "选择一个任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe auswählen"
+          }
         }
       }
     },
@@ -4088,6 +6683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "发送评论"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentar senden"
           }
         }
       }
@@ -4099,6 +6700,12 @@
             "state" : "translated",
             "value" : "服务器"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server"
+          }
         }
       }
     },
@@ -4108,6 +6715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器 URL"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server-URL"
           }
         }
       }
@@ -4119,6 +6732,12 @@
             "state" : "translated",
             "value" : "服务器正忙，请稍后再试。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server ist ausgelastet. Bitte versuche es später erneut."
+          }
         }
       }
     },
@@ -4128,6 +6747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "设置"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernehmen"
           }
         }
       }
@@ -4139,6 +6764,12 @@
             "state" : "translated",
             "value" : "设置进度"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortschritt festlegen"
+          }
         }
       }
     },
@@ -4149,18 +6780,57 @@
             "state" : "translated",
             "value" : "设置"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
         }
       }
     },
-    "Share" : {},
-    "Share Link" : {},
-    "Share task link" : {},
+    "Share" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen"
+          }
+        }
+      }
+    },
+    "Share Link" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link teilen"
+          }
+        }
+      }
+    },
+    "Share task link" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabenlink teilen"
+          }
+        }
+      }
+    },
     "Show All" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示全部"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle anzeigen"
           }
         }
       }
@@ -4172,6 +6842,12 @@
             "state" : "translated",
             "value" : "显示全天日程"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganztägige Termine anzeigen"
+          }
         }
       }
     },
@@ -4181,6 +6857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示看板"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Board anzeigen"
           }
         }
       }
@@ -4192,6 +6874,12 @@
             "state" : "translated",
             "value" : "显示列表"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste anzeigen"
+          }
         }
       }
     },
@@ -4201,6 +6889,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "以列表或看板显示此项目"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Projekt als Liste oder Board anzeigen"
           }
         }
       }
@@ -4212,6 +6906,12 @@
             "state" : "translated",
             "value" : "显示令牌"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token anzeigen"
+          }
         }
       }
     },
@@ -4221,6 +6921,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用 Vikunja 用户名和密码登录；如果服务器使用 LDAP 或 Active Directory，也可以使用目录账户登录。如果账户已启用双重认证，还需输入身份验证器应用中的验证码。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich mit deinem Vikunja-Benutzernamen und -Passwort an oder mit deinem Verzeichniskonto, wenn dein Server LDAP oder Active Directory nutzt. Wenn für dein Konto die Zwei-Faktor-Authentifizierung aktiviert ist, gib zusätzlich den Code aus deiner Authenticator-App ein."
           }
         }
       }
@@ -4232,6 +6938,12 @@
             "state" : "translated",
             "value" : "使用 Vikunja 用户名和密码登录。如果账户已启用双重认证，还需输入身份验证器应用中的验证码。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich mit deinem Vikunja-Benutzernamen und -Passwort an. Wenn für dein Konto die Zwei-Faktor-Authentifizierung aktiviert ist, gib zusätzlich den Code aus deiner Authenticator-App ein."
+          }
         }
       }
     },
@@ -4241,6 +6953,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "类似任务约用时%@，轻点采用"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ähnliche Aufgaben dauerten ~%@, tippe zum Übernehmen"
           }
         }
       }
@@ -4252,6 +6970,12 @@
             "state" : "translated",
             "value" : "单点登录需要 HTTPS 地址。服务器提供的地址不安全，iOS 无法打开。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Single Sign-on benötigt eine https-Adresse. Dein Server bietet eine unsichere an, die iOS nicht öffnen wird."
+          }
         }
       }
     },
@@ -4261,6 +6985,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siri 添加任务的截止日期"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siri fügt Aufgaben hinzu, fällig"
           }
         }
       }
@@ -4272,6 +7002,12 @@
             "state" : "translated",
             "value" : "跳过"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
+          }
         }
       }
     },
@@ -4281,6 +7017,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跳到下一个任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zur nächsten Aufgabe springen"
           }
         }
       }
@@ -4292,6 +7034,12 @@
             "state" : "translated",
             "value" : "智能列表"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intelligente Listen"
+          }
         }
       }
     },
@@ -4301,6 +7049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快速添加时智能解析"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intelligente Erkennung beim Schnell-Hinzufügen"
           }
         }
       }
@@ -4312,6 +7066,12 @@
             "state" : "translated",
             "value" : "部分更改无法同步"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Änderungen konnten nicht synchronisiert werden"
+          }
         }
       }
     },
@@ -4321,6 +7081,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "某人"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jemand"
           }
         }
       }
@@ -4332,6 +7098,12 @@
             "state" : "translated",
             "value" : "请求出现问题，请重试。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei dieser Anfrage ist etwas schiefgelaufen. Bitte versuche es erneut."
+          }
         }
       }
     },
@@ -4341,6 +7113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "出现问题。请检查网络连接后重试。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas ist schiefgelaufen. Prüfe bitte deine Verbindung und versuche es erneut."
           }
         }
       }
@@ -4352,6 +7130,12 @@
             "state" : "translated",
             "value" : "按%@排序"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortieren nach %@"
+          }
         }
       }
     },
@@ -4361,6 +7145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按%@升序排列"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortieren nach %@, aufsteigend"
           }
         }
       }
@@ -4372,6 +7162,12 @@
             "state" : "translated",
             "value" : "按%@降序排列"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortieren nach %@, absteigend"
+          }
         }
       }
     },
@@ -4381,6 +7177,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "排序任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben sortieren"
           }
         }
       }
@@ -4392,6 +7194,12 @@
             "state" : "translated",
             "value" : "在 GitHub 上赞助"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf GitHub sponsern"
+          }
         }
       }
     },
@@ -4401,6 +7209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标准"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
           }
         }
       }
@@ -4412,6 +7226,12 @@
             "state" : "translated",
             "value" : "开始日期"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startdatum"
+          }
         }
       }
     },
@@ -4421,6 +7241,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开始专注"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus starten"
           }
         }
       }
@@ -4432,6 +7258,12 @@
             "state" : "translated",
             "value" : "开始连续专注"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus-Durchlauf starten"
+          }
         }
       }
     },
@@ -4441,6 +7273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开始日期不能晚于结束日期。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Startdatum darf nicht nach dem Enddatum liegen."
           }
         }
       }
@@ -4452,6 +7290,12 @@
             "state" : "translated",
             "value" : "每周起始日"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche beginnt am"
+          }
         }
       }
     },
@@ -4462,16 +7306,37 @@
             "state" : "translated",
             "value" : "开始于%@"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginnt %@"
+          }
         }
       }
     },
-    "Startup" : {},
+    "Startup" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
     "Status" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "状态"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
           }
         }
       }
@@ -4483,6 +7348,12 @@
             "state" : "translated",
             "value" : "子任务"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unteraufgabe"
+          }
         }
       }
     },
@@ -4492,6 +7363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "子任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unteraufgaben"
           }
         }
       }
@@ -4503,6 +7380,12 @@
             "state" : "translated",
             "value" : "子任务会在列表中嵌套显示在此任务下方。取消关联不会删除任务。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unteraufgaben erscheinen in deinen Listen unter dieser Aufgabe. Das Aufheben der Verknüpfung löscht nie eine Aufgabe."
+          }
         }
       }
     },
@@ -4512,6 +7395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "星期日"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonntag"
           }
         }
       }
@@ -4523,6 +7412,12 @@
             "state" : "translated",
             "value" : "支持 mDone"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone unterstützen"
+          }
         }
       }
     },
@@ -4532,6 +7427,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "立即同步"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt synchronisieren"
           }
         }
       }
@@ -4543,6 +7444,12 @@
             "state" : "translated",
             "value" : "已触发同步，请检查待处理数量"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisierung angestoßen, prüfe den Zähler für Ausstehendes"
+          }
         }
       }
     },
@@ -4552,6 +7459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在同步…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisiere …"
           }
         }
       }
@@ -4563,6 +7476,12 @@
             "state" : "translated",
             "value" : "跟随系统"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
         }
       }
     },
@@ -4572,6 +7491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe"
           }
         }
       }
@@ -4583,6 +7508,12 @@
             "state" : "translated",
             "value" : "任务行大小"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabengröße"
+          }
         }
       }
     },
@@ -4592,6 +7523,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任务行大小决定每个任务在列表中占用的空间。“紧凑”可在屏幕上显示更多任务；“大”则更易阅读。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabengröße bestimmt, wie viel Platz jede Aufgabe in deinen Listen einnimmt. Kompakt zeigt mehr auf dem Bildschirm; Groß macht Aufgaben besser lesbar."
           }
         }
       }
@@ -4603,6 +7540,12 @@
             "state" : "translated",
             "value" : "任务标题"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabentitel"
+          }
         }
       }
     },
@@ -4612,6 +7555,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任务"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben"
           }
         }
       }
@@ -4623,6 +7572,12 @@
             "state" : "translated",
             "value" : "从收件箱或通过 Siri 添加的任务会进入默认项目。“自动”会使用名为“收件箱”的项目，如果没有，则使用第一个项目。默认截止时间在这些任务获得截止日期时生效：请选择当天较晚的时间，以免新任务立即显示为逾期。开启智能解析后，mDone 会从你在快速添加栏中输入的内容里识别日期、+项目、!优先级和 *标签，并把每一项显示为一个标签块，你可以在添加前移除它。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben, die du aus dem Posteingang oder über Siri hinzufügst, landen im Standardprojekt. Automatisch nutzt dein Projekt „Inbox“ oder, falls es keines gibt, dein erstes Projekt. Die Standard-Fälligkeitszeit gilt, wenn diese Aufgaben ein Fälligkeitsdatum bekommen: Wähle eine späte Uhrzeit, damit eine neue Aufgabe nicht sofort als überfällig erscheint. Die intelligente Erkennung liest Datumsangaben, +Projekt, !Priorität und *Label aus deiner Eingabe in der Schnellerfassungsleiste und zeigt jedes als Chip an, den du vor dem Hinzufügen entfernen kannst."
+          }
         }
       }
     },
@@ -4632,6 +7587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标记为“当前”的任务会带着进度条置于列表顶部。任务超过指定天数未更新时会显示闲置标记。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben, die du als aktuell markierst, stehen oben in deiner Liste mit einem Fortschrittsbalken. Ein Inaktiv-Abzeichen erscheint, wenn eine Aufgabe so viele Tage nicht mehr bearbeitet wurde."
           }
         }
       }
@@ -4643,6 +7604,12 @@
             "state" : "translated",
             "value" : "团队功能"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Team-Funktionen"
+          }
         }
       }
     },
@@ -4652,6 +7619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "团队"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teams"
           }
         }
       }
@@ -4663,6 +7636,12 @@
             "state" : "translated",
             "value" : "双重认证验证码未被接受。验证码每30秒更新一次，请检查身份验证器应用后重试。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Zwei-Faktor-Code wurde nicht akzeptiert. Codes ändern sich alle 30 Sekunden, prüfe deine Authenticator-App und versuche es erneut."
+          }
         }
       }
     },
@@ -4672,6 +7651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用户名和密码未被接受。此账户通过 LDAP 等目录服务或单点登录进行登录，请使用该处的密码；如果服务器提供单点登录按钮，也可以使用该按钮。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benutzername und Passwort wurden nicht akzeptiert. Dieses Konto meldet sich über ein Verzeichnis wie LDAP oder über Single Sign-on an, verwende daher dieses Passwort oder die Single-Sign-on-Schaltfläche, falls dein Server eine anbietet."
           }
         }
       }
@@ -4683,6 +7668,12 @@
             "state" : "translated",
             "value" : "请求超时。请检查网络连接后重试。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anfrage hat zu lange gedauert. Prüfe deine Verbindung und versuche es erneut."
+          }
         }
       }
     },
@@ -4692,6 +7683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器 URL 似乎不正确，请在“设置”中检查。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Server-URL sieht nicht richtig aus. Prüfe sie in den Einstellungen."
           }
         }
       }
@@ -4703,6 +7700,12 @@
             "state" : "translated",
             "value" : "服务器出现问题，请稍后重试。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat Probleme. Bitte versuche es in einem Moment erneut."
+          }
         }
       }
     },
@@ -4712,6 +7715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器限制了请求频率，请稍候再试。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server begrenzt gerade die Anfragen. Warte einen Moment und versuche es erneut."
           }
         }
       }
@@ -4723,6 +7732,12 @@
             "state" : "translated",
             "value" : "服务器可能暂时不可用，请稍候再试。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server ist möglicherweise vorübergehend nicht erreichbar. Warte einen Moment und versuche es erneut."
+          }
         }
       }
     },
@@ -4732,6 +7747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任务需要标题。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe braucht einen Titel."
           }
         }
       }
@@ -4743,6 +7764,12 @@
             "state" : "translated",
             "value" : "所选任务将成为“%@”的子任务，并仍保留在原项目中。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gewählte Aufgabe wird eine Unteraufgabe von „%@“. Sie bleibt in ihrem eigenen Projekt."
+          }
         }
       }
     },
@@ -4752,6 +7779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "项目打开时使用的视图。仅当项目在服务器上设有看板分栏时才提供看板视图。通过项目工具栏在列表和看板之间切换后，系统会为该项目记住此选择并覆盖此设置。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ansicht, in der ein Projekt geöffnet wird. Boards gibt es nur für Projekte mit Kanban-Spalten auf dem Server. Ein Wechsel zwischen Liste und Board über die Symbolleiste wird für das Projekt gespeichert und überschreibt diese Einstellung."
           }
         }
       }
@@ -4774,6 +7807,12 @@
             "state" : "translated",
             "value" : "如果在发送前退出，这些更改将会丢失。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie gehen verloren, wenn du die App beendest, bevor sie gesendet wurden."
+          }
         }
       }
     },
@@ -4783,6 +7822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本月"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Monat"
           }
         }
       }
@@ -4794,6 +7839,12 @@
             "state" : "translated",
             "value" : "本周"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Woche"
+          }
         }
       }
     },
@@ -4803,6 +7854,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此账户已启用双重认证。请输入身份验证器应用中的验证码以登录。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für dieses Konto ist die Zwei-Faktor-Authentifizierung aktiviert. Gib den Code aus deiner Authenticator-App ein, um dich anzumelden."
           }
         }
       }
@@ -4814,6 +7871,12 @@
             "state" : "translated",
             "value" : "此操作无法撤销。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Aktion kann nicht rückgängig gemacht werden."
+          }
         }
       }
     },
@@ -4824,10 +7887,25 @@
             "state" : "translated",
             "value" : "此评论包含 mDone 无法编辑的格式，因此以 HTML 显示。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Kommentar enthält Formatierungen, die mDone nicht bearbeiten kann, daher wird er als HTML angezeigt."
+          }
         }
       }
     },
-    "This description has formatting mDone cannot edit, so it is shown as HTML." : {},
+    "This description has formatting mDone cannot edit, so it is shown as HTML." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Beschreibung enthält Formatierungen, die mDone nicht bearbeiten kann, daher wird sie als HTML angezeigt."
+          }
+        }
+      }
+    },
     "This permanently deletes the project and all %lld tasks in it, including any sub-projects. This can't be undone." : {
       "localizations" : {
         "en" : {
@@ -4859,6 +7937,24 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dies löscht das Projekt und %lld Aufgabe darin endgültig, einschließlich eventueller Unterprojekte. Das kann nicht rückgängig gemacht werden."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dies löscht das Projekt und alle %lld darin enthaltenen Aufgaben endgültig, einschließlich eventueller Unterprojekte. Das kann nicht rückgängig gemacht werden."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -4868,6 +7964,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这将永久删除该项目及其中的全部任务，包括所有子项目。此操作无法撤销。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dies löscht das Projekt und alle seine Aufgaben endgültig, einschließlich eventueller Unterprojekte. Das kann nicht rückgängig gemacht werden."
           }
         }
       }
@@ -4879,6 +7981,12 @@
             "state" : "translated",
             "value" : "此项目尚无看板分栏"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Projekt hat noch keine Kanban-Spalten"
+          }
         }
       }
     },
@@ -4888,6 +7996,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此服务器通过 LDAP 或 Active Directory 等目录服务登录。请使用你在该目录中的用户名和密码。如果账户已启用双重认证，还需输入身份验证器应用中的验证码。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Server meldet dich über ein Verzeichnis wie LDAP oder Active Directory an. Verwende Benutzername und Passwort, die du dort hast. Wenn für dein Konto die Zwei-Faktor-Authentifizierung aktiviert ist, gib zusätzlich den Code aus deiner Authenticator-App ein."
           }
         }
       }
@@ -4899,6 +8013,12 @@
             "state" : "translated",
             "value" : "此服务器的单点登录地址似乎不正确。请检查服务器上的提供商配置。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Single-Sign-on-Adresse dieses Servers sieht nicht richtig aus. Prüfe die Einrichtung des Anbieters auf deinem Server."
+          }
         }
       }
     },
@@ -4909,6 +8029,12 @@
             "state" : "translated",
             "value" : "此服务器的单点登录提供商缺少客户端 ID。请检查服务器上的提供商配置。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dem Single-Sign-on-Anbieter dieses Servers fehlt eine Client-ID. Prüfe die Einrichtung des Anbieters auf deinem Server."
+          }
         }
       }
     },
@@ -4918,6 +8044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这将移除服务器配置，你需要重新连接。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dies entfernt deine Serverkonfiguration. Du musst dich neu verbinden."
           }
         }
       }
@@ -4943,6 +8075,12 @@
             "state" : "translated",
             "value" : "标题"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel"
+          }
         }
       }
     },
@@ -4952,6 +8090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "到"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis"
           }
         }
       }
@@ -4963,6 +8107,12 @@
             "state" : "translated",
             "value" : "今天"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
+          }
         }
       }
     },
@@ -4972,6 +8122,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天的日程"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heutige Termine"
           }
         }
       }
@@ -4983,6 +8139,12 @@
             "state" : "translated",
             "value" : "明天"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen"
+          }
         }
       }
     },
@@ -4992,6 +8154,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顶层"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oberste Ebene"
           }
         }
       }
@@ -5003,6 +8171,12 @@
             "state" : "translated",
             "value" : "重试"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
         }
       }
     },
@@ -5012,6 +8186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尝试其他搜索内容或筛选条件"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probiere eine andere Suche oder einen anderen Filter"
           }
         }
       }
@@ -5023,6 +8203,12 @@
             "state" : "translated",
             "value" : "请重试。如果问题持续出现，请检查网络连接或重新启动应用。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versuche es erneut. Wenn das Problem bleibt, prüfe deine Internetverbindung oder starte die App neu."
+          }
         }
       }
     },
@@ -5032,6 +8218,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请尝试靠近路由器或切换到其他网络。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versuche, näher an deinen Router zu gehen oder das Netzwerk zu wechseln."
           }
         }
       }
@@ -5043,6 +8235,12 @@
             "state" : "translated",
             "value" : "关闭后，mDone 的“日历”和“今天”视图将隐藏全天日程。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deaktiviere dies, um ganztägige Termine aus den Kalender- und Heute-Ansichten von mDone auszublenden."
+          }
         }
       }
     },
@@ -5053,12 +8251,24 @@
             "state" : "translated",
             "value" : "双重认证验证码"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei-Faktor-Code"
+          }
         }
       }
     },
     "URL" : {
       "localizations" : {
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL"
+          }
+        },
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL"
@@ -5073,6 +8283,12 @@
             "state" : "translated",
             "value" : "取消归档"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellen"
+          }
         }
       }
     },
@@ -5082,6 +8298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "撤销"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückgängig"
           }
         }
       }
@@ -5093,6 +8315,12 @@
             "state" : "translated",
             "value" : "撤销完成"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abschluss rückgängig"
+          }
         }
       }
     },
@@ -5102,6 +8330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "撤销完成“%@”？"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abschluss von „%@“ rückgängig machen?"
           }
         }
       }
@@ -5113,6 +8347,12 @@
             "state" : "translated",
             "value" : "撤销完成？"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abschluss rückgängig machen?"
+          }
         }
       }
     },
@@ -5122,6 +8362,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未完成"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht erledigt"
           }
         }
       }
@@ -5133,6 +8379,12 @@
             "state" : "translated",
             "value" : "未知"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannt"
+          }
         }
       }
     },
@@ -5142,6 +8394,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未读：%@，%@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungelesen: %@, %@"
           }
         }
       }
@@ -5153,6 +8411,12 @@
             "state" : "translated",
             "value" : "无标题"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Titel"
+          }
         }
       }
     },
@@ -5162,6 +8426,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下一个"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Nächstes"
           }
         }
       }
@@ -5173,6 +8443,12 @@
             "state" : "translated",
             "value" : "即将到期"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anstehend"
+          }
         }
       }
     },
@@ -5182,6 +8458,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请更新你的 Vikunja 服务器"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiere deinen Vikunja-Server"
           }
         }
       }
@@ -5193,6 +8475,12 @@
             "state" : "translated",
             "value" : "请更新你的 Vikunja 服务器，然后重新登录。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiere deinen Vikunja-Server und melde dich dann erneut an."
+          }
         }
       }
     },
@@ -5202,6 +8490,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "紧急"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dringend"
           }
         }
       }
@@ -5213,6 +8507,12 @@
             "state" : "translated",
             "value" : "用户名"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benutzername"
+          }
         }
       }
     },
@@ -5222,6 +8522,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请确认服务器正在运行，且“设置”中的 URL 正确。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe, ob der Server läuft und die URL in den Einstellungen korrekt ist."
           }
         }
       }
@@ -5233,6 +8539,12 @@
             "state" : "translated",
             "value" : "版本%@（%@）"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ (%@)"
+          }
         }
       }
     },
@@ -5242,6 +8554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "视图"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht"
           }
         }
       }
@@ -5253,6 +8571,12 @@
             "state" : "translated",
             "value" : "在 GitHub 上查看源代码"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quellcode auf GitHub ansehen"
+          }
         }
       }
     },
@@ -5262,6 +8586,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器返回了意外响应，请重试。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir haben eine unerwartete Antwort vom Server erhalten. Bitte versuche es erneut."
           }
         }
       }
@@ -5273,17 +8603,47 @@
             "state" : "translated",
             "value" : "每周"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wöchentlich"
+          }
         }
       }
     },
-    "What you see when mDone starts. If you pick a project and it is later deleted or archived, Today opens instead." : {},
-    "What you see when mDone starts. If you pick a project and it is later deleted or archived, the Projects tab opens instead." : {},
+    "What you see when mDone starts. If you pick a project and it is later deleted or archived, Today opens instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du siehst, wenn mDone startet. Wenn du ein Projekt auswählst und es später gelöscht oder archiviert wird, öffnet sich stattdessen „Heute“."
+          }
+        }
+      }
+    },
+    "What you see when mDone starts. If you pick a project and it is later deleted or archived, the Projects tab opens instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du siehst, wenn mDone startet. Wenn du ein Projekt auswählst und es später gelöscht oder archiviert wird, öffnet sich stattdessen der Projekte-Tab."
+          }
+        }
+      }
+    },
     "What's the task?" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "要添加什么任务？"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was ist zu tun?"
           }
         }
       }
@@ -5295,6 +8655,12 @@
             "state" : "translated",
             "value" : "用户名或密码错误。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benutzername oder Passwort falsch."
+          }
         }
       }
     },
@@ -5304,6 +8670,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每年"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jährlich"
           }
         }
       }
@@ -5339,6 +8711,24 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Du hast %lld Aufgabe abgeschlossen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Du hast %lld Aufgaben abgeschlossen."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -5349,6 +8739,12 @@
             "state" : "translated",
             "value" : "你今天没有到期任务。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast heute keine Aufgaben fällig."
+          }
         }
       }
     },
@@ -5358,6 +8754,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部处理完毕！"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist auf dem neuesten Stand!"
           }
         }
       }
@@ -5393,6 +8795,24 @@
               }
             }
           }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Du bist offline. %lld Änderung wird synchronisiert, sobald du wieder verbunden bist."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Du bist offline. %lld Änderungen werden synchronisiert, sobald du wieder verbunden bist."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -5402,6 +8822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你当前处于离线状态。正在显示上次同步的任务。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist offline. Es werden deine zuletzt synchronisierten Aufgaben angezeigt."
           }
         }
       }
@@ -5413,6 +8839,12 @@
             "state" : "translated",
             "value" : "你当前处于离线状态。恢复在线后将同步更改。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist offline. Deine Änderungen werden synchronisiert, sobald du wieder online bist."
+          }
         }
       }
     },
@@ -5422,6 +8854,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 API 令牌没有执行此操作的权限。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein API-Token hat dafür keine Berechtigung."
           }
         }
       }
@@ -5433,6 +8871,12 @@
             "state" : "translated",
             "value" : "会话已过期，请重新登录。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an."
+          }
         }
       }
     },
@@ -5442,6 +8886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已完成"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "abgeschlossen"
           }
         }
       }
@@ -5453,6 +8903,12 @@
             "state" : "translated",
             "value" : "日期范围：%@至%@"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitraum %@ bis %@"
+          }
         }
       }
     },
@@ -5462,6 +8918,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "截止于%@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fällig %@"
           }
         }
       }
@@ -5473,6 +8935,12 @@
             "state" : "translated",
             "value" : "已编辑"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bearbeitet"
+          }
         }
       }
     },
@@ -5482,6 +8950,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "结束于%@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "endet %@"
           }
         }
       }
@@ -5493,12 +8967,24 @@
             "state" : "translated",
             "value" : "已收藏"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorit"
+          }
         }
       }
     },
     "https://focus.example.com" : {
       "localizations" : {
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://focus.example.com"
+          }
+        },
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "https://focus.example.com"
@@ -5513,12 +8999,24 @@
             "state" : "translated",
             "value" : "https://vikunja.example.com"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://vikunja.example.com"
+          }
         }
       }
     },
     "mDone" : {
       "localizations" : {
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone"
+          }
+        },
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "mDone"
@@ -5533,6 +9031,12 @@
             "state" : "translated",
             "value" : "mDone 无法打开离线数据库，因此已重建任务缓存。所有内容将从服务器重新加载。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone konnte seine Offline-Datenbank nicht öffnen, daher wurde die zwischengespeicherte Kopie deiner Aufgaben neu aufgebaut. Alles wird erneut vom Server geladen."
+          }
         }
       }
     },
@@ -5542,6 +9046,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mDone 无法打开或重新创建离线数据库，因此目前未使用离线数据库运行。任务仍会从服务器加载，但离线时所做的任何更改都会在退出应用后丢失。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone konnte seine Offline-Datenbank weder öffnen noch neu erstellen und läuft daher ohne sie. Deine Aufgaben werden weiterhin vom Server geladen, aber alles, was du offline änderst, geht verloren, wenn du die App beendest."
           }
         }
       }
@@ -5553,6 +9063,12 @@
             "state" : "translated",
             "value" : "mDone 没有可显示的日历。请先在“日历”标签页中授予日历访问权限。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone hat keine Kalender zum Anzeigen. Erlaube den Kalenderzugriff zuerst im Kalender-Tab."
+          }
         }
       }
     },
@@ -5562,6 +9078,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mDone 中没有可用于添加任务的项目。请先打开一次应用以加载项目。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone hat kein Projekt, dem die Aufgabe hinzugefügt werden könnte. Öffne die App einmal, um deine Projekte zu laden."
           }
         }
       }
@@ -5573,16 +9095,37 @@
             "state" : "translated",
             "value" : "mDone 由一人独立开发和维护。如果它对你有帮助，打赏或赞助将有助于项目持续发展。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone wird von einer Person entwickelt und gepflegt. Wenn es dir nützlich ist, hilft ein Trinkgeld oder Sponsoring, es am Laufen zu halten."
+          }
         }
       }
     },
-    "mDone manages the %@ header automatically." : {},
+    "mDone manages the %@ header automatically." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone verwaltet den Header „%@“ automatisch."
+          }
+        }
+      }
+    },
     "mDone needs Vikunja %@ or newer, and this server looks older. Update your server to use mDone with it." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "mDone 需要 Vikunja %@ 或更高版本，而这台服务器的版本似乎更旧。请更新服务器后再使用 mDone。"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone benötigt Vikunja %@ oder neuer, und dieser Server scheint älter zu sein. Aktualisiere deinen Server, um mDone damit zu nutzen."
           }
         }
       }
@@ -5594,12 +9137,24 @@
             "state" : "translated",
             "value" : "mDone 需要 Vikunja %@ 或更高版本，而你的服务器运行的是 Vikunja %@。请更新服务器后再使用 mDone。"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mDone benötigt Vikunja %@ oder neuer, dein Server läuft aber mit Vikunja %@. Aktualisiere deinen Server, um mDone damit zu nutzen."
+          }
         }
       }
     },
     "macOS" : {
       "localizations" : {
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        },
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS"
@@ -5614,6 +9169,12 @@
             "state" : "translated",
             "value" : "或"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oder"
+          }
         }
       }
     },
@@ -5623,6 +9184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "逾期"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "überfällig"
           }
         }
       }
@@ -5634,6 +9201,12 @@
             "state" : "translated",
             "value" : "优先级%@"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorität %@"
+          }
         }
       }
     },
@@ -5643,6 +9216,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开始于%@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "beginnt %@"
           }
         }
       }
@@ -5654,6 +9233,12 @@
             "state" : "translated",
             "value" : "开始于%@，结束于%@"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "beginnt %@, endet %@"
+          }
         }
       }
     },
@@ -5664,6 +9249,12 @@
             "state" : "translated",
             "value" : "服务器拒绝了该操作"
           }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "der Server hat die Änderung abgelehnt"
+          }
         }
       }
     },
@@ -5673,6 +9264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的项目"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deinem Projekt"
           }
         }
       }

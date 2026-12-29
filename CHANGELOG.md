@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Sort by Completed Date. It starts with the task you finished most recently, so a task ticked off by mistake is at the top of the Completed list, ready to reopen. Pick it again for oldest first. Open tasks stay below the finished ones (#322).
 - Kanban boards on the Mac. A List/Board switch in a project's toolbar opens it as a board, and each project remembers which you picked. Click a card to see the task beside the board, drag cards within and between columns, or use Move to and Mark Done from a card's menu. Settings > Projects open in now works on the Mac too (#330, #331).
 - Custom proxy headers, for a Vikunja server behind something like Cloudflare Access that wants its own headers before it lets a request through. Add them under Advanced on the sign-in screen. They are kept in the Keychain, sent only to your Vikunja server, and used by the widgets too (#319).
+- German (Deutsch) translation of the app, widgets and system permission prompts, contributed by N0C1 (#313).
 
 ### Changed
 - Single sign-on now finishes through Vikunja's v2 API, like everything else in mDone. Signing in no longer needs the older v1 API (#289).
