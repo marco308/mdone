@@ -20,7 +20,7 @@ final class ServerURLTests: XCTestCase {
     }
 
     func testTrailingSlashesAreStripped() {
-        // Otherwise appending a path yields "//api/v1/...".
+        // Otherwise appending a path yields "//api/v2/...".
         XCTAssertEqual(ServerURL.normalized("https://example.com/")?.absoluteString, "https://example.com")
         XCTAssertEqual(ServerURL.normalized("https://example.com///")?.absoluteString, "https://example.com")
     }
@@ -88,5 +88,30 @@ final class ServerURLTests: XCTestCase {
     func testNumericTLDIsRejected() {
         // Distinct from a bare IPv4, which is allowed above.
         XCTAssertNil(ServerURL.normalized("example.123"))
+    }
+
+    // MARK: - Custom proxy headers on redirects
+
+    func testSameOriginRedirectKeepsProxyHeaders() throws {
+        let headers = try ProxyHeaders(validating: [.init(name: "X-Proxy-Token", value: "secret")])
+        let original = try XCTUnwrap(ServerURL.normalized("https://vikunja.example.com"))
+        let redirected = try XCTUnwrap(URL(string: "https://VIKUNJA.example.com:443/api/v2/info"))
+
+        let request = URLRequest(url: redirected).vikunjaRedirect(from: original, proxyHeaders: headers)
+
+        XCTAssertEqual(request?.value(forHTTPHeaderField: "X-Proxy-Token"), "secret")
+    }
+
+    func testRedirectCannotSendProxyHeadersToADifferentOrigin() throws {
+        let headers = try ProxyHeaders(validating: [.init(name: "X-Proxy-Token", value: "secret")])
+        let original = try XCTUnwrap(ServerURL.normalized("https://vikunja.example.com"))
+        for target in [
+            "https://other.example.com",
+            "https://vikunja.example.com:8443",
+            "http://vikunja.example.com",
+        ] {
+            let url = try XCTUnwrap(URL(string: target))
+            XCTAssertNil(URLRequest(url: url).vikunjaRedirect(from: original, proxyHeaders: headers), target)
+        }
     }
 }

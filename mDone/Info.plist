@@ -22,6 +22,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>MDoneAppGroup</key>
 	<string>$(MDONE_APP_GROUP)</string>
+	<key>MDoneWidgetURLScheme</key>
+	<string>$(MDONE_WIDGET_URL_SCHEME)</string>
 	<key>CFBundleIconName</key>
 	<string>AppIcon</string>
 	<key>LSRequiresIPhoneOS</key>
@@ -70,6 +72,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>mdone</string>
+				<string>$(MDONE_WIDGET_URL_SCHEME)</string>
 			</array>
 		</dict>
 	</array>

@@ -85,7 +85,7 @@ done
 
 echo "==> waiting for Vikunja"
 for _ in $(seq 1 60); do
-    curl -sf -m 2 "https://vikunja.${DEV_BASE}:8443/api/v1/info" >/dev/null 2>&1 && break
+    curl -sf -m 2 "https://vikunja.${DEV_BASE}:8443/api/v2/info" >/dev/null 2>&1 && break
     sleep 1
 done
 
@@ -99,8 +99,8 @@ else
 fi
 
 echo
-echo "==> /api/v1/info auth block"
-curl -s "https://vikunja.${DEV_BASE}:8443/api/v1/info" \
+echo "==> /api/v2/info auth block"
+curl -s "https://vikunja.${DEV_BASE}:8443/api/v2/info" \
     | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["auth"], indent=2))'
 echo
 echo "Vikunja:  https://vikunja.${DEV_BASE}:8443"

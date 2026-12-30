@@ -197,15 +197,16 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(HTTPMethod.PATCH.rawValue, "PATCH")
     }
 
-    /// v1 is kept for exactly two requests: the OIDC callback, which v2 does
-    /// not have, and the `/info` fallback for a server too old for v2.
-    func testLegacyPrefixIsV1AndOnlyTheOIDCCallbackAndInfoFallbackUseIt() {
+    /// v1 is kept for exactly one request: the `/info` fallback for a server
+    /// too old for v2. The OIDC callback moved to v2 with everything else.
+    func testLegacyPrefixIsV1AndOnlyTheInfoFallbackUsesIt() {
         XCTAssertEqual(VikunjaAPI.legacyBasePath, "/api/v1")
         XCTAssertEqual(VikunjaAPI.legacyPath("/info"), "/api/v1/info")
         XCTAssertEqual(Endpoint.legacyInfo.path, "/api/v1/info")
         XCTAssertEqual(Endpoint.legacyInfo.method, .GET)
         XCTAssertEqual(Endpoint.info.path, "/api/v2/info")
-        XCTAssertEqual(Endpoint.openIDCallback(provider: "authelia").path, "/api/v1/auth/openid/authelia/callback")
+        XCTAssertEqual(Endpoint.openIDCallback(provider: "authelia").path, "/api/v2/auth/openid/authelia/callback")
+        XCTAssertEqual(Endpoint.openIDCallback(provider: "authelia").method, .POST)
         XCTAssertEqual(Endpoint.login.path, "/api/v2/login")
         XCTAssertEqual(Endpoint.refreshToken.path, "/api/v2/user/token/refresh")
     }

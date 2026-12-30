@@ -7,6 +7,7 @@ actor APIClient {
     private var serverURL: String?
     private var apiToken: String?
     private var refreshToken: String?
+    private var draftProxyHeaders: ProxyHeaders?
     private var isJWTSession: Bool = false
 
     /// Whether a request is currently being retried after a transient failure.
@@ -46,6 +47,11 @@ actor APIClient {
     /// API-token session, or refresh itself returned 401). Callers should
     /// clear the session and present the login screen.
     private var onSessionExpired: (@Sendable () -> Void)?
+
+    /// Reads the token pair the widget shares (`SharedTokenStore`). The widget
+    /// renews the JWT on its own and Vikunja rotates the refresh cookie each
+    /// time, so the copy held here can go stale while the app is suspended.
+    private var storedSession: (@Sendable () -> (token: String?, refreshToken: String?))?
 
     /// Deduplicates concurrent refresh attempts. The first 401-handler kicks
     /// off the refresh; subsequent handlers `await` the same task instead of
@@ -102,10 +108,16 @@ actor APIClient {
         encoder.dateEncodingStrategy = .iso8601
     }
 
-    func configure(serverURL: String, token: String, refreshToken: String? = nil) {
+    func configure(
+        serverURL: String,
+        token: String,
+        refreshToken: String? = nil,
+        proxyHeaders: ProxyHeaders? = nil
+    ) {
         self.serverURL = serverURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         apiToken = token
         self.refreshToken = refreshToken
+        draftProxyHeaders = proxyHeaders
         isJWTSession = JWTHelpers.isJWT(token)
     }
 
@@ -113,6 +125,7 @@ actor APIClient {
         serverURL = nil
         apiToken = nil
         refreshToken = nil
+        draftProxyHeaders = nil
         isJWTSession = false
     }
 
@@ -122,6 +135,10 @@ actor APIClient {
 
     func setOnSessionExpired(_ handler: @Sendable @escaping () -> Void) {
         onSessionExpired = handler
+    }
+
+    func setStoredSessionProvider(_ provider: @Sendable @escaping () -> (token: String?, refreshToken: String?)) {
+        storedSession = provider
     }
 
     /// Test/inspection hook for the currently stored refresh token.
@@ -203,11 +220,15 @@ actor APIClient {
     /// Performs an HTTP request with exponential backoff retry for transient failures.
     /// Returns the raw `(Data, HTTPURLResponse)` from the successful attempt.
     private func performRequest(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        guard let serverURL else { throw NetworkError.invalidURL }
+        let proxyHeaders = draftProxyHeaders
         var lastError: Error?
 
         for attempt in 0 ... maxRetries {
             do {
-                let (data, response) = try await session.data(for: request)
+                let (data, response) = try await request.vikunjaData(
+                    using: session, serverURL: serverURL, proxyHeaders: proxyHeaders
+                )
 
                 guard let httpResponse = response as? HTTPURLResponse else {
                     throw NetworkError.unknown(URLError(.badServerResponse))
@@ -449,6 +470,65 @@ actor APIClient {
     ///   `executeWithRefresh` can distinguish "session is dead" from "network
     ///   hiccup" and avoid bouncing users to login over a momentary outage.
     private func performRefresh() async throws {
+        // Spend the newest cookie: the widget may have rotated the one we hold.
+        if let stored = storedSession?().refreshToken {
+            refreshToken = stored
+        }
+        let sentRefreshToken = refreshToken
+        let failedToken = apiToken
+        do {
+            try await requestRefresh()
+        } catch {
+            // Losing a race with the widget for the cookie: Vikunja answers 401
+            // when the widget spent it first, and 500 when both arrive at once
+            // (seen on 2.9.1). The widget stores the new pair once its response
+            // lands, so adopt that rather than reporting either. A transport
+            // failure is not a lost race and goes straight back.
+            guard Self.mayHaveLostRefreshRace(error),
+                  let stored = await rotatedStoredSession(replacing: sentRefreshToken, failedToken: failedToken)
+            else { throw error }
+            apiToken = stored.token
+            refreshToken = stored.refreshToken
+            isJWTSession = JWTHelpers.isJWT(stored.token)
+        }
+    }
+
+    private static func mayHaveLostRefreshRace(_ error: Error) -> Bool {
+        switch error {
+        case NetworkError.unauthorized: true
+        case let NetworkError.serverError(statusCode, _): (500 ... 599).contains(statusCode)
+        default: false
+        }
+    }
+
+    /// Waits briefly for the widget to store the pair it won a refresh race
+    /// with: the server rejects the loser before the winner has decoded its
+    /// response and written the keychain.
+    ///
+    /// Both halves must have moved on: a new cookie beside the JWT that just
+    /// failed is a pair caught mid-write, not one to adopt.
+    private func rotatedStoredSession(
+        replacing sent: String?, failedToken: String?
+    ) async -> (token: String, refreshToken: String)? {
+        guard let storedSession else { return nil }
+        for attempt in 0 ..< Self.storedSessionPolls {
+            if attempt > 0 {
+                try? await Task.sleep(nanoseconds: Self.storedSessionPollInterval)
+            }
+            let stored = storedSession()
+            if let token = stored.token, token != failedToken,
+               let rotated = stored.refreshToken, rotated != sent
+            {
+                return (token, rotated)
+            }
+        }
+        return nil
+    }
+
+    private static let storedSessionPolls = 4
+    private static let storedSessionPollInterval: UInt64 = 300_000_000
+
+    private func requestRefresh() async throws {
         guard let serverURL,
               let refreshToken,
               let url = URL(string: serverURL + Endpoint.refreshToken.path)
@@ -460,6 +540,9 @@ actor APIClient {
         request.httpMethod = Endpoint.refreshToken.method.rawValue
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("\(Self.refreshCookieName)=\(refreshToken)", forHTTPHeaderField: "Cookie")
+        // The cookie comes from the keychain; the widget rotates it too, so
+        // this process's cookie jar can hold one that is already spent.
+        request.httpShouldHandleCookies = false
 
         // URLErrors mean transport failure — wrap them as NetworkError so
         // callers see a consistent type, but keep them out of `.unauthorized`
@@ -467,7 +550,9 @@ actor APIClient {
         // hiccup" and avoids bouncing the user to login over a momentary blip.
         let (data, response): (Data, URLResponse)
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await request.vikunjaData(
+                using: session, serverURL: serverURL, proxyHeaders: draftProxyHeaders
+            )
         } catch let urlError as URLError {
             if urlError.code == .notConnectedToInternet {
                 throw NetworkError.networkUnavailable

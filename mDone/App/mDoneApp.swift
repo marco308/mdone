@@ -154,7 +154,7 @@ struct mDoneApp: App {
             if presentation.receive(url, serverURL: AuthService.shared.getServerURL()) {
                 return
             }
-            guard url.scheme == TaskDeepLink.scheme else { return }
+            guard MDoneWidgetLinks.accepts(url) else { return }
             switch url.host {
             case "focus":
                 if focusManager.currentSession != nil {
@@ -162,6 +162,8 @@ struct mDoneApp: App {
                 }
             case "create":
                 appState.quickAddTrigger = UUID()
+            case "widget-list":
+                appState.widgetListToOpen = MDoneWidgetLinks.source(from: url)
             default:
                 break
             }
@@ -173,7 +175,7 @@ struct mDoneApp: App {
             if presentation.receive(url, serverURL: AuthService.shared.getServerURL()) {
                 return
             }
-            guard url.scheme == TaskDeepLink.scheme, url.host == "create" else { return }
+            guard MDoneWidgetLinks.accepts(url), url.host == "create" else { return }
             appState.quickAddTrigger = UUID()
         }
         // Hand the URL to the open window instead of letting WindowGroup

@@ -95,8 +95,8 @@ enum SharedKeys {
 enum VikunjaAPI {
     static let basePath = "/api/v2"
 
-    /// The older API, still served next to v2. Only for the few things v2
-    /// cannot do: see `legacyPath`.
+    /// The older API, still served next to v2. Only for what v2 cannot do:
+    /// see `legacyPath`.
     static let legacyBasePath = "/api/v1"
 
     /// The full path of an API route: `path("/tasks/1")` is `/api/v2/tasks/1`.
@@ -104,9 +104,9 @@ enum VikunjaAPI {
         basePath + route
     }
 
-    /// The v1 path of a route. Two callers, both deliberate: the OIDC login
-    /// callback, which v2 does not have (checked up to Vikunja 2.8.0), and the
-    /// `/info` fallback that reads the version of a server too old for v2.
+    /// The v1 path of a route. One caller, deliberate: the `/info` fallback
+    /// that reads the version of a server too old for v2, so the app can say
+    /// "update your server" instead of failing with a 404.
     static func legacyPath(_ route: String) -> String {
         legacyBasePath + route
     }

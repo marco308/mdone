@@ -1,7 +1,7 @@
 import XCTest
 @testable import mDone
 
-/// Decoding of `GET /api/v1/info` and the rules that turn it into a setup
+/// Decoding of `GET /api/v2/info` and the rules that turn it into a setup
 /// screen, for issue #153.
 ///
 /// The JSON here is copied from a real Vikunja v2.4.0 with Authelia in front of
@@ -133,7 +133,7 @@ final class AuthOptionsTests: XCTestCase {
 
     func testLocalAuthDisabledHidesCredentials() throws {
         // The SSO-only case. Leaving the fields visible is not merely untidy:
-        // POST /api/v1/login returns 404 on such a server, so the user gets
+        // POST /api/v2/login returns 404 on such a server, so the user gets
         // "Not Found" rather than anything actionable.
         let info = try decode("""
         {

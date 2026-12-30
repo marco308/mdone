@@ -26,8 +26,21 @@ final class AppState {
     var activeError: NetworkError?
 
     var tasks: [VTask] = [] {
-        didSet { listRevision &+= 1 }
+        didSet {
+            listRevision &+= 1
+            if !mergingBoardRead {
+                boardRevision &+= 1
+            }
+        }
     }
+
+    /// Bumped by every change to `tasks` except a board's own read (see
+    /// `fetchBuckets`). A board keeps its columns in local state, so it
+    /// watches this to reload after a refresh, a live-refresh tick that found
+    /// something, or an edit made in a detail pane, sheet or another window.
+    /// Without the exception every board read would set off the next one.
+    private(set) var boardRevision: UInt64 = 0
+    @ObservationIgnored private var mergingBoardRead = false
 
     var projects: [Project] = []
     /// Archived projects, loaded on demand for the Archived view. Kept separate
@@ -36,6 +49,15 @@ final class AppState {
     var labels: [VLabel] = []
     var notifications: [VNotification] = []
     var selectedProject: Project?
+    var widgetListToOpen: WidgetListSource?
+
+    /// `project` as last read from the server. A project opened from the cache
+    /// has no `views`, without which it shows no board and a saved filter shows
+    /// no tasks, so a screen that stays open has to pick up the full copy.
+    func latest(_ project: Project) -> Project {
+        guard let current = projects.first(where: { $0.id == project.id }) else { return project }
+        return current.views == nil && project.views != nil ? project : current
+    }
 
     /// IDs of parent projects the user has collapsed in the sidebar / project
     /// list. Projects expand by default (absent here = expanded). Persisted to
@@ -276,6 +298,11 @@ final class AppState {
                 AuthService.shared.saveRefreshToken(refreshToken)
             }
         }
+        // The widget renews the JWT on its own and rotates the cookie when it
+        // does, so the client re-reads the shared pair before refreshing.
+        await APIClient.shared.setStoredSessionProvider {
+            (SharedTokenStore.get(), SharedTokenStore.getRefreshToken())
+        }
         await APIClient.shared.setOnSessionExpired { [weak self] in
             Task { @MainActor [weak self] in
                 await self?.expireSession()
@@ -446,11 +473,12 @@ final class AppState {
             // Sync credentials to the widget extension: server URL via the App
             // Group UserDefaults (non-sensitive), token via the shared keychain
             // item — never the defaults, which are cleartext on disk.
-            if let serverURL = authService.getServerURL(),
-               let token = authService.getToken()
-            {
+            if let serverURL = authService.getServerURL() {
                 SharedKeys.sharedDefaults.set(serverURL, forKey: SharedKeys.serverURLKey)
-                SharedTokenStore.save(token)
+                // Builds before the widget renewed its own JWT kept the
+                // refresh cookie private. Fill in only what is missing, never
+                // over a pair the widget may have rotated.
+                authService.shareCredentialsIfMissing()
             }
         }
         isAuthenticated = authenticated
@@ -520,8 +548,8 @@ final class AppState {
     }
 
     @MainActor
-    func login(serverURL: String, token: String) async throws {
-        try await completeLogin(serverURL: serverURL, using: .apiToken(token))
+    func login(serverURL: String, token: String, proxyHeaders: ProxyHeaders = .empty) async throws {
+        try await completeLogin(serverURL: serverURL, proxyHeaders: proxyHeaders, using: .apiToken(token))
     }
 
     /// Signs in with a username and password, plus the account's two-factor
@@ -533,10 +561,12 @@ final class AppState {
         serverURL: String,
         username: String,
         password: String,
-        totpPasscode: String? = nil
+        totpPasscode: String? = nil,
+        proxyHeaders: ProxyHeaders = .empty
     ) async throws {
         try await completeLogin(
             serverURL: serverURL,
+            proxyHeaders: proxyHeaders,
             using: .credentials(username: username, password: password, totpPasscode: totpPasscode)
         )
     }
@@ -546,9 +576,16 @@ final class AppState {
     /// The `state` check has already happened in `OIDCLogin.parseCallback`; by
     /// the time a code reaches here it belongs to a session this app started.
     @MainActor
-    func loginWithOIDC(serverURL: String, provider: String, code: String, redirectURI: String) async throws {
+    func loginWithOIDC(
+        serverURL: String,
+        provider: String,
+        code: String,
+        redirectURI: String,
+        proxyHeaders: ProxyHeaders = .empty
+    ) async throws {
         try await completeLogin(
             serverURL: serverURL,
+            proxyHeaders: proxyHeaders,
             using: .oidc(provider: provider, code: code, redirectURI: redirectURI)
         )
     }
@@ -559,7 +596,7 @@ final class AppState {
     /// `isLoading` is set and cleared here rather than in the callers, so a
     /// throw from any of them still clears the spinner.
     @MainActor
-    private func completeLogin(serverURL: String, using method: LoginMethod) async throws {
+    private func completeLogin(serverURL: String, proxyHeaders: ProxyHeaders, using method: LoginMethod) async throws {
         isLoading = true
         // A reset, not a message. The setup screen shows its own error from the
         // thrown value; assigning here too would show the user the same thing
@@ -567,25 +604,29 @@ final class AppState {
         errorMessage = nil
         defer { isLoading = false }
 
-        // Must happen before any traffic. If a login request 401s with no
-        // handlers installed, notifySessionExpired() fires into a nil handler
-        // and the failure is swallowed. See registerAPIClientHandlers().
         await registerAPIClientHandlers()
 
         let url = serverURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        try await requireSupportedServer(url)
-        let (token, refreshToken) = try await obtainToken(serverURL: url, using: method)
+        try await requireSupportedServer(url, proxyHeaders: proxyHeaders)
+        let loginClient = APIClient()
+        await loginClient.configure(serverURL: url, token: "", proxyHeaders: proxyHeaders)
+        let (token, refreshToken) = try await obtainToken(using: method, client: loginClient)
 
         // Configure with the token plus any refresh cookie, so ordinary
         // requests and the 401 retry path both have what they need.
-        await APIClient.shared.configure(serverURL: url, token: token, refreshToken: refreshToken)
+        await loginClient.configure(
+            serverURL: url,
+            token: token,
+            refreshToken: refreshToken,
+            proxyHeaders: proxyHeaders
+        )
 
         // Validate by fetching projects: works with both JWT and API tokens.
         // One page is enough to prove the credentials are good; the full
         // paginated list is loaded by refreshAll().
         let projects: [Project]
         do {
-            projects = try await APIClient.shared.fetchList(Endpoint.projects())
+            projects = try await loginClient.fetchList(Endpoint.projects())
         } catch let NetworkError.serverError(statusCode, _) where statusCode == 404 {
             throw NetworkError.serverTooOld(version: nil)
         }
@@ -593,14 +634,22 @@ final class AppState {
         print("[mDone] Validation OK - got \(projects.count) projects")
         #endif
 
+        let accessToken = await loginClient.currentToken() ?? token
+        let currentRefreshToken = await loginClient.currentRefreshToken()
+        try SharedProxyHeaderStore.save(proxyHeaders, for: url)
         // Goes through AuthService, never the keychain directly: saveToken also
         // mirrors into SharedTokenStore and saveServerURL into the app group,
         // which is how the widgets stay signed in.
         authService.saveServerURL(url)
-        authService.saveToken(token)
-        if let refreshToken {
-            authService.saveRefreshToken(refreshToken)
+        authService.saveToken(accessToken)
+        if let currentRefreshToken {
+            authService.saveRefreshToken(currentRefreshToken)
+        } else {
+            // An API-token login has no cookie. Drop one left by an earlier
+            // session so neither the app nor the widget tries to spend it.
+            authService.deleteRefreshToken()
         }
+        await APIClient.shared.configure(serverURL: url, token: accessToken, refreshToken: currentRefreshToken)
         isAuthenticated = true
     }
 
@@ -613,9 +662,9 @@ final class AppState {
     /// validation fetch in `completeLogin`. A 404 from `/login` itself proves
     /// nothing: a server with local sign-in disabled answers the same way.
     @MainActor
-    private func requireSupportedServer(_ serverURL: String) async throws {
+    private func requireSupportedServer(_ serverURL: String, proxyHeaders: ProxyHeaders) async throws {
         guard let url = URL(string: serverURL),
-              let info = try? await serverInfoService.fetch(from: url),
+              let info = try? await serverInfoService.fetch(from: url, proxyHeaders: proxyHeaders),
               let version = info.version.flatMap(VikunjaVersion.init),
               version < .minimumSupported
         else { return }
@@ -625,8 +674,8 @@ final class AppState {
     /// The only part that differs per login method.
     @MainActor
     private func obtainToken(
-        serverURL: String,
-        using method: LoginMethod
+        using method: LoginMethod,
+        client: APIClient
     ) async throws -> (token: String, refreshToken: String?) {
         switch method {
         case let .apiToken(token):
@@ -637,25 +686,23 @@ final class AppState {
             return (token, nil)
 
         case let .credentials(username, password, totpPasscode):
-            await APIClient.shared.configure(serverURL: serverURL, token: "")
             do {
-                let response: LoginResponse = try await APIClient.shared.send(
+                let response: LoginResponse = try await client.send(
                     Endpoint.login,
                     body: LoginRequest(username: username, password: password, totpPasscode: totpPasscode)
                 )
-                return await (response.token, APIClient.shared.currentRefreshToken())
+                return await (response.token, client.currentRefreshToken())
             } catch let error as NetworkError {
                 // Vikunja cannot tell a missing passcode from a wrong one; we can.
                 throw error.forCredentialLogin(sentPasscode: totpPasscode != nil)
             }
 
         case let .oidc(provider, code, redirectURI):
-            await APIClient.shared.configure(serverURL: serverURL, token: "")
-            let response: LoginResponse = try await APIClient.shared.send(
+            let response: LoginResponse = try await client.send(
                 Endpoint.openIDCallback(provider: provider),
                 body: OIDCCallbackRequest(code: code, redirectUrl: redirectURI)
             )
-            return await (response.token, APIClient.shared.currentRefreshToken())
+            return await (response.token, client.currentRefreshToken())
         }
     }
 
@@ -832,7 +879,8 @@ final class AppState {
             #endif
 
             await refreshCachedProjectOrders()
-            await loadCurrentUserIfNeeded()
+            // A widget can be configured even with Team features turned off.
+            await loadSignedInUserIfNeeded()
 
             errorMessage = nil
             activeError = nil
@@ -2474,6 +2522,9 @@ final class AppState {
             let buckets = try await projectService.fetchBuckets(projectId: project.id, viewId: viewId)
             // Merge any embedded tasks into the global task list so edits made on
             // the board (e.g. completing a task) stay consistent with list views.
+            // This is the board's own read, so it must not tell boards to reload.
+            mergingBoardRead = true
+            defer { mergingBoardRead = false }
             for task in buckets.flatMap({ $0.tasks ?? [] }) {
                 if let index = tasks.firstIndex(where: { $0.id == task.id }) {
                     tasks[index] = task
@@ -3076,5 +3127,24 @@ final class AppState {
         )
 
         WidgetDataProvider.shared.cacheWidgetData(widgetData)
+
+        if let server = authService.getServerURL(), let currentUser {
+            let scope = WidgetListSource.accountScope(serverURL: server, userID: currentUser.id)
+            let projectSources = projects.compactMap { project -> WidgetListSource? in
+                // Both read through the list view, so one without it is left out.
+                guard project.listViewId != nil, project.id > 0 || project.id < Project.favoritesId
+                else { return nil }
+                return WidgetListSource(
+                    scope: scope, kind: project.id < 0 ? .savedFilter : .project,
+                    itemID: project.id, title: project.title, viewID: project.listViewId
+                )
+            }
+            let labelSources = labels.map { label in
+                WidgetListSource(
+                    scope: scope, kind: .label, itemID: label.id, title: label.title, viewID: nil
+                )
+            }
+            FilteredWidgetStore.publish(projectSources + labelSources)
+        }
     }
 }

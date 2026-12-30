@@ -44,9 +44,10 @@ struct Endpoint {
     /// Exchanges an OIDC authorization code for a Vikunja JWT. `provider` is
     /// the provider `key` from `/info`, not its display name.
     ///
-    /// This is the one request still made to the v1 API: v2 has no OIDC
-    /// callback (checked against Vikunja 2.4.0 and 2.8.0). The JWT it returns
-    /// works on v2 like any other.
+    /// v2 has served this since 2.4.0, but registers it only while OpenID is
+    /// enabled on the server, so it is missing from the `openapi.json` of a
+    /// server without OIDC. That is why it was once thought to be v1-only.
+    /// It answers like the password login: `{token}` and the refresh cookie.
     ///
     /// The key is percent-encoded because it comes from the server rather than
     /// from us, and `APIClient.buildRequest` concatenates paths and calls
@@ -54,10 +55,7 @@ struct Endpoint {
     /// would move this POST to a different path, and this is the request that
     /// carries the authorization code.
     static func openIDCallback(provider: String) -> Endpoint {
-        Endpoint(
-            path: VikunjaAPI.legacyPath("/auth/openid/\(pathSegment(provider))/callback"),
-            method: .POST
-        )
+        Endpoint(api: "/auth/openid/\(pathSegment(provider))/callback", method: .POST)
     }
 
     /// Percent-encodes a single path segment. Deliberately narrower than

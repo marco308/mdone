@@ -70,15 +70,18 @@ identity_providers:
           - 'https://vikunja.example.com/auth/openid/authelia'
           - 'mdone://oidc-callback'
         scopes: ['openid', 'profile', 'email']
-        token_endpoint_auth_method: 'client_secret_post'
+        token_endpoint_auth_method: 'client_secret_basic'
 ```
+
+Vikunja sends its client secret to the token endpoint with HTTP Basic, so the client has to allow `client_secret_basic`. Other identity providers call this "client secret basic" or "HTTP Basic" client authentication.
 
 Then, in mDone, enter your server address. A **Continue with \<provider name\>** button appears below the password form. If your server has password login turned off, the button is the only way in.
 
 **If it doesn't work:**
 
-- **No button:** mDone shows one only when `/api/v1/info` lists a provider. Open `https://<your-vikunja>/api/v1/info` and check that `auth.openid_connect` has `"enabled": true` and a non-null `providers`. Vikunja expects `providers` as a map keyed by provider name, not a list. The list form, which older guides show, leaves `providers` as `null` without a clear error.
+- **No button:** mDone shows one only when `/api/v2/info` lists a provider. Open `https://<your-vikunja>/api/v2/info` and check that `auth.openid_connect` has `"enabled": true` and a non-null `providers`. Vikunja expects `providers` as a map keyed by provider name, not a list. The list form, which older guides show, leaves `providers` as `null` without a clear error.
 - **The provider shows an error page about the redirect URI, or the sign-in never returns to the app:** `mdone://oidc-callback` is missing from the client's redirect URIs, or is spelled differently.
+- **You sign in at the provider and get back to the app, but sign-in fails:** Vikunja could not exchange the code with your provider (its log says "Could not authenticate against third party"). The usual cause is the client's token endpoint authentication method: it must allow `client_secret_basic`. Your provider's log names the method it expected (Authelia logs `invalid_client`).
 - **You land in a new, empty account:** by default Vikunja creates a separate user for an SSO login rather than reusing an existing password account with the same name. If you already have an account with your tasks in it, see the `emailfallback` and `usernamefallback` provider options in [Vikunja's config docs](https://vikunja.io/docs/config-options/) **before** you sign in with SSO for the first time.
 
 ## Building from Source

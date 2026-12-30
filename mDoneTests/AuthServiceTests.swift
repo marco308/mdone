@@ -20,6 +20,33 @@ final class AuthServiceTests: XCTestCase {
         super.tearDown()
     }
 
+    /// The launch migration only fills an empty shared store. The widget may
+    /// have rotated the shared pair, and writing the private copy back over it
+    /// would hand both sides a spent cookie.
+    func testSharingCredentialsNeverOverwritesTheSharedPair() {
+        svc.saveToken("jwt-private")
+        svc.saveRefreshToken("cookie-private")
+        SharedTokenStore.save("jwt-widget")
+        SharedTokenStore.saveRefreshToken("cookie-widget")
+
+        svc.shareCredentialsIfMissing()
+
+        XCTAssertEqual(SharedTokenStore.get(), "jwt-widget")
+        XCTAssertEqual(SharedTokenStore.getRefreshToken(), "cookie-widget")
+    }
+
+    func testSharingCredentialsFillsAMissingSharedPair() {
+        svc.saveToken("jwt-private")
+        svc.saveRefreshToken("cookie-private")
+        SharedTokenStore.delete()
+        SharedTokenStore.deleteRefreshToken()
+
+        svc.shareCredentialsIfMissing()
+
+        XCTAssertEqual(SharedTokenStore.get(), "jwt-private")
+        XCTAssertEqual(SharedTokenStore.getRefreshToken(), "cookie-private")
+    }
+
     func testTokenRoundTrip() {
         svc.saveToken("jwt-abc")
         XCTAssertEqual(svc.getToken(), "jwt-abc")
@@ -77,6 +104,31 @@ final class AuthServiceTests: XCTestCase {
         XCTAssertNil(svc.getServerURL())
         XCTAssertNil(svc.getToken())
         XCTAssertNil(svc.getRefreshToken())
+    }
+
+    func testProxyHeadersStayWithTheirServerUntilLogout() throws {
+        let url = "https://example.com/vikunja"
+        let headers = try ProxyHeaders(validating: [.init(name: "X-Proxy-ID", value: "abc")])
+        try SharedProxyHeaderStore.save(headers, for: url)
+
+        svc.clearSession()
+
+        XCTAssertEqual(SharedProxyHeaderStore.get(for: url), headers)
+        XCTAssertEqual(SharedProxyHeaderStore.get(for: "https://example.com/other"), .empty)
+
+        svc.clearAll()
+
+        XCTAssertEqual(SharedProxyHeaderStore.get(for: url), .empty)
+    }
+
+    func testSavingAnEmptyHeaderListClearsThePreviousHeaders() throws {
+        let url = "https://example.com"
+        let headers = try ProxyHeaders(validating: [.init(name: "X-Proxy-ID", value: "abc")])
+        try SharedProxyHeaderStore.save(headers, for: url)
+
+        try SharedProxyHeaderStore.save(.empty, for: url)
+
+        XCTAssertEqual(SharedProxyHeaderStore.get(for: url), .empty)
     }
 
     func testIsAuthenticatedRequiresBothURLAndToken() {

@@ -109,7 +109,7 @@ jobs:
           mkdir -p data
           nohup ./vikunja > vikunja.log 2>&1 &
           for _ in $(seq 1 30); do
-            curl -fsS --max-time 2 http://localhost:3456/api/v1/info >/dev/null 2>&1 && break
+            curl -fsS --max-time 2 http://localhost:3456/api/v2/info >/dev/null 2>&1 && break
             sleep 2
           done
 
@@ -118,7 +118,7 @@ jobs:
         # would otherwise skip itself and report a green nightly that tested
         # nothing.
         run: |
-          version=$(curl -fsS --max-time 5 http://localhost:3456/api/v1/info | jq -r .version)
+          version=$(curl -fsS --max-time 5 http://localhost:3456/api/v2/info | jq -r .version)
           echo "VIKUNJA_SERVER_VERSION=$version" >> "$GITHUB_ENV"
           echo "Matrix entry \`${{ matrix.vikunja }}\` resolved to release \`$VIKUNJA_RELEASE_TAG\`, server reports \`$version\`" >> "$GITHUB_STEP_SUMMARY"
 

@@ -49,6 +49,10 @@ settings:
     MDONE_BUNDLE_ID: "$(MDONE_BUNDLE_PREFIX).app"
     MDONE_APP_GROUP: "group.$(MDONE_BUNDLE_ID)"
     MDONE_DISPLAY_NAME: mDone
+    # The scheme of the links the widgets and Live Activity open, so a second
+    # build beside mDone opens itself. Widget links only: the app also
+    # registers mdone for the OIDC callback and accepts both.
+    MDONE_WIDGET_URL_SCHEME: mdone
   configs:
     Debug:
       MDONE_BUNDLE_ID: "$(MDONE_BUNDLE_PREFIX).app.dev"
@@ -185,6 +189,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # Read by StorageScope.appGroupID. Same key in mDone/Info.plist.
         MDoneAppGroup: $(MDONE_APP_GROUP)
+        MDoneWidgetURLScheme: $(MDONE_WIDGET_URL_SCHEME)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
@@ -216,6 +221,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # Read by StorageScope.appGroupID. Same key in mDone/Info.plist.
         MDoneAppGroup: $(MDONE_APP_GROUP)
+        MDoneWidgetURLScheme: $(MDONE_WIDGET_URL_SCHEME)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

@@ -14,7 +14,7 @@ Vikunja ships two parallel HTTP APIs.
 
 | API | Base path | Status |
 |-----|-----------|--------|
-| v1 | `/api/v1` | Still served, on a sunset path. mDone uses it for one request: the OIDC login callback. |
+| v1 | `/api/v1` | Still served, on a sunset path. mDone uses it for one request: the `/info` fallback for a server too old for v2. |
 | v2 | `/api/v2` | Added in Vikunja 2.4.0 (2026-07-19). What mDone calls. |
 
 The prefix is named once, in `VikunjaAPI` (`mDoneShared/SharedConstants.swift`). v2 is documented by
@@ -44,6 +44,9 @@ Things that did **not** change, each checked on a live server:
   `APIError` reads `detail` and falls back to `message`.
 - TOTP login: a missing or wrong passcode is still 412 with `code` 1017. A wrong password is still
   403 with `code` 1011.
+- Routes that depend on a server feature are registered only while it is on, and are then missing
+  from that server's `openapi.json` too. The OIDC callback is one: it was wrongly listed here as
+  v1-only until 2026-12, after a check against a server without OIDC. Probe with the feature enabled.
 - The refresh cookie: `POST /api/v2/login` sets `vikunja_refresh_token` with
   `Path=/api/v1/user/token/refresh`, and `POST /api/v2/user/token/refresh` accepts it. mDone sends
   the cookie by hand, so the path attribute does not matter to it.
@@ -63,7 +66,7 @@ Things that did **not** change, each checked on a live server:
 | Instance info | GET | `/info` | Unauthenticated. On 404 the app asks `/api/v1/info` once, to read the version of a server too old for v2. |
 | Password login | POST | `/login` | Local and LDAP accounts alike: see "LDAP sign-in". 404 only when local sign-in and LDAP are both off. |
 | Refresh JWT | POST | `/user/token/refresh` | Takes the refresh cookie, not a Bearer token. |
-| OIDC callback | POST | **`/api/v1`**`/auth/openid/{provider}/callback` | Not in v2 as of 2.8.0. The JWT it returns works on v2. |
+| OIDC callback | POST | `/auth/openid/{provider}/callback` | Registered only while OpenID is enabled, so a server without OIDC leaves it out of its `openapi.json`. Answers like `/login`: `{token}` and the refresh cookie. A rejected code is 400 problem+json. Checked on 2.5.0 and 2.8.0 with `scripts/dev-oidc-smoke.sh`. |
 | Current user | GET | `/user` | |
 | Projects | GET | `/projects` | Paginated. `is_archived=true` returns active and archived. |
 | Project | GET / POST / PUT / DELETE | `/projects`, `/projects/{id}` | |
