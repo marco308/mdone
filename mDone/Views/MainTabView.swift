@@ -85,13 +85,19 @@ struct MainTabView: View {
         .onChange(of: appState.widgetListToOpen, initial: true) { _, source in
             guard let source else { return }
             appState.widgetListToOpen = nil
+            appState.projectIdToOpen = nil
             selectedTab = .projects
             // The tapped list wins over the startup project.
             startupProject.cancel()
             projectsPath = [.widgetList(source)]
         }
+        .onChange(of: appState.projectIdToOpen, initial: true) { _, id in
+            guard id != nil else { return }
+            Task { await openLinkedProject() }
+        }
         .onChange(of: appState.quickAddTrigger) { _, newValue in
             if newValue != nil {
+                appState.projectIdToOpen = nil
                 selectedTab = .inbox
             }
         }
@@ -234,6 +240,17 @@ struct MainTabView: View {
             projectsPath = [.project(project)]
         }
         startupProject.cancel()
+    }
+
+    /// Opens the project from a link or the Open Project action (#336), over
+    /// the startup project. Task sheets stay up: they may hold unsaved edits.
+    private func openLinkedProject() async {
+        guard let project = await appState.takeProjectToOpen() else { return }
+        showNotifications = false
+        focusManager.showFocusView = false
+        startupProject.replace(with: project)
+        selectedTab = .projects
+        projectsPath = [.project(project)]
     }
 
     /// Hardware-keyboard shortcuts (iPad with a keyboard, mainly). The buttons

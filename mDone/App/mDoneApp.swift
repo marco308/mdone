@@ -149,16 +149,26 @@ struct mDoneApp: App {
                 appState.quickAddTrigger = UUID()
             case "widget-list":
                 appState.widgetListToOpen = MDoneWidgetLinks.source(from: url)
+            case "project":
+                appState.projectIdToOpen = MDoneWidgetLinks.projectID(from: url)
             default:
                 break
             }
         }
         #elseif os(macOS)
         .onOpenURL { url in
-            // The widgets' Add Task links (#240). Focus has no Mac UI, so
-            // mdone://focus has nothing to open here.
-            guard MDoneWidgetLinks.accepts(url), url.host == "create" else { return }
-            appState.quickAddTrigger = UUID()
+            // The widgets' Add Task links (#240) and links to a project
+            // (#336). Focus has no Mac UI, so mdone://focus has nothing to
+            // open here.
+            guard MDoneWidgetLinks.accepts(url) else { return }
+            switch url.host {
+            case "create":
+                appState.quickAddTrigger = UUID()
+            case "project":
+                appState.projectIdToOpen = MDoneWidgetLinks.projectID(from: url)
+            default:
+                break
+            }
         }
         // Hand the URL to the open window instead of letting WindowGroup
         // spawn a second one for it.
