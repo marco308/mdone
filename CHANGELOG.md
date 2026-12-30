@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - Widgets keep their tasks up to date after you leave the app. Before, they stopped refreshing a few minutes later and kept showing the last tasks they loaded, and ticking a task off on a widget failed. Open mDone once after updating so the widgets can pick up your session.
 - A project's board now keeps up with changes: it reloads after a refresh, after you edit a task in its details, and when changes arrive from another device, instead of showing old cards until you reopen it. This applies on iPad too.
+- On the Mac, saved filters show their tasks every time you open mDone. The earlier fix only worked the first time you opened the app, and after that they went back to an empty list (#339).
 
 ## [1.26.0] - 2026-12-06
 
