@@ -23,6 +23,26 @@ struct LoginResponse: Codable {
     var token: String
 }
 
+/// Body of `POST /api/v2/tokens`. `expiresAt` is required: leaving it out, or
+/// sending the zero date, is a 422.
+struct APITokenCreateRequest: Encodable {
+    var title: String
+    var permissions: [String: [String]]
+    var expiresAt: Date
+}
+
+/// The only time the server reveals `token`.
+struct APITokenResponse: Decodable {
+    var id: Int64
+    var token: String
+}
+
+/// One row of `GET /api/v2/tokens`.
+struct APITokenSummary: Decodable {
+    var id: Int64
+    var title: String
+}
+
 /// Body of `POST /api/v2/auth/openid/{key}/callback`.
 ///
 /// `redirectUrl` becomes `redirect_url` through the client's

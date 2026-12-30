@@ -1,9 +1,11 @@
 import Foundation
 
 /// Renews the Vikunja JWT from the widget extension, so a widget keeps
-/// working while the app is not running. The JWT only lives for minutes;
-/// before this the widget had nothing to renew it with and asked the user to
-/// open the app every time it expired.
+/// working while the app is not running.
+///
+/// This is the fallback. Widgets normally use a token of their own
+/// (`WidgetToken`), which needs no renewing, and only get here when the app
+/// could not create one or the server no longer accepts it.
 ///
 /// The pair lives in `SharedTokenStore`, shared with the app. Vikunja rotates
 /// the refresh cookie on every use, so two things matter:
@@ -15,9 +17,10 @@ import Foundation
 ///
 /// This never deletes credentials: signing out is the app's call.
 ///
-/// One window cannot be closed: if the system kills the extension after the
-/// server has rotated the cookie but before the new one reaches the keychain,
-/// the cookie is lost for both processes and the user has to sign in again.
+/// One window cannot be closed here, and is why `WidgetToken` exists: if the
+/// system kills the extension after the server has rotated the cookie but
+/// before the new one reaches the keychain, the cookie is lost for both
+/// processes and the user has to sign in again.
 actor WidgetSessionRefresher {
     static let shared = WidgetSessionRefresher()
 

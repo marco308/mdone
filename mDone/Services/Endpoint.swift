@@ -66,6 +66,22 @@ struct Endpoint {
         return raw.addingPercentEncoding(withAllowedCharacters: safe) ?? ""
     }
 
+    // MARK: - API tokens
+
+    static func apiTokens(page: Int = 1, perPage: Int = 50) -> Endpoint {
+        Endpoint(api: "/tokens", queryItems: [
+            URLQueryItem(name: "page", value: "\(page)"),
+            URLQueryItem(name: "per_page", value: "\(perPage)"),
+        ])
+    }
+
+    static let createAPIToken = Endpoint(api: "/tokens", method: .POST)
+
+    /// Needs a login (JWT): an API token is refused, even for deleting itself.
+    static func deleteAPIToken(id: Int64) -> Endpoint {
+        Endpoint(api: "/tokens/\(id)", method: .DELETE)
+    }
+
     // MARK: - User
 
     static let currentUser = Endpoint(api: "/user")

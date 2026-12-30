@@ -89,11 +89,18 @@ enum SharedTokenStore {
         return migrateLegacyToken()
     }
 
-    static func saveKeychain(_ data: Data, for account: String) -> Bool {
-        var status = upsert(data, query: baseQuery(for: account))
+    /// `thisDeviceOnly` keeps the item out of a backup restored to another
+    /// device.
+    static func saveKeychain(_ data: Data, for account: String, thisDeviceOnly: Bool = false) -> Bool {
+        // AfterFirstUnlock so widget refreshes keep working after a reboot
+        // once the device has been unlocked; same policy as AuthService.
+        let accessible = thisDeviceOnly
+            ? kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            : kSecAttrAccessibleAfterFirstUnlock
+        var status = upsert(data, query: baseQuery(for: account), accessible: accessible)
         #if os(macOS)
         if status == errSecMissingEntitlement {
-            status = upsert(data, query: legacyMacQuery(for: account))
+            status = upsert(data, query: legacyMacQuery(for: account), accessible: accessible)
         } else if status == errSecSuccess {
             // The shared item landed, so the pre-#240 copy is now redundant.
             SecItemDelete(legacyMacQuery(for: account) as CFDictionary)
@@ -131,15 +138,13 @@ enum SharedTokenStore {
 
     /// Update-or-add so a failed write can never leave us with no token at
     /// all; the old item stays in place unless the new value lands.
-    private static func upsert(_ data: Data, query: [String: Any]) -> OSStatus {
+    private static func upsert(_ data: Data, query: [String: Any], accessible: CFString) -> OSStatus {
         let update: [String: Any] = [kSecValueData as String: data]
         var status = SecItemUpdate(query as CFDictionary, update as CFDictionary)
         if status == errSecItemNotFound {
             var addQuery = query
-            // AfterFirstUnlock so widget refreshes keep working after a reboot
-            // once the device has been unlocked; same policy as AuthService.
             addQuery[kSecValueData as String] = data
-            addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            addQuery[kSecAttrAccessible as String] = accessible
             status = SecItemAdd(addQuery as CFDictionary, nil)
         }
         return status

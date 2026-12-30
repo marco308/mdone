@@ -110,6 +110,32 @@ Checked on 2.8.0 (2026-11-15) against an lldap directory, using the dev stack in
 How the setup screen uses this: `AuthOptions` shows the username and password form when local sign-in
 or LDAP is on, and `credentialsHint` names the directory when LDAP is on.
 
+### API tokens for the widgets
+
+Checked on 2.5.0 and 2.8.0 (2026-12-30), with password and single sign-on (OIDC) sessions. Both
+versions and both kinds of session behave the same except where noted.
+
+| What | Method | Route | Notes |
+|---|---|---|---|
+| List | GET | `/tokens` | Never includes the token itself. |
+| Create | POST | `/tokens` | Body `{title, permissions, expires_at}`. The only answer that carries `token` (`tk_...`). |
+| Delete | DELETE | `/tokens/{id}` | 204, and the token stops working at once. Deleting it again is 404 on 2.8.0 and 403 on 2.5.0. |
+
+- Only a login (JWT) can manage tokens. An API token gets 401 on all three routes, so it cannot
+  delete itself. No permission exists that would allow it.
+- `expires_at` is required: leaving it out or sending the zero date is 422. There is no upper limit
+  (the year 9999 is accepted). Titles need not be unique.
+- An unknown permission is 400 with `code` 14002. `GET /routes` lists the names a server knows.
+- A route the token was not granted answers 401, exactly like a revoked or expired token (#178).
+- The widgets need `tasks: [read_all, update]` and `projects_views_tasks: [read_all]`. Lists of a
+  saved filter come through the project view route, so `filters`, `projects` and `labels` are not
+  needed. **2.5.0 also needs `tasks: read_one`** for `PATCH /tasks/{id}`, and answers 401 without it.
+  2.8.0 does not, but accepts it.
+
+`WidgetTokenService` creates one per device, named `mDone widgets (<device id>)`, valid for a year
+and renewed after half of that. It is deleted on sign-out, and any left over are deleted by title the
+next time that device creates one.
+
 ### Kanban paging
 
 Upstream describes `/buckets/tasks` as "not paginated". On 2.4.0 and 2.8.0 it still applies `page` and

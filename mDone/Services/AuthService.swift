@@ -111,6 +111,7 @@ actor AuthService {
     /// user-initiated logout.
     nonisolated func clearSession() {
         FilteredWidgetStore.clear()
+        WidgetTokenStore.delete()
         deleteToken()
         deleteRefreshToken()
     }
