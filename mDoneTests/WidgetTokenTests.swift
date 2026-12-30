@@ -24,6 +24,7 @@ final class WidgetTokenTests: XCTestCase {
     override func tearDown() async throws {
         MockURLProtocol.reset()
         auth.clearAll()
+        WidgetTokenStore.deleteDeviceID()
         SharedKeys.sharedDefaults.removeObject(forKey: SharedKeys.widgetDataKey)
         server = nil
         try await super.tearDown()
@@ -175,6 +176,20 @@ final class WidgetTokenTests: XCTestCase {
 
         XCTAssertEqual(WidgetTokenStore.get(), alive)
         XCTAssertNil(WidgetTokenStore.rejectedID)
+        XCTAssertTrue(server.createBodies.isEmpty)
+    }
+
+    /// Not knowing is no reason to throw a token away: the next refresh asks
+    /// again.
+    func testKeepsARefusedTokenWhenTheServerCannotBeAsked() async {
+        signIn()
+        let token = storeToken()
+        WidgetTokenStore.rejectedID = token.id
+        server.isUnreachable = true
+        await makeService().ensureToken()
+
+        XCTAssertEqual(WidgetTokenStore.get(), token)
+        XCTAssertEqual(WidgetTokenStore.rejectedID, token.id)
         XCTAssertTrue(server.createBodies.isEmpty)
     }
 

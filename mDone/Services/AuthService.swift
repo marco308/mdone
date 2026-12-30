@@ -20,6 +20,7 @@ actor AuthService {
         if StorageScope.isHostingUnitTests {
             clearSession()
             SharedProxyHeaderStore.delete()
+            WidgetTokenStore.deleteDeviceID()
         }
     }
 

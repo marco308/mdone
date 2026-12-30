@@ -68,4 +68,10 @@ enum WidgetTokenStore {
         let id = String(UUID().uuidString.prefix(8))
         return SharedTokenStore.saveKeychain(Data(id.utf8), for: deviceAccount, thisDeviceOnly: true) ? id : nil
     }
+
+    /// Only for the unit tests. One left in the keychain by an earlier build
+    /// makes macOS ask for permission to read it, which hangs the run.
+    static func deleteDeviceID() {
+        SharedTokenStore.deleteKeychain(for: deviceAccount)
+    }
 }
