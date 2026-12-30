@@ -86,14 +86,14 @@ actor WidgetTokenService {
             permissions: Self.permissions,
             expiresAt: Date().addingTimeInterval(Self.lifetime)
         )
-        guard let created: APITokenResponse = try? await session.client.send(Endpoint.createAPIToken, body: request)
+        guard let created: APITokenResponse = try? await session.client.send(Endpoint.createToken, body: request)
         else { return }
 
         let stored = generation == startedIn && WidgetTokenStore.save(WidgetToken(
             id: created.id, token: created.token, serverURL: serverURL, expiresAt: request.expiresAt
         ))
         guard stored else {
-            try? await session.client.delete(Endpoint.deleteAPIToken(id: created.id))
+            try? await session.client.delete(Endpoint.deleteToken(id: created.id))
             return
         }
         WidgetTokenStore.rejectedID = nil
@@ -157,10 +157,10 @@ actor WidgetTokenService {
 
     private func deleteTokens(in session: Session, except keptID: Int64?) async {
         guard let tokens: [APITokenSummary] = try? await session.client.fetchAllPages({ page, perPage in
-            Endpoint.apiTokens(page: page, perPage: perPage)
+            Endpoint.tokens(page: page, perPage: perPage)
         }) else { return }
         for token in tokens where token.title == session.title && token.id != keptID {
-            try? await session.client.delete(Endpoint.deleteAPIToken(id: token.id))
+            try? await session.client.delete(Endpoint.deleteToken(id: token.id))
         }
     }
 
