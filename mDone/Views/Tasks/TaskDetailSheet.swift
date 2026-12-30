@@ -26,6 +26,7 @@ struct TaskDetailSheet: View {
     @State private var title: String
     @State private var description: String
     @State private var savedDescription: String
+    @State private var commentDraft = ""
     @State private var pendingChecklistSaves = 0
     @State private var dueDate: Date?
     @State private var startDate: Date?
@@ -96,7 +97,7 @@ struct TaskDetailSheet: View {
                         }
                     }
             }
-            .prepareForTaskLink(hasDraft: hasUnsavedChanges || isCompleting)
+            .prepareForTaskLink(hasDraft: hasUnsavedChanges || !commentDraft.isEmpty || isCompleting)
             #if os(iOS)
             .presentationDetents([.medium, .large])
             #endif
@@ -371,7 +372,7 @@ struct TaskDetailSheet: View {
 
             TaskAssigneesSection(task: task)
 
-            TaskCommentsSection(task: task)
+            TaskCommentsSection(task: task, draft: $commentDraft)
 
             Section {
                 Button("Delete Task", role: .destructive) {

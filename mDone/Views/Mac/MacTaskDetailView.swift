@@ -7,6 +7,7 @@ struct MacTaskDetailView: View {
 
     @State private var title: String
     @State private var descriptionText: String
+    @State private var commentDraft = ""
     @State private var dueDate: Date?
     @State private var startDate: Date?
     @State private var endDate: Date?
@@ -211,7 +212,7 @@ struct MacTaskDetailView: View {
 
             TaskAssigneesSection(task: task)
 
-            TaskCommentsSection(task: task)
+            TaskCommentsSection(task: task, draft: $commentDraft)
 
             FocusHistoryGate(taskId: task.id) {
                 Section("Focus") {
@@ -273,7 +274,7 @@ struct MacTaskDetailView: View {
         } message: {
             Text("This action cannot be undone.")
         }
-        .prepareForTaskLink(hasDraft: hasUnsavedChanges)
+        .prepareForTaskLink(hasDraft: hasUnsavedChanges || !commentDraft.isEmpty)
         .onChange(of: task) { _, newTask in
             // The task coming back from a checklist tap is our own save: the
             // draft already holds that description, and the other fields

@@ -38,6 +38,7 @@ If a sheet is already open, mDone checks the link and displays any invalid-link
 or wrong-server error in that sheet. For a valid link, mDone closes open sheets
 before showing the linked task. If you have unsaved changes in an editor or
 picker, choose whether to keep editing or discard those changes and open the link.
+This includes unsent comments and edits to existing comments.
 Closing the Focus screen leaves the session running.
 
 ## Verification
@@ -83,10 +84,12 @@ Debug and Release copies. It creates and removes its own disposable project
 through the local v2 API and signs the test app into the seeded development
 account. Never run it with personal app data or against a production server.
 
-The UI scenario covers cold launch and sign-in, opening the exact task, a task
+The UI tests cover cold launch and sign-in, opening the exact task, a task
 created after backgrounding with another sheet open, keeping or discarding a
 draft, editing and saving, completion confirmed by the server, reopening from closed,
 wrong-server/malformed/deleted links, and the existing create action.
+`testLinkProtectsNewAndEditedComments` checks that keeping a draft preserves
+the text and discarding an edit leaves the posted comment intact on the server.
 
 ## Current limits
 

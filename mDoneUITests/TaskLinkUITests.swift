@@ -95,6 +95,61 @@ final class TaskLinkUITests: XCTestCase {
         add(attachment)
     }
 
+    func testLinkProtectsNewAndEditedComments() throws {
+        let source = try request("POST", "/projects/\(projectID!)/tasks", ["title": "Comment source"])
+        let taskID = try XCTUnwrap(source["id"] as? Int)
+        let other = try request("POST", "/projects/\(projectID!)/tasks", ["title": "Linked destination"])
+        let otherID = try XCTUnwrap(other["id"] as? Int)
+        let destination = link(String(otherID))
+        let app = XCUIApplication(bundleIdentifier: ProcessInfo.processInfo
+            .environment["MDONE_APP_ID"] ?? "com.mdone.app.dev")
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments += ["-MDONE_SERVER_URL", server, "-MDONE_TOKEN", token]
+        app.launch()
+        let row = app.staticTexts["Comment source"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
+        row.tap()
+        XCTAssertTrue(app.textFields["Task title"].waitForExistence(timeout: 10))
+        let prompt = app.alerts["Open linked task?"]
+        let draft = app.textFields["Add a comment"]
+        for _ in 0 ..< 7 where !draft.exists || !draft.isHittable {
+            app.swipeUp()
+        }
+        draft.tap()
+        draft.typeText("My comment")
+        XCUIDevice.shared.system.open(destination)
+        XCTAssertTrue(prompt.waitForExistence(timeout: 10))
+        prompt.buttons["Keep editing"].tap()
+        let kept = app.textFields.matching(NSPredicate(format: "value == %@", "My comment")).firstMatch
+        XCTAssertTrue(kept.waitForExistence(timeout: 5))
+        app.buttons["Send comment"].tap()
+
+        let actions = app.buttons["Comment actions"].firstMatch
+        XCTAssertTrue(actions.waitForExistence(timeout: 10))
+        if !actions.isHittable {
+            app.swipeUp()
+        }
+        actions.tap()
+        app.buttons["Edit"].firstMatch.tap()
+        let editor = app.textViews.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        editor.tap()
+        editor.typeText(" edited")
+        XCUIDevice.shared.system.open(destination)
+        XCTAssertTrue(prompt.waitForExistence(timeout: 10))
+        prompt.buttons["Keep editing"].tap()
+        XCTAssertTrue((editor.value as? String)?.contains("edited") == true)
+        XCUIDevice.shared.system.open(destination)
+        XCTAssertTrue(prompt.waitForExistence(timeout: 10))
+        prompt.buttons["Discard and open"].tap()
+        let target = app.textFields.matching(NSPredicate(format: "value == %@", "Linked destination")).firstMatch
+        XCTAssertTrue(target.waitForExistence(timeout: 10))
+        let saved = try request("GET", "/tasks/\(taskID)/comments")
+        let comments = try XCTUnwrap(saved["items"] as? [[String: Any]])
+        XCTAssertEqual(comments.count, 1)
+        XCTAssertEqual(comments.first?["comment"] as? String, "<p>My comment</p>")
+    }
+
     func testColdSignInUncachedBackgroundCompletionAndExistingCreate() throws {
         let app = XCUIApplication(bundleIdentifier: ProcessInfo.processInfo
             .environment["MDONE_APP_ID"] ?? "com.mdone.app.dev")

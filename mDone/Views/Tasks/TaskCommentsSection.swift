@@ -11,6 +11,7 @@ import SwiftUI
 struct TaskCommentsSection: View {
     @Environment(AppState.self) private var appState
     let task: VTask
+    @Binding var draft: String
 
     private enum LoadState {
         case loading, loaded, failed
@@ -19,7 +20,6 @@ struct TaskCommentsSection: View {
     @State private var comments: [TaskComment] = []
     @State private var rendered: [Int64: AttributedString] = [:]
     @State private var loadState: LoadState = .loading
-    @State private var draft = ""
     @State private var isPosting = false
     @State private var editing: TaskComment?
     @State private var pendingDelete: TaskComment?
@@ -58,11 +58,6 @@ struct TaskCommentsSection: View {
         }
         .task(id: task.id) {
             await load()
-        }
-        .sheet(item: $editing) { comment in
-            CommentEditSheet(comment: comment) { text, isHTML in
-                await save(comment, text: text, isHTML: isHTML)
-            }
         }
         .confirmationDialog(
             "Delete Comment?",
@@ -143,6 +138,15 @@ struct TaskCommentsSection: View {
         .contextMenu {
             if isOwn {
                 ownCommentActions(comment)
+            }
+        }
+        // A sheet on the whole Form section can present once per visible row.
+        .taskLinkSheet(item: Binding(
+            get: { editing?.id == comment.id ? editing : nil },
+            set: { editing = $0 }
+        )) { selected in
+            CommentEditSheet(comment: selected) { text, isHTML in
+                await save(selected, text: text, isHTML: isHTML)
             }
         }
     }
