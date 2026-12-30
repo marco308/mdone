@@ -405,6 +405,49 @@ final class VikunjaAPIContractTests: VikunjaIntegrationCase {
         XCTAssertEqual(after.assignees?.map(\.id), [owner.id], "Completing from a widget unassigned the task")
     }
 
+    /// The token `WidgetTokenService` makes has to cover everything a widget
+    /// does and be gone after a sign-out. A permission the server renames, or
+    /// newly asks for as 2.5.0 does with `read_one`, shows up here.
+    func testWidgetsWorkOnTheirOwnTokenUntilSignOut() async throws {
+        let auth = AuthService.shared
+        auth.clearAll()
+        defer { auth.clearAll() }
+        auth.saveServerURL(config.serverURL)
+        try await auth.saveToken(IntegrationSession.shared.token(for: config))
+
+        let task = try await makeTask(TaskCreateRequest(title: "tick me off with the widget token"))
+        let project = try await WidgetListSource(
+            scope: "integration", kind: .project, itemID: scratchProject.id, title: "Scratch",
+            viewID: viewId(kind: "list")
+        )
+        FilteredWidgetStore.publish([project])
+
+        let service = WidgetTokenService()
+        await service.ensureToken()
+        let token = try XCTUnwrap(WidgetTokenStore.usable(for: config.serverURL), "The server refused to create it")
+
+        // Leave the widget nothing but its own token to work with.
+        let ended = await service.endSession()
+        WidgetTokenStore.save(token)
+        SharedTokenStore.save("not a login")
+
+        let widget = WidgetDataProvider()
+        _ = try await widget.fetchWidgetData()
+        let listed = try await widget.fetchFilteredTasks(source: project)
+        XCTAssertEqual(listed.tasks.map(\.id), [task.id])
+        try await widget.completeTask(id: task.id)
+        let after = try await tasks.fetchTask(id: task.id)
+        XCTAssertTrue(after.done)
+        XCTAssertNil(WidgetTokenStore.rejectedID)
+
+        try await service.revoke(XCTUnwrap(ended))
+        do {
+            try await widget.completeTask(id: task.id)
+            XCTFail("The token still works after signing out")
+        } catch WidgetDataError.unauthorized {}
+        XCTAssertEqual(WidgetTokenStore.rejectedID, token.id)
+    }
+
     /// A merge patch's `null` clears a date, and leaves the other dates alone.
     func testPatchNullClearsOnlyThatDate() async throws {
         let created = try await makeTask(

@@ -278,12 +278,24 @@ final class WidgetDataProvider: @unchecked Sendable {
         }
     }
 
-    /// Sends `request` with `token`, and on a 401 renews the JWT once through
-    /// `WidgetSessionRefresher` and retries. API tokens have no refresh
-    /// cookie, so their 401 comes straight back.
+    /// Sends `request` with the widgets' own token (`WidgetToken`) when the app
+    /// has made one. That token is never rotated, so a lost reply cannot sign
+    /// the user out.
+    ///
+    /// Without one, or if the server refuses it, `token` is sent instead: the
+    /// login shared with the app. A 401 to that renews the JWT once through
+    /// `WidgetSessionRefresher` and retries. Someone signed in with an API
+    /// token has no refresh cookie, so their 401 comes straight back.
     private func send(
         _ request: URLRequest, serverURL: String, token: String
     ) async throws -> (Data, HTTPURLResponse) {
+        if let widgetToken = WidgetTokenStore.usable(for: serverURL) {
+            let own = try await perform(request, serverURL: serverURL, token: widgetToken.token)
+            guard own.1.statusCode == 401 else { return own }
+            // Revoked, most likely. The app replaces it next time it runs.
+            WidgetTokenStore.rejectedID = widgetToken.id
+        }
+
         let first = try await perform(request, serverURL: serverURL, token: token)
         guard first.1.statusCode == 401, SharedTokenStore.getRefreshToken() != nil else { return first }
 

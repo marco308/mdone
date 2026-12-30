@@ -206,7 +206,8 @@ final class AppState {
         labelService: LabelService = LabelService(),
         userService: UserService = UserService(),
         serverInfoService: ServerInfoService = ServerInfoService(),
-        commentService: CommentService = CommentService()
+        commentService: CommentService = CommentService(),
+        widgetTokenService: WidgetTokenService = .shared
     ) {
         self.taskService = taskService
         self.projectService = projectService
@@ -214,6 +215,7 @@ final class AppState {
         self.userService = userService
         self.serverInfoService = serverInfoService
         self.commentService = commentService
+        self.widgetTokenService = widgetTokenService
         AppState.shared = self
     }
 
@@ -223,6 +225,11 @@ final class AppState {
     private let userService: UserService
     private let serverInfoService: ServerInfoService
     private let commentService: CommentService
+    private let widgetTokenService: WidgetTokenService
+
+    /// Deletes the widgets' token from the server after a sign-out, which does
+    /// not wait for it. Kept so tests can.
+    private(set) var widgetTokenRevocation: Task<Void, Never>?
 
     /// The signed-in server's Vikunja version. Nil until `/info` has answered,
     /// and when its version string has no number in it.
@@ -594,6 +601,8 @@ final class AppState {
 
         let accessToken = await loginClient.currentToken() ?? token
         let currentRefreshToken = await loginClient.currentRefreshToken()
+        // One left by an earlier session may belong to another account.
+        await widgetTokenService.endSession()
         try SharedProxyHeaderStore.save(proxyHeaders, for: url)
         // Goes through AuthService, never the keychain directly: saveToken also
         // mirrors into SharedTokenStore and saveServerURL into the app group,
@@ -669,9 +678,30 @@ final class AppState {
         #if DEBUG
         print("[mDone] logout() called")
         #endif
+        let endedSession = await widgetTokenService.endSession()
         authService.clearAll()
         UserDefaults.standard.removeObject(forKey: Self.serverUpdateNoticeSeenKey)
         await tearDownSession(clearingCache: true)
+        if let endedSession {
+            // Last, and without waiting: signing out must work offline too.
+            widgetTokenRevocation = Task { await revokeWidgetToken(of: endedSession) }
+        }
+    }
+
+    @MainActor
+    private func revokeWidgetToken(of session: WidgetTokenService.Session) async {
+        #if os(iOS)
+        // People sign out and leave; give the request time to finish.
+        var backgroundTask = UIBackgroundTaskIdentifier.invalid
+        let endBackgroundTask = {
+            guard backgroundTask != .invalid else { return }
+            UIApplication.shared.endBackgroundTask(backgroundTask)
+            backgroundTask = .invalid
+        }
+        backgroundTask = UIApplication.shared.beginBackgroundTask { endBackgroundTask() }
+        defer { endBackgroundTask() }
+        #endif
+        await widgetTokenService.revoke(session)
     }
 
     /// Called when the server stops accepting our credentials (refresh failed,
@@ -684,6 +714,8 @@ final class AppState {
         #if DEBUG
         print("[mDone] expireSession() called")
         #endif
+        // Nothing can be revoked without a login. The next sign-in clears it up.
+        await widgetTokenService.endSession()
         authService.clearSession()
         // Keep the cache: it's the same account, and the user only has to
         // re-enter their password. Their tasks stay readable in the meantime.
@@ -859,6 +891,10 @@ final class AppState {
                 await notificationService.scheduleReminders(for: tasks)
             }
             await refreshCalendarEvents()
+            // Here rather than in `completeLogin`: every sign-in is followed
+            // by a refresh, and so is every launch of someone already signed
+            // in, with a login the server has just accepted.
+            await widgetTokenService.ensureToken()
         } catch let error as NetworkError {
             #if DEBUG
             print("[mDone] refreshAll: NetworkError: \(error)")

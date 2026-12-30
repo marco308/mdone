@@ -20,6 +20,7 @@ actor AuthService {
         if StorageScope.isHostingUnitTests {
             clearSession()
             SharedProxyHeaderStore.delete()
+            WidgetTokenStore.deleteDeviceID()
         }
     }
 
@@ -111,6 +112,7 @@ actor AuthService {
     /// user-initiated logout.
     nonisolated func clearSession() {
         FilteredWidgetStore.clear()
+        WidgetTokenStore.delete()
         deleteToken()
         deleteRefreshToken()
     }

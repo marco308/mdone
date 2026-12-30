@@ -79,6 +79,8 @@ enum SharedKeys {
     static let apiTokenKey = "com.mdone.shared.apiToken"
     static let serverURLKey = "com.mdone.shared.serverURL"
     static let widgetDataKey = "com.mdone.shared.widgetData"
+    /// The id of a widget token the server refused: see `WidgetTokenStore`.
+    static let rejectedWidgetTokenKey = "com.mdone.shared.rejectedWidgetToken"
     /// Calm Mode: when true, overdue tasks are shown without any special
     /// highlighting (no red, no separate "Overdue" grouping or counts).
     /// Mirrored from the app's `@AppStorage("calmMode")` so widgets can read it.

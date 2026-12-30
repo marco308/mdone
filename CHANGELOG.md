@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - Single sign-on now finishes through Vikunja's v2 API, like everything else in mDone. Signing in no longer needs the older v1 API (#289).
+- Widgets now use an API token of their own instead of sharing your login, so a widget that loses its connection at the wrong moment can no longer sign you out of mDone. The token can only read tasks and tick them off. It appears in Vikunja under Settings > API Tokens as "mDone widgets", and Disconnect removes it. If you sign in with an API token, nothing changes (#323).
 
 ### Fixed
 - Widgets keep their tasks up to date after you leave the app. Before, they stopped refreshing a few minutes later and kept showing the last tasks they loaded, and ticking a task off on a widget failed. Open mDone once after updating so the widgets can pick up your session.
