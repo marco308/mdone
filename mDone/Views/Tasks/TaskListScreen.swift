@@ -159,7 +159,7 @@ struct TaskListScreen: View {
             }
             #endif
             .toolbar { toolbarContent }
-            .sheet(isPresented: $showAdvancedFilter) {
+            .taskLinkSheet(isPresented: $showAdvancedFilter, dismissal: .confirm) {
                 TaskFilterSheet(filter: appState.advancedFilter) { filter in
                     appState.advancedFilter = filter
                 }

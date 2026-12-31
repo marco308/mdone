@@ -6,7 +6,7 @@ struct MacKeyboardShortcuts: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(isPresented: $showingQuickAdd) {
+            .taskLinkSheet(isPresented: $showingQuickAdd, dismissal: .byEditor) {
                 MacQuickAddSheet()
             }
             .task(id: appState.quickAddTrigger) {
@@ -67,6 +67,11 @@ struct MacQuickAddSheet: View {
     @AppStorage(TeamFeaturesPreference.storageKey) private var teamFeatures = TeamFeaturesPreference.defaultValue
     @State private var assignees: [User] = []
     @State private var isPickingAssignees = false
+
+    private var hasDraft: Bool {
+        !title.isEmpty || hasDueDate || priority != 0 || !assignees.isEmpty
+            || selectedProjectId != (appState.defaultProject?.id ?? 0)
+    }
 
     var body: some View {
         VStack(spacing: 16) {
@@ -132,7 +137,7 @@ struct MacQuickAddSheet: View {
                         isPickingAssignees = true
                     }
                 }
-                .sheet(isPresented: $isPickingAssignees) {
+                .taskLinkSheet(isPresented: $isPickingAssignees, dismissal: .close) {
                     AssigneePickerSheet(projectId: selectedProjectId, target: .draft($assignees))
                 }
                 // People picked for one project may not see another.
@@ -154,6 +159,7 @@ struct MacQuickAddSheet: View {
         }
         .padding(20)
         .frame(width: 350)
+        .prepareForTaskLink(hasDraft: hasDraft)
         .onAppear {
             selectedProjectId = appState.defaultProject?.id ?? 0
             titleFocused = true

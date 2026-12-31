@@ -67,10 +67,10 @@ struct ProjectListScreen: View {
                 .accessibilityLabel("New Project")
             }
         }
-        .sheet(isPresented: $showingCreate) {
+        .taskLinkSheet(isPresented: $showingCreate, dismissal: .confirm) {
             ProjectEditSheet()
         }
-        .sheet(item: $editingProject) { project in
+        .taskLinkSheet(item: $editingProject) { project in
             ProjectEditSheet(project: project)
         }
         .confirmationDialog(

@@ -309,7 +309,7 @@ private struct BoardTaskCard: View {
             }
             // Cards lift under a trackpad or mouse pointer on iPad.
             .hoverEffect(.lift)
-            .sheet(isPresented: $showDetail) {
+            .taskLinkSheet(isPresented: $showDetail, dismissal: .byEditor) {
                 TaskDetailSheet(task: task)
             }
             #else

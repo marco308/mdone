@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>mDone link test</title>
+<a id="task">Open task in mDone</a>
+<script>
+  const link = new URLSearchParams(location.search).get("link");
+  if (link) document.querySelector("#task").href = link;
+</script>
+</html>

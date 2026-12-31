@@ -81,7 +81,7 @@ struct TaskAssigneesSection: View {
                         Label("Edit Assignees", systemImage: "person.2")
                     }
                 }
-                .sheet(isPresented: $isPicking) {
+                .taskLinkSheet(isPresented: $isPicking, dismissal: .close) {
                     AssigneePickerSheet(projectId: task.projectId, target: .task(task))
                 }
             }
