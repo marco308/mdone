@@ -53,6 +53,14 @@ struct MacContentView: View {
         startupProject.cancel()
     }
 
+    /// Opens the project from a link or the Open Project action (#336), over
+    /// the startup project.
+    private func openLinkedProject() async {
+        guard let project = await appState.takeProjectToOpen() else { return }
+        startupProject.replace(with: project)
+        selectedSection = .project(project)
+    }
+
     /// Sections that display a task list (and thus support task selection in the detail pane).
     private var sectionShowsTaskList: Bool {
         guard let selectedSection else { return false }
@@ -106,6 +114,10 @@ struct MacContentView: View {
             settleStartupProject()
             await appState.fetchNotifications()
             await appState.loadServerVersionIfNeeded()
+        }
+        .onChange(of: appState.projectIdToOpen, initial: true) { _, id in
+            guard id != nil else { return }
+            Task { await openLinkedProject() }
         }
         .errorBanner(Bindable(appState).activeError) {
             Task { await appState.refreshAll() }

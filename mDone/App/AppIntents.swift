@@ -22,6 +22,26 @@ struct QuickAddIntent: AppIntent {
     }
 }
 
+/// Opens the app on one project (#336), the same way `mdone://project/<id>`
+/// does. `OpenIntent` brings the app forward by itself.
+struct OpenProjectIntent: OpenIntent {
+    static var title: LocalizedStringResource = "Open Project"
+    static var description: IntentDescription = "Opens mDone on the project you choose"
+
+    @Parameter(title: "Project")
+    var target: ProjectEntity
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Open \(\.$target)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        AppState.shared?.projectIdToOpen = target.projectId
+        return .result()
+    }
+}
+
 struct MDoneAppShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
@@ -43,6 +63,15 @@ struct MDoneAppShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Quick Add Task",
             systemImageName: "square.and.pencil"
+        )
+        AppShortcut(
+            intent: OpenProjectIntent(),
+            phrases: [
+                "Open a project in \(.applicationName)",
+                "Open \(\.$target) in \(.applicationName)",
+            ],
+            shortTitle: "Open Project",
+            systemImageName: "folder"
         )
     }
 }

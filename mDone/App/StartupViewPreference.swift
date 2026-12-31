@@ -129,6 +129,13 @@ struct StartupProjectOpener {
         return project
     }
 
+    /// A link opened `project` instead (#336). It counts as the one the app
+    /// opened on, so it is left too if the first refresh shows it is gone.
+    mutating func replace(with project: Project) {
+        pendingId = nil
+        openedId = project.id
+    }
+
     /// Stops trying: the user went elsewhere, or the project does not exist.
     mutating func cancel() {
         pendingId = nil

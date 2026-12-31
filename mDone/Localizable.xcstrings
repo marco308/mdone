@@ -5739,6 +5739,38 @@
         }
       }
     },
+    "Open ${target}" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${target} öffnen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 ${target}"
+          }
+        }
+      }
+    },
+    "Open Project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt öffnen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开项目"
+          }
+        }
+      }
+    },
     "Open Settings and verify your server URL starts with https:// or http://." : {
       "localizations" : {
         "zh-Hans" : {
@@ -5793,6 +5825,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öffne deine Authenticator-App und gib den aktuellen sechsstelligen Code ein."
+          }
+        }
+      }
+    },
+    "Opens mDone on the project you choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet mDone mit dem ausgewählten Projekt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 mDone 并显示你选择的项目"
           }
         }
       }

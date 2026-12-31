@@ -94,7 +94,8 @@ enum FilteredWidgetStore {
     }
 }
 
-/// Links the widgets and the Live Activity open. Their scheme is
+/// Links that open the app: from the widgets, the Live Activity and, for
+/// `mdone://project/<id>`, from other apps. The widgets' scheme is
 /// `MDONE_WIDGET_URL_SCHEME`, so a second build installed beside mDone opens
 /// itself from its widgets. The app keeps registering `mdone` as well, for the
 /// OIDC callback (`OIDCLogin.callbackScheme`) and links made before the scheme
@@ -126,5 +127,14 @@ enum MDoneWidgetLinks {
               .queryItems?.first(where: { $0.name == "source" })?.value
         else { return nil }
         return FilteredWidgetStore.source(id: id)
+    }
+
+    /// The id in `mdone://project/<id>`, the link other apps use to open one
+    /// project (#336). Saved filters have negative ids and work too.
+    static func projectID(from url: URL) -> Int64? {
+        guard accepts(url), url.host == "project",
+              url.pathComponents.count == 2, let id = Int64(url.pathComponents[1]), id != 0
+        else { return nil }
+        return id
     }
 }

@@ -47,6 +47,9 @@ final class AppState {
     var notifications: [VNotification] = []
     var selectedProject: Project?
     var widgetListToOpen: WidgetListSource?
+    /// The project a `mdone://project/<id>` link or the Open Project action
+    /// asked for (#336). Kept while signed out, so it opens after sign-in.
+    var projectIdToOpen: Int64?
 
     /// `project` as last read from the server. A project opened from the cache
     /// has no `views`, without which it shows no board and a saved filter shows
@@ -738,6 +741,7 @@ final class AppState {
         isShowingCachedData = false
 
         if clearingCache {
+            projectIdToOpen = nil
             syncService?.clearCache()
             pendingOperationsCount = 0
         }
@@ -771,6 +775,22 @@ final class AppState {
             labels = cached
         }
         refreshPendingState()
+    }
+
+    /// The project in `projectIdToOpen`, for the view that shows it. Comes from
+    /// memory or the cache at once, or after a refresh for a project this device
+    /// has not seen yet. `nil` leaves the app where it is: the project does not
+    /// exist, or something else was opened while the refresh ran.
+    @MainActor
+    func takeProjectToOpen() async -> Project? {
+        guard let id = projectIdToOpen else { return nil }
+        hydrateFromCache()
+        if !projects.contains(where: { $0.id == id }) {
+            await refreshAll()
+        }
+        guard projectIdToOpen == id else { return nil }
+        projectIdToOpen = nil
+        return projects.first(where: { $0.id == id })
     }
 
     /// Persists the freshly-fetched lists so the next launch has something to
